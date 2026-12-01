@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="sheet-kind" content="worksheet">
+<title>Letters That Trick You — Read Chinese</title>
+<style>
+  :root { --font: Georgia, "Times New Roman", serif; }
+
+  /* Page margins live HERE only — body padding stays 0 for print so the two
+     don't stack and eat the sheet. */
+  @page { size: letter portrait; margin: 0.45in 0.5in; }
+
+  /*
+   * THE PALETTE. The same one the shop wears (kitchen-table/BRAND.md): warm
+   * near-black ink, one accent, pine kept back for the answer key.
+   *
+   * WHY A SHEET HAS COLOR AT ALL. Every sheet was pure grayscale — #000 rules,
+   * #333 subtitles, #f0f0f0 boxes — which is what you get by never deciding.
+   * The paper is the product and it looked like a fax. A printer set to
+   * grayscale, or one that has no color to give, renders all of this as the
+   * greys it already had, so nothing below costs a parent anything they were
+   * not already spending.
+   *
+   * WHAT STAYS BLACK, ON PURPOSE:
+   *   - anything drawn to be written on (rules, name lines, answer boxes)
+   *   - anything drawn to be traced or colored in (line art, letter guides)
+   *   - the confidence rings, which have to survive a mono laser
+   * Color marks the sheet's own furniture — its rule, its numbering, its
+   * boxes — and never the part a child puts a pencil through.
+   */
+  :root {
+    --ink:    #16130F;
+    --muted:  #6B635A;
+    --rule:   #CFC3B2;
+    --guide:  #BCAE9C;
+    --accent: #7B3B5E;
+    --tint:   #F6EBF1;
+    --slate:  #2E5A78;
+    --tintslate: #E9EFF4;
+    --deep:   #2C4A45;
+    --tintdeep: #ECF1EF;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    color: #000; background: #fff;
+    font-size: 12pt; line-height: 1.3;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+
+  /* ORDER MATTERS. This generic rule must come BEFORE the @media screen block:
+     same specificity, so whichever is declared last wins. With it after, the
+     on-screen preview stretches to the viewport instead of 8.5in — print is
+     unaffected, but the proof you check before printing is wrong. */
+  .page { width: 100%; }
+  .page + .page { page-break-before: always; }
+
+  @media screen {
+    body { padding: 0.5in; background: #ddd; }
+    .page {
+      background: #fff; padding: 0.45in 0.5in;
+      width: 8.5in; min-height: 11in;
+      margin: 0 auto 24px; box-shadow: 0 2px 10px rgba(0,0,0,.3);
+    }
+  }
+
+  /* ------------------------------------------------------------- header */
+  header { border-bottom: 3px double var(--accent); padding-bottom: 6px; }
+  header.cont { border-bottom: 1px solid var(--rule); }
+  h1 { font-size: 16pt; margin: 0 0 1px; letter-spacing: .01em; }
+  .sub { font-size: 10pt; font-style: italic; color: var(--muted); margin: 0; }
+
+  .nameline { display: flex; gap: 26px; font-size: 10.5pt; margin: 11px 0 12px; }
+  .nameline span { flex: 1; border-bottom: 1px solid var(--ink); padding-bottom: 1px; }
+  .nameline span.short { flex: 0 0 1.9in; }
+
+  .directions {
+    font-size: 10.5pt; line-height: 1.35;
+    background: var(--tint); border-left: 4px solid var(--accent);
+    padding: 7px 10px; margin: 12px 0 14px;
+  }
+  .directions b { letter-spacing: .03em; }
+  .tip { font-style: italic; margin-top: 3px; }
+
+  /* ------------------------------------------------- problems and grids */
+  .grid { display: grid; gap: 13px 16px; margin-top: 4px; }
+  .prob { page-break-inside: avoid; display: flex; gap: 5px; align-items: flex-start; }
+  .pn { font-weight: bold; font-size: 11pt; min-width: .28in; flex: 0 0 auto; color: var(--accent); }
+  .pbody { flex: 1; min-width: 0; }
+
+  /* Digits need lining figures and even widths whatever the body font is. */
+  .num, .vert, .horiz { font-family: "Trebuchet MS", "Segoe UI", Tahoma, Verdana, sans-serif; font-variant-numeric: lining-nums tabular-nums; }
+
+  /* A stacked column algorithm.
+     Two grid columns — operator, then digits — because a floated or absolutely
+     positioned operator overlaps the digits as soon as the numbers get wide,
+     and "324" with a + sitting on the 3 is unreadable. The grid also lets the
+     rule under the last operand span BOTH columns, which is how it is written
+     by hand. The rule is heavy: it is the line you write the answer beneath. */
+  .vert {
+    display: inline-grid; grid-template-columns: auto auto;
+    font-size: 15pt; line-height: 1.3; text-align: right;
+  }
+  .vert > span { padding: 0 0 1px 0; }
+  .vert .op { text-align: left; padding-right: .16in; }
+  .vert .last { border-bottom: 2.5px solid var(--ink); padding-bottom: 3px; }
+  .vert .ans { height: .4in; }
+  /* Partial-products working, for 2-digit x 1-digit before the short method. */
+  .vert .part { font-size: 11pt; color: var(--muted); }
+  /* A row of worked examples that fade — see lib/formats.js faded(). The
+     caption is what makes the fade legible: without it the third one looks like
+     a question somebody forgot to number. */
+  .egrow { display: flex; gap: .34in; align-items: flex-start; margin: 0 0 4px; }
+  .eg { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
+  .eglab { font-size: 8.5pt; color: var(--slate); letter-spacing: .02em; }
+
+  /* The carried digits. Small and grey so the sum still reads as the sum, and
+     tight to the row below it so a carry sits ON the column it goes into. */
+  .vert .carry { font-size: 9pt; color: var(--slate); line-height: 1; padding: 0 0 1px 0; }
+
+  .horiz { font-size: 14pt; white-space: nowrap; }
+
+  /* Row numbers in a word list. Gray and small: they are there so a list can be
+     dictated ("number seven") and marked without counting down the page, and
+     they must not compete with the word itself. */
+  .wn { color: var(--muted); font-size: 9pt; }
+
+  /* The box an answer goes in. inline-block so it can sit mid-sentence. */
+  .abox {
+    display: inline-block; border: 1.6px solid var(--slate); border-radius: 3px;
+    vertical-align: middle; margin: 0 3px; position: relative; background: #fff;
+  }
+  /* Scoped to the box: as a bare ".alab" it pinned any generator's own .alab
+     to the bottom of the page (life-07-signs-and-forms 40, 2026-09-24). */
+  .abox > .alab {
+    position: absolute; bottom: 1px; left: 0; right: 0;
+    text-align: center; font-size: 7pt; color: var(--muted); font-style: italic;
+  }
+
+  /* Confidence marks. The rings are drawn with a border and a gradient rather
+     than an SVG so they stay inline with the question text at any font size,
+     and print black on a mono laser without relying on a background image. */
+  .conf { float: right; margin: 2px 0 0 8px; white-space: nowrap; }
+  .cring {
+    display: inline-block; width: 11px; height: 11px; margin-left: 4px;
+    border: 1.4px solid var(--slate); border-radius: 50%; vertical-align: middle;
+  }
+  .cring-full { background: var(--accent); }
+  .cring-half { background: linear-gradient(90deg, var(--accent) 50%, #fff 50%); }
+  .cring-none { background: #fff; }
+  /* The rings float right; a clearing ::after holds the float inside its
+     question. (overflow:hidden did the same and also clipped the list
+     number, which sits outside the li — audit 2026-11-10.) */
+  ol.qs.hasconf li::after { content: ''; display: block; clear: both; }
+
+  .conflegend {
+    border: 1.2px solid var(--rule); border-radius: 4px;
+    padding: 3px 8px; margin: 0 0 7px;
+    font-size: 8.5pt; color: var(--muted); display: flex; gap: 14px; align-items: center;
+  }
+  .conftitle { font-weight: 700; color: var(--ink); }
+  .confitem { white-space: nowrap; }
+
+  .work {
+    border: 1.4px dashed var(--rule); border-radius: 4px;
+    margin: 6px 0 2px; position: relative;
+  }
+  /* The label S.work() puts in the box: a DIRECT child only. As ".work span"
+     it also caught every span inside any generator's own .work content and
+     stacked them all at the top-left corner (math-11-grade6 47, 2026-09-23). */
+  .work > span {
+    position: absolute; top: 3px; left: 6px;
+    font-size: 8pt; color: var(--muted); font-style: italic;
+  }
+
+  /* ------------------------------------------------------ writing lines */
+  /* Primary rule: solid top, dashed midline, heavy baseline. Capitals reach
+     the top line, lowercase bodies sit under the dashed one. */
+  .write {
+    position: relative; height: 0.375in;
+    margin: 6px 0 0 .3in;
+    border-top: 1px solid var(--rule); border-bottom: 2px solid var(--ink);
+  }
+  .write.flush { margin-left: 0; }
+  .write + .write { margin-top: .17in; }
+  .write::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%;
+    border-top: 1px dashed var(--guide);
+  }
+
+  /* ------------------------------------------------------- question list */
+  ol.qs { margin: 0; padding: 0 0 0 .34in; }
+  ol.qs li { margin-bottom: 13px; page-break-inside: avoid; }
+  ol.qs li::marker { font-weight: bold; font-size: 11pt; color: var(--accent); }
+  .qt { display: block; }
+
+  .mcq { display: grid; gap: 3px 14px; margin: 5px 0 2px .12in; font-size: 11pt; }
+  .opt { white-space: nowrap; }
+
+  /* -------------------------------------------------------------- tables */
+  /* Not quite 100%: a collapsed border sits half outside the table's box, so
+     a full-width table put half its right-hand rule past the column edge and
+     it printed open-ended (Grade 6 Math, every table; audit 2026-11-10). */
+  .tbl { border-collapse: collapse; margin: 8px 1px; font-size: 11pt; width: calc(100% - 2px); }
+  .tbl th, .tbl td { border: 1.4px solid var(--ink); padding: 5px 8px; text-align: left; }
+  .tbl th { color: var(--slate); }
+  .tbl th { background: var(--tint); font-size: 10pt; letter-spacing: .02em; }
+  .tbl td.blank { height: .34in; }
+  .tbl.narrow { width: auto; }
+  .tbl.center td, .tbl.center th { text-align: center; }
+
+  /* ------------------------------------------------------------ passages */
+  .passage {
+    border: 1.5px solid var(--slate); border-radius: 4px;
+    padding: 11px 14px; margin-bottom: 12px;
+    font-size: 11.5pt; line-height: 1.55;
+  }
+  .passage h2 { font-size: 13pt; margin: 0 0 6px; color: var(--deep); }
+  .passage p { margin: 0 0 8px; }
+  .passage p:last-child { margin-bottom: 0; }
+  .passage .byline { font-size: 9.5pt; font-style: italic; color: var(--muted); margin-bottom: 8px; }
+  /* Numbered paragraphs, so a question can say "in paragraph 2". */
+  .passage p.np { position: relative; padding-left: .3in; }
+  .passage p.np::before {
+    content: attr(data-p); position: absolute; left: 0; top: 0;
+    font-size: 9pt; color: var(--accent); font-weight: bold;
+  }
+
+  .wordbank {
+    border: 1.5px dashed var(--slate); border-radius: 4px;
+    padding: 8px 12px; margin: 10px 0 12px;
+    font-size: 11.5pt; text-align: center;
+  }
+  .wordbank b { display: block; font-size: 9.5pt; letter-spacing: .06em;
+    text-transform: uppercase; margin-bottom: 4px; color: var(--accent); }
+  .wordbank span { display: inline-block; margin: 2px 11px; }
+
+  .note {
+    border-left: 4px solid var(--deep); background: var(--tintdeep);
+    padding: 7px 11px; margin: 10px 0; font-size: 10.5pt;
+  }
+  .note b { letter-spacing: .02em; }
+
+  /* -------------------------------------------------------------- footer */
+  /* THE WORDMARK SITS IN THE FOOTER THAT WAS ALREADY THERE, so it costs no
+     height at all — a sheet that fitted before fits now. Upright where the rest
+     of the line is italic, and a size down: it is a signature, not a message,
+     and it must never compete with "Score: ___ / 10". */
+  .brand { font-style: normal; font-size: 7.5pt; letter-spacing: .04em;
+    color: var(--accent); align-self: center; }
+
+  footer {
+    margin-top: 14px; padding-top: 6px; border-top: 1px solid var(--rule);
+    font-size: 9pt; font-style: italic; color: var(--muted);
+    display: flex; justify-content: space-between;
+  }
+
+  /* ---------------------------------------------------------- answer key */
+  .keybadge {
+    display: inline-block; border: 2px solid var(--deep); color: var(--deep); padding: 2px 9px;
+    font-size: 9.5pt; font-weight: bold; letter-spacing: .08em;
+    text-transform: uppercase; margin-bottom: 6px;
+  }
+  .key .why {
+    display: block; font-size: 9pt; font-style: italic; color: var(--muted); margin-top: 1px;
+  }
+  /* Highlight rather than underline: <u> in a key marks WHAT CHANGED, and an
+     underline under a comma is invisible. */
+  .key u { text-decoration: none; background: var(--tint); padding: 0 2px; font-weight: bold; }
+  .keygrid .pbody { font-family: "Trebuchet MS", "Segoe UI", Tahoma, Verdana, sans-serif; font-size: 12pt; }
+  /* A key's pictures scale to their column: at 1fr a wide drawing pushed a
+     three-column key 92px off the paper (art-04-drawing 10, 2026-09-24). */
+  .keygrid svg { max-width: 100%; height: auto; }
+  .keylist .qt { font-weight: normal; }
+
+  /*
+   * The guide page. Four lines per question, and the ASK line is the one that
+   * gets used at the table, so it is the one with a rule beside it — a parent
+   * scanning this page in ten seconds should land on the follow-up question
+   * and nothing else.
+   */
+  .guide { padding-left: .3in; }
+  .guide li { margin-bottom: 11px; page-break-inside: avoid; }
+  .guide .gq { font-weight: bold; font-size: 11pt; margin-bottom: 3px; }
+  /* 9pt, matching the key's own why line, because the guide page is the
+     binding constraint on every open sheet: four lines per question against a
+     key's one, and at 10pt a sheet with seven questions ran onto a second
+     side. Found by measuring, not chosen. (No backticks in here — this CSS
+     lives inside a template literal and one would close it.) */
+  .guide .glook, .guide .gthin, .guide .gstrong {
+    font-size: 9pt; line-height: 1.3; margin-top: 1px;
+  }
+  .guide .gthin { color: var(--muted); }
+  .guide .gstrong { color: var(--muted); font-style: italic; }
+  .guide .gask {
+    font-size: 9.5pt; line-height: 1.3; margin-top: 3px;
+    border-left: 3px solid var(--slate); padding-left: 7px;
+  }
+  .key .qs li { margin-bottom: 9px; }
+
+  /*
+   * INLINE-BLOCK, NOT BLOCK, AND THIS WAS WRONG FOR A LONG TIME. A block-level
+   * svg ignores text-align: center on its parent and sits flush left — so 117
+   * sheets across 35 packs said "centre this diagram" and got a left-aligned
+   * one. Twenty-five of them were origami and paper-plane fold sequences, where
+   * the whole page is diagrams.
+   *
+   * Nobody spotted it because a left-flush diagram looks deliberate; it only
+   * reads as wrong next to a centered one, and no sheet has both.
+   *
+   * inline-block makes text-align do what every one of those authors meant,
+   * and leaves a diagram in a left-aligned container exactly where it was.
+   * vertical-align: top kills the baseline gap that inline elements otherwise
+   * leave underneath them, which would have pushed long pages over.
+   */
+  svg { display: inline-block; vertical-align: top; }
+  svg.inline { vertical-align: middle; }
+
+  .tasknum { font-weight: bold; }
+  .zrow { display: grid; grid-template-columns: 1.45in 1fr; gap: 10px; align-items: center;
+    border: 2.2px solid var(--ink); border-radius: 11px; padding: 4px 10px; margin: 6px 0; }
+  .zfirst { text-align: center; }
+  .pcap { font-size: 11pt; color: var(--muted); line-height: 1.25; }
+  .pcap b { color: var(--ink); font-size: 13pt; }
+  .zline { display: flex; gap: 6px; }
+  .tz { display: inline-flex; align-items: center; justify-content: center; border: 1.8px solid #B8A88F;
+    background-image: linear-gradient(to right, transparent calc(50% - .5px), #DCD2C2 calc(50% - .5px), #DCD2C2 calc(50% + .5px), transparent calc(50% + .5px)),
+      linear-gradient(to bottom, transparent calc(50% - .5px), #DCD2C2 calc(50% - .5px), #DCD2C2 calc(50% + .5px), transparent calc(50% + .5px)); }
+  .words { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 8px 0; }
+  .words > div { border: 2.2px solid var(--ink); border-radius: 10px; padding: 6px 10px; display: grid;
+    grid-template-columns: 0.3in 1fr; gap: 6px; align-items: center; }
+  .words .wl { font-size: 13pt; margin-top: 2px; }
+  .ln { display: inline-block; border-bottom: 1.6px solid var(--ink); min-width: 1.6in; height: 0.36in; vertical-align: bottom; }
+  .bank { border: 2.2px dashed var(--rule); border-radius: 10px; padding: 7px 11px; margin: 8px 0; font-size: 13pt; line-height: 1.7; }
+  .tbl2 { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  .tbl2 td, .tbl2 th { border: 1.8px solid var(--ink); padding: 3px 8px; text-align: left; font-size: 13pt; vertical-align: middle; }
+  .tbl2 th { background: #F3EEE6; }
+  .py { font-family: Georgia, 'DejaVu Serif', serif; }
+
+</style>
+<style>
+  .brand.kt-stamp { display: inline-flex; align-items: center; gap: .35em; white-space: nowrap; }
+  .kt-logo { width: 1.3em; height: 1.05em; flex: none; }
+</style><link rel="canonical" href="https://ktworksheets.com/free/chinese-09-read-chinese/11-letters-that-trick-you.html">
+</head>
+<body>
+
+<div class="page ">
+  <header>
+    
+    <h1>Letters That Trick You</h1>
+    <p class="sub">Read Chinese</p>
+  </header>
+  <div class="nameline">
+    <span>Name</span>
+    <span class="short">Date</span>
+  </div>
+  <div class="directions" data-kt="instruction" data-kt-q="dir">
+    <b>DIRECTIONS:</b> Pinyin uses our letters, but a few of them do not say what an English reader expects. Learn these and the rest is easy.
+  </div>
+
+  <table class="tbl2"><tr><th>letter</th><th>say it like</th><th>for example</th></tr>
+    <tr><td class="py" style="font-size:20pt;width:.8in"><b>q</b></td><td style="font-size:12.5pt">the ch in punchy</td><td><svg viewBox="0 0 100 100" width="34.0" height="34" role="img" aria-label="七" style="vertical-align:middle"><g fill="#16130F"><path transform="translate(0 0)" d="M4 47.1L5.3 49.7L35.3 44.5L35.3 81.9C35.3 89 38.6 91.1 48.9 91.1L63.7 91.1C85.2 91.1 89.7 90.1 89.7 86.3C89.7 84.9 88.9 84.1 86.2 83.2L85.9 67.1L84.6 67.1C83 74.7 81.6 80.8 80.7 82.7C80.1 83.7 79.4 84.1 77.9 84.2C75.7 84.5 70.8 84.6 63.9 84.6L49.4 84.6C43.2 84.6 41.9 83.4 41.9 80.2L41.9 43.3L93.5 34.3C94.8 34.1 95.8 33.3 95.8 32.2C91.8 29.7 85.3 26.1 85.3 26.1L81.2 33.6L41.9 40.5L41.9 9.3C44.4 9 45.3 7.8 45.4 6.5L35.3 5.3L35.3 41.6L4 47.1Z"/></g></svg> <span class="py" style="font-size:14pt">qī</span>, seven</td></tr>
+    <tr><td class="py" style="font-size:20pt;width:.8in"><b>x</b></td><td style="font-size:12.5pt">the sh in push, with a smile</td><td><svg viewBox="0 0 100 100" width="34.0" height="34" role="img" aria-label="学" style="vertical-align:middle"><g fill="#16130F"><path transform="translate(0 0)" d="M20.6 5.7L19.4 6.5C23.3 10.6 27.9 17.5 28.8 22.9C35.5 28 41.1 13.6 20.6 5.7ZM42.9 4.1L41.7 4.8C45.3 9.1 49 16.3 49.2 22C55.7 27.8 62.6 13.1 42.9 4.1ZM47.1 52L47.1 62.7L4.6 62.7L5.5 65.5L47.1 65.5L47.1 85.5C47.1 87.1 46.5 87.7 44.4 87.7C42 87.7 28.6 86.7 28.6 86.7L28.6 88.3C34.2 89 37.3 89.8 39.2 91C40.8 92.1 41.5 93.8 42 95.9C52.6 94.9 53.8 91.4 53.8 85.9L53.8 65.5L93.1 65.5C94.5 65.5 95.4 65 95.7 64C92.2 60.8 86.5 56.4 86.5 56.4L81.5 62.7L53.8 62.7L53.8 55.7C56.1 55.3 57.1 54.6 57.3 53.1L56.5 53C62.6 50.1 69.4 46.4 73.3 43.4C75.5 43.3 76.7 43.1 77.5 42.4L70.1 35.3L65.7 39.4L21.4 39.4L22.3 42.3L64.3 42.3C61 45.6 56.4 49.6 52.6 52.6L47.1 52ZM74.3 4.4C71.4 10.7 66.6 19.2 62.2 25.4L17.5 25.4C17.2 23.4 16.8 21.2 16 18.9L14.3 19C15 26.8 11.4 33.8 7.2 36.5C5.1 37.7 3.8 39.8 4.9 42C6.1 44.2 9.6 43.9 12.1 41.9C15 39.8 17.8 35.3 17.7 28.4L83.7 28.4C82 32.3 79.6 37.1 77.7 40.1L78.9 40.9C83.3 38.1 89.3 33.2 92.5 29.7C94.5 29.6 95.7 29.4 96.4 28.6L88.4 20.9L83.8 25.4L65.5 25.4C71.2 20.6 77 14.5 80.6 9.7C82.8 9.9 84 9.2 84.5 8L74.3 4.4Z"/></g></svg> <span class="py" style="font-size:14pt">xué</span>, learn</td></tr>
+    <tr><td class="py" style="font-size:20pt;width:.8in"><b>c</b></td><td style="font-size:12.5pt">the ts in bats</td><td><svg viewBox="0 0 100 100" width="34.0" height="34" role="img" aria-label="草" style="vertical-align:middle"><g fill="#16130F"><path transform="translate(0 0)" d="M4.3 15.4L4.9 18.3L32.3 18.3L32.3 27.9L33.4 27.9C36 27.9 38.8 26.9 38.8 26.2L38.8 18.3L60.6 18.3L60.6 27.7L61.8 27.7C64.9 27.6 67.1 26.4 67.1 25.7L67.1 18.3L93 18.3C94.4 18.3 95.4 17.8 95.6 16.7C92.4 13.8 87 9.4 87 9.4L82.3 15.4L67.1 15.4L67.1 7.8C69.7 7.5 70.5 6.5 70.7 5.1L60.6 4.2L60.6 15.4L38.8 15.4L38.8 7.8C41.3 7.5 42.1 6.5 42.3 5.1L32.3 4.2L32.3 15.4L4.3 15.4ZM74 47.7L74 59.3L25.7 59.3L25.7 47.7L74 47.7ZM74 44.8L25.7 44.8L25.7 33.7L74 33.7L74 44.8ZM4.1 73.4L5 76.4L46.5 76.4L46.5 95.8L47.6 95.8C50.9 95.8 53 94.2 53.1 93.7L53.1 76.4L93.6 76.4C95 76.4 96 75.9 96.2 74.8C92.8 71.6 87.2 67.3 87.2 67.3L82.3 73.4L53.1 73.4L53.1 62.2L74 62.2L74 66.3L75 66.3C77.1 66.3 80.4 64.7 80.5 64.1L80.5 34.7C82.2 34.4 83.6 33.5 84.2 32.8L76.5 27L73.1 30.8L26.3 30.8L19.3 27.6L19.3 67.4L20.3 67.4C23 67.4 25.7 65.9 25.7 65.2L25.7 62.2L46.5 62.2L46.5 73.4L4.1 73.4Z"/></g></svg> <span class="py" style="font-size:14pt">cǎo</span>, grass</td></tr>
+    <tr><td class="py" style="font-size:20pt;width:.8in"><b>z</b></td><td style="font-size:12.5pt">the ds in lads</td><td><svg viewBox="0 0 100 100" width="34.0" height="34" role="img" aria-label="字" style="vertical-align:middle"><g fill="#16130F"><path transform="translate(0 0)" d="M43.7 4.1L42.7 4.8C46.3 7.9 49.8 13.4 50.4 17.9C57.3 23 63.6 8.6 43.7 4.1ZM16.9 14.7L15.2 14.8C15.7 21.3 11.8 27.1 7.9 29.2C5.6 30.5 4.2 32.6 5.1 34.9C6.3 37.5 10.1 37.5 12.7 35.7C15.6 33.7 18.3 29.4 18.3 22.9L83.6 22.9C82.3 26.7 80.2 31.4 78.6 34.6L80 35.3C83.9 32.4 89.2 27.6 92 24.1C94.1 24 95.2 23.8 95.9 23.2L88 15.5L83.5 19.9L18 19.9C17.8 18.3 17.5 16.5 16.9 14.7ZM86.4 53.2L81.4 59.4L53.2 59.4L53.2 50.6C55.5 50.3 56.5 49.5 56.7 48C63.3 45.2 69.8 41.4 74.7 38.1C76.7 38 77.9 37.8 78.7 37.1L70.8 29.9L66.3 34.4L21.5 34.4L22.4 37.4L64.9 37.4C61.9 40.7 57.7 44.7 53.5 47.6L46.6 46.9L46.6 59.4L4.7 59.4L5.6 62.4L46.6 62.4L46.6 85.7C46.6 87.3 46 87.9 44 87.9C41.6 87.9 29.4 87 29.4 87L29.4 88.6C34.6 89.2 37.5 89.9 39.3 91C40.8 92.2 41.4 93.8 41.9 95.8C52 94.8 53.2 91.5 53.2 86.2L53.2 62.4L92.7 62.4C94.1 62.4 95.1 61.9 95.4 60.8C91.9 57.6 86.4 53.2 86.4 53.2Z"/></g></svg> <span class="py" style="font-size:14pt">zì</span>, character, word</td></tr>
+    <tr><td class="py" style="font-size:20pt;width:.8in"><b>zh</b></td><td style="font-size:12.5pt">the j in jack</td><td><svg viewBox="0 0 100 100" width="34.0" height="34" role="img" aria-label="中" style="vertical-align:middle"><g fill="#16130F"><path transform="translate(0 0)" d="M82.2 54.6L53 54.6L53 28.1L82.2 28.1L82.2 54.6ZM56.7 5.3L46.3 4.2L46.3 25.2L17.9 25.2L10.6 21.8L10.6 67L11.7 67C14.5 67 17.2 65.4 17.2 64.7L17.2 57.5L46.3 57.5L46.3 95.8L47.6 95.8C50.2 95.8 53 94.2 53 93.1L53 57.5L82.2 57.5L82.2 65.8L83.2 65.8C85.4 65.8 88.8 64.3 88.9 63.7L88.9 29.4C90.9 29 92.5 28.2 93.2 27.4L84.9 21L81.2 25.2L53 25.2L53 8.1C55.6 7.7 56.4 6.7 56.7 5.3ZM17.2 54.6L17.2 28.1L46.3 28.1L46.3 54.6L17.2 54.6Z"/></g></svg> <span class="py" style="font-size:14pt">zhōng</span>, middle</td></tr>
+    <tr><td class="py" style="font-size:20pt;width:.8in"><b>r</b></td><td style="font-size:12.5pt">between the r in red and the s in measure</td><td><svg viewBox="0 0 100 100" width="34.0" height="34" role="img" aria-label="人" style="vertical-align:middle"><g fill="#16130F"><path transform="translate(0 0)" d="M50.8 10.2C53.3 9.9 54.1 8.9 54.3 7.4L43.7 6.3C43.6 36.9 43.9 69.3 4.1 94L5.5 95.7C41.1 77.2 48.3 51.9 50.1 27.7C53.2 57.5 62.2 80.8 89.1 95.7C90.2 91.9 92.7 90.5 96.3 90.1L96.5 89C61.9 73 53 47 50.8 10.2Z"/></g></svg> <span class="py" style="font-size:14pt">rén</span>, person</td></tr>
+    <tr><td class="py" style="font-size:20pt;width:.8in"><b>e</b></td><td style="font-size:12.5pt">the u in duh, not eh</td><td><svg viewBox="0 0 100 100" width="34.0" height="34" role="img" aria-label="喝" style="vertical-align:middle"><g fill="#16130F"><path transform="translate(0 0)" d="M73.4 76.2L69.3 80.8L48.1 80.8L48.1 64.9C50.6 64.5 51.7 63.6 51.9 62.1L42 60.9L42 80.4C40.9 81 39.7 81.8 39 82.4L46.4 86.8L48.7 83.8L78.3 83.8C79.7 83.8 80.6 83.3 80.9 82.2C77.9 79.4 73.4 76.2 73.4 76.2ZM59.8 43.1L50.3 40.2C46.8 48.7 39.9 59 33 65L34.2 66.2C39.8 62.9 45.3 57.9 49.8 52.7L85.9 52.7C85.1 72.7 83.6 84.8 81.1 87.1C80.2 88 79.4 88.2 77.6 88.2C75.6 88.2 69.3 87.7 65.6 87.3L65.6 89C69 89.6 72.6 90.5 74 91.4C75.3 92.5 75.7 93.9 75.6 95.6C79.5 95.6 83.2 94.8 85.6 92.4C89.5 88.5 91.4 76.1 92.2 53.4C94.3 53.2 95.5 52.7 96.2 51.9L88.7 45.7L84.9 49.7L52.2 49.7C53.7 47.8 55.1 46 56.2 44.2C58.6 44.5 59.4 44.2 59.8 43.1ZM71.3 56.2L62.4 53.1C60.7 60.8 56.1 70.1 49.3 75.7L50.3 77C55.8 74.2 60.1 69.8 63.4 65.2C67.2 67.9 71.4 71.7 73.2 74.8C79.1 77.7 82.1 66.9 64.7 63.3C65.9 61.4 66.9 59.5 67.7 57.6C70.1 57.8 70.9 57.2 71.3 56.2ZM48.3 36.7L48.3 26.8L79 26.8L79 36.7L48.3 36.7ZM42.1 7L42.1 44.3L43.1 44.3C46.4 44.3 48.3 43 48.3 42.4L48.3 39.7L79 39.7L79 43.4L80 43.4C83.1 43.4 85.5 42 85.5 41.6L85.5 13.5C87.5 13.2 88.5 12.6 89.1 11.9L82 6.3L78.7 10.2L49.5 10.2L42.1 7ZM48.3 23.8L48.3 13.1L79 13.1L79 23.8L48.3 23.8ZM13.8 65.2L13.8 17.6L26.2 17.6L26.2 65.2L13.8 65.2ZM13.8 77.1L13.8 68.1L26.2 68.1L26.2 74.7L27.1 74.7C29.3 74.7 32.1 73 32.2 72.3L32.2 18.8C34.3 18.4 35.9 17.6 36.6 16.8L28.8 10.7L25.2 14.7L14.3 14.7L7.9 11.5L7.9 79.4L8.9 79.4C11.7 79.4 13.8 77.9 13.8 77.1Z"/></g></svg> <span class="py" style="font-size:14pt">hē</span>, drink</td></tr>
+    <tr><td class="py" style="font-size:20pt;width:.8in"><b>ü</b></td><td style="font-size:12.5pt">say ee with your lips rounded</td><td><svg viewBox="0 0 100 100" width="34.0" height="34" role="img" aria-label="绿" style="vertical-align:middle"><g fill="#16130F"><path transform="translate(0 0)" d="M37.9 47.8L36.7 48.5C40.6 52.3 44.9 58.8 45.7 63.9C51.7 68.7 57.2 55.5 37.9 47.8ZM3.2 81.1L8.2 89.5C9.1 89.1 9.8 88 10.1 86.8C21.6 80.5 30.3 74.9 36.4 70.9L35.9 69.5C22.9 74.6 9.3 79.4 3.2 81.1ZM29.5 8.7L19.9 4.5C17.5 12 10.8 26.1 5.4 32C4.8 32.5 3 32.9 3 32.9L6.4 41.7C7 41.5 7.6 41.1 8.1 40.4C13.2 38.9 18.3 37.2 22.3 35.9C17.4 44 11.4 52.5 6.3 57.3C5.6 57.8 3.5 58.3 3.5 58.3L7.1 67.1C7.8 66.9 8.5 66.3 9.1 65.4C19.8 62 29.8 58.1 35.3 56.1L35 54.7C25.7 56.1 16.4 57.5 10.1 58.3C19.4 49.6 29.7 36.8 35.1 28C37.1 28.4 38.4 27.7 38.9 26.7L29.9 21.4C28.6 24.6 26.6 28.6 24.1 32.8L8.4 33.6C14.7 27.1 21.9 17.4 25.8 10.3C27.8 10.5 29 9.6 29.5 8.7ZM30.2 80.8L35.9 87.7C36.7 87.1 37.2 86 37.3 84.9C46.5 77.8 53.8 71.6 59.2 67L59.2 86.9C59.2 88.2 58.8 88.8 57.1 88.8C55.3 88.8 46.9 88.1 46.9 88.1L46.9 89.6C50.8 90.1 53 90.8 54.3 91.8C55.4 92.7 55.9 94.3 56.1 96C64.2 95.2 65.4 91.9 65.4 87L65.4 45.1C69.7 68.2 78.6 79.1 91.6 87.6C92.5 84.4 94.5 82.1 97.1 81.5L97.3 80.5C89 76.8 81 71.8 74.9 63.2C79.8 59.9 85 55.7 87.8 53C89.7 53.6 91.1 52.8 91.5 52.1L83.4 46.6C81.5 50.2 77.3 56.6 73.7 61.5C70.5 56.5 68 50.4 66.4 42.9L94.1 42.9C95.4 42.9 96.4 42.4 96.6 41.3C93.5 38.2 88.5 34.2 88.5 34.2L84 39.9L80.8 39.9L82 13.6C83.7 13.5 84.6 13.1 85.2 12.4L78.3 6.5L75 10.2L39.3 10.2L40.2 13.1L75.8 13.1L75.2 24.7L42.1 24.7L43 27.7L75.1 27.7L74.5 39.9L33.7 39.9L34.5 42.9L59.2 42.9L59.2 64.8C47.1 71.8 35.2 78.5 30.2 80.8Z"/></g></svg> <span class="py" style="font-size:14pt">lǜ</span>, green</td></tr>
+    <tr><td class="py" style="font-size:20pt;width:.8in"><b>i after sh</b></td><td style="font-size:12.5pt">a buzz, not ee</td><td><svg viewBox="0 0 100 100" width="34.0" height="34" role="img" aria-label="是" style="vertical-align:middle"><g fill="#16130F"><path transform="translate(0 0)" d="M71.8 26.4L71.8 37.6L29 37.6L29 26.4L71.8 26.4ZM71.8 23.5L29 23.5L29 12.6L71.8 12.6L71.8 23.5ZM22.3 9.7L22.3 45.8L23.3 45.8C26 45.8 29 44.4 29 43.7L29 40.5L71.8 40.5L71.8 44.9L72.9 44.9C75.1 44.9 78.4 43.4 78.5 42.8L78.5 13.9C80.6 13.5 82.2 12.7 82.8 11.9L74.6 5.6L70.8 9.7L29.5 9.7L22.3 6.4L22.3 9.7ZM26.7 57.2C23.9 70.3 17.2 85.4 3.6 94.6L4.6 95.8C15.7 90.4 23.1 82.5 27.9 74.1C34.7 90 44.8 93.4 63.2 93.4C70.4 93.4 86.1 93.4 92.5 93.4C92.7 90.9 94 89 96.4 88.6L96.4 87.2C88.6 87.4 71 87.4 63.5 87.4C59.9 87.4 56.5 87.3 53.5 87.1L53.5 69L84 69C85.4 69 86.4 68.5 86.7 67.4C83.3 64.2 77.8 59.9 77.8 59.9L73 66.1L53.5 66.1L53.5 52.2L92.8 52.2C94.2 52.2 95.1 51.7 95.4 50.7C92 47.5 86.5 43.2 86.5 43.2L81.7 49.3L4.6 49.3L5.5 52.2L46.8 52.2L46.8 86.1C38.8 84.4 33.2 80.5 29 72C30.8 68.6 32.2 65.1 33.2 61.7C35.4 61.8 36.6 61 37.1 59.7L26.7 57.2Z"/></g></svg> <span class="py" style="font-size:14pt">shì</span>, am, is, are</td></tr>
+  </table>
+
+  <footer>
+    <span>Questions over the leaf &rarr;</span>
+    <span class="brand kt-stamp"><svg class="kt-logo" viewBox="6 26 88 70" aria-hidden="true"><path d="M6 30 L94 30 L94 41 L6 41 Z" fill="currentColor"/><path d="M20 41 L31 41 L28 92 L23 92 Z" fill="currentColor"/><path d="M69 41 L80 41 L77 92 L72 92 Z" fill="currentColor"/><path d="M26 72 L74 72 L74 79 L26 79 Z" fill="currentColor"/><path d="M36 48 L62 48 L62 51.4 L36 51.4 Z" fill="currentColor"/><path d="M36 56 L62 56 L62 59.4 L36 59.4 Z" fill="currentColor"/><path d="M36 64 L52 64 L52 67.4 L36 67.4 Z" fill="currentColor"/></svg>Kitchen Table · ktworksheets.com</span>
+    <span>Letters that trick you</span>
+  </footer>
+</div>
+
+<div class="page ">
+  <header class="cont">
+    
+    <h1>Which Letter?</h1>
+    <p class="sub">Read Chinese</p>
+  </header>
+
+  <div class="directions" data-kt="instruction" data-kt-q="dir">
+    <b>DIRECTIONS:</b> Write the pinyin letter that makes each sound.
+  </div>
+
+  <div class="words">
+    <div><span class="tasknum">1.</span><div class="wl">Which single letter says ch? <span class="ln" style="min-width:.7in"></span></div></div>
+    <div><span class="tasknum">2.</span><div class="wl">Which single letter says a sh sound? <span class="ln" style="min-width:.7in"></span></div></div>
+    <div><span class="tasknum">3.</span><div class="wl">Which letter says the ts in bats? <span class="ln" style="min-width:.7in"></span></div></div>
+    <div><span class="tasknum">4.</span><div class="wl">Which letter says the ds in lads? <span class="ln" style="min-width:.7in"></span></div></div>
+    <div><span class="tasknum">5.</span><div class="wl">Which two letters say j? <span class="ln" style="min-width:.7in"></span></div></div>
+    <div><span class="tasknum">6.</span><div class="wl">Which letter says uh? <span class="ln" style="min-width:.7in"></span></div></div>
+    <div><span class="tasknum">7.</span><div class="wl">Which letter has two dots on top? <span class="ln" style="min-width:.7in"></span></div></div>
+  </div>
+
+  <footer>
+    <span>7 answers</span>
+    <span class="brand kt-stamp"><svg class="kt-logo" viewBox="6 26 88 70" aria-hidden="true"><path d="M6 30 L94 30 L94 41 L6 41 Z" fill="currentColor"/><path d="M20 41 L31 41 L28 92 L23 92 Z" fill="currentColor"/><path d="M69 41 L80 41 L77 92 L72 92 Z" fill="currentColor"/><path d="M26 72 L74 72 L74 79 L26 79 Z" fill="currentColor"/><path d="M36 48 L62 48 L62 51.4 L36 51.4 Z" fill="currentColor"/><path d="M36 56 L62 56 L62 59.4 L36 59.4 Z" fill="currentColor"/><path d="M36 64 L52 64 L52 67.4 L36 67.4 Z" fill="currentColor"/></svg>Kitchen Table · ktworksheets.com</span>
+    <span>Letters that trick you</span>
+  </footer>
+</div>
+
+</body>
+</html>

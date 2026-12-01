@@ -2,8 +2,8 @@
 
 > Printable worksheets and coloring pages for children from pre-K to grade 8 (ages 3 to 13). An app for iPhone, iPad and Android, and free pages on this site. Made to be printed and done on paper, at the table, with a grown-up nearby.
 
-- 2,156 worksheets and 604 coloring pages in 22 subjects: Math, English, Science, Social Studies, Computing, Life Skills, Art, Music, Games, Coloring, Spanish, Chinese, Korean, Hebrew, Arabic, Japanese, ASL, Russian, Hindi, Greek, Turkish, Toolkit.
-- 322 of them are free on this site: the first two of every pack. No account, no email, no watermark. Each has its own page with a Print button.
+- 2,767 worksheets and 604 coloring pages in 22 subjects: Math, English, Science, Social Studies, Computing, Life Skills, Art, Music, Games, Coloring, Spanish, Chinese, Korean, Hebrew, Arabic, Japanese, ASL, Russian, Hindi, Greek, Turkish, Toolkit.
+- 346 of them are free on this site: the first two of every pack. No account, no email, no watermark. Each has its own page with a Print button.
 - The app is free to download and holds the same free pages. One payment, made once, opens the rest. It is not a subscription. No ads and no account. The store listing shows the price.
 - In the app, most worksheets print with an answer key on a page of its own. The free pages on this site come without the key.
 - Everything prints in black and white on an ordinary home printer, and is written in American English.
@@ -42,8 +42,10 @@ The same worksheets, collected by grade into whole workbooks.
 - [Pre-K Math](https://ktworksheets.com/free/math-04-prek.html): age 4. Writing digits, then what they mean: counting, ten frames, order, comparing, adding and taking away. Plus shape, position and data.
 - [Kindergarten Math](https://ktworksheets.com/free/math-05-kinder.html): age 5. Counting to 100, addition and subtraction within 10 without pictures, teen numbers as ten-and-some, and 3D shapes.
 - [Grade 1 Math](https://ktworksheets.com/free/math-06-grade1.html): age 6. Fluency within 20, place value to 120, and the first real measurement and time work.
+- [One Minute a Day: Adding and Taking Away](https://ktworksheets.com/free/math-06-one-minute-adding.html): ages 6 and up. Eighty one-minute drills over twenty weeks: sums within ten first, then the facts that get a child over ten without counting (making ten, doubles, doubles and one more, adding nine and eight), then…
 - [Grade 2 Math](https://ktworksheets.com/free/math-07-grade2.html): age 7. Add and subtract within 100 with regrouping, place value to 1000, money and time — and arrays, which is where multiplication starts.
 - [Grade 3 Math](https://ktworksheets.com/free/math-08-grade3.html): age 8. The full year: place value, add and subtract to 1,000, multiplication and division, fractions, measurement, data and geometry.
+- [One Minute a Day: Times and Dividing](https://ktworksheets.com/free/math-08-one-minute-times.html): ages 8 and up. Eighty one-minute drills over twenty weeks, a table at a time: the twos, fives and tens first, then each table with the ones before it, then all of them mixed, then the elevens and twelves.
 - [Grade 4 Math](https://ktworksheets.com/free/math-09-grade4.html): age 9. Multi-digit multiplication and long division, equivalent fractions, and decimals arrive.
 - [Grade 5 Math](https://ktworksheets.com/free/math-10-grade5.html): age 10. Decimal arithmetic, fractions with unlike denominators, volume and the coordinate plane.
 - [Grade 6 Math](https://ktworksheets.com/free/math-11-grade6.html): age 11. Ratios and rates, negative numbers, and a letter that stands for a number — the year arithmetic turns into algebra.
@@ -57,7 +59,7 @@ The same worksheets, collected by grade into whole workbooks.
 - [What They Did Not Know](https://ktworksheets.com/free/english-04-read-aloud-lives.html): ages 4 to 7. Short stories a grown-up reads aloud, each with four questions the child answers out loud.
 - [Any Book](https://ktworksheets.com/free/english-05-any-book.html): ages 5 and up. The half a worksheet cannot do. A log, a read-aloud list, and response sheets that work with whatever book is actually in the house — including the one about tractors, again.
 - [Kindergarten Literacy](https://ktworksheets.com/free/english-05-kinder.html): age 5. The year reading starts: letter sounds, rhymes and beats, blending and spelling three-letter words, 45 sight words, big and little letters, periods and question marks, and stories read aloud and told…
-- [Nobody Is Reading It To You](https://ktworksheets.com/free/english-05-reading-alone.html): ages 5 and up. Twelve stories a child reads alone, and not one word in any of them has gone untaught.
+- [Nobody Is Reading It To You](https://ktworksheets.com/free/english-05-reading-alone.html): ages 5 and up. Forty-eight stories a child reads alone, and not one word in any of them has gone untaught.
 - [Writing About Your Own Day](https://ktworksheets.com/free/english-06-daily-writing.html): ages 6 and up. Writing assignments where the subject is the thing the child already knows best and has never once looked at: the morning, the walk, the bedtime, the room, the people in the house.
 - [Grade 1 Reading & Writing](https://ktworksheets.com/free/english-06-grade1.html): age 6. Digraphs, blends and silent e take reading past three-letter words. Writing moves from one sentence to a few that belong together.
 - [Printing](https://ktworksheets.com/free/english-06-printing.html): ages 6 and up. The letters again, but grouped by how the pencil moves rather than by the alphabet — and then the four things that actually go wrong at six: size, the line, spaces, and capitals in the middle of…
@@ -65,9 +67,9 @@ The same worksheets, collected by grade into whole workbooks.
 - [Grade 2 Daily Language Review](https://ktworksheets.com/free/english-07-grade2-daily-language.html): age 7. Eight sets of ten broken sentences, ten minutes each.
 - [Nobody Does Anything For No Reason](https://ktworksheets.com/free/english-08-character-motive.html): ages 8 and up. Reading passages about people whose behavior makes no sense until you know what they believe.
 - [Cursive](https://ktworksheets.com/free/english-08-cursive.html): age 8. Not twenty-six curly shapes in boxes. The pen does not lift, so what happens BETWEEN two letters is a stroke of its own — and five letters finish at the top, which is why ou and au do not match.
-- [Grade 3 Daily Language](https://ktworksheets.com/free/english-08-grade3-daily-language.html): age 8. The testing half: ten sets of sentence editing, with answer keys.
+- [Grade 3 Daily Language](https://ktworksheets.com/free/english-08-grade3-daily-language.html): age 8. Thirty-six sets of ten broken sentences to find and fix, one for every week of the school year. A set takes ten minutes, and the answer key says why each fix is right.
 - [Grade 3 Reading](https://ktworksheets.com/free/english-08-grade3-reading.html): age 8. The teaching half of English: grammar, vocabulary, spelling, comprehension, writing and poetry.
-- [Grade 4 Daily Language Review](https://ktworksheets.com/free/english-09-grade4-daily-language.html): age 9. Eight sets of ten broken sentences. A set takes ten minutes and doubles as a thermometer: whatever cannot be fixed is the sheet to go and teach.
+- [Grade 4 Daily Language Review](https://ktworksheets.com/free/english-09-grade4-daily-language.html): age 9. Thirty-six sets of ten broken sentences to find and fix, one for every week of the school year.
 - [Grade 4 Reading & Writing](https://ktworksheets.com/free/english-09-grade4-reading.html): age 9. Reading for theme and evidence rather than plot, and writing essays with structure.
 - [Grade 5 Daily Language Review](https://ktworksheets.com/free/english-10-grade5-daily-language.html): age 10. Eight sets of ten broken sentences. A set takes ten minutes and doubles as a thermometer: whatever cannot be fixed is the sheet to go and teach.
 - [Grade 5 Reading & Writing](https://ktworksheets.com/free/english-10-grade5-reading.html): age 10. Comparing accounts, research, and essays that hold an argument.
@@ -101,6 +103,7 @@ The same worksheets, collected by grade into whole workbooks.
 - [What the Ground Is Made Of](https://ktworksheets.com/free/science-08-geology.html): ages 8 and up. Every rock you can pick up is a record of how it was made, and you can read most of it in your hand.
 - [Grade 3 Science](https://ktworksheets.com/free/science-08-grade3.html): age 8. Forces, life cycles, weather, ecosystems, matter and energy, earth and space.
 - [Why the Sky Is Doing That](https://ktworksheets.com/free/science-08-weather.html): ages 8 and up. If the sun heated the earth evenly there would be no weather at all.
+- [Constellations](https://ktworksheets.com/free/science-09-constellations.html): ages 9 and up. Twenty constellations to find and trace, on charts made from the real positions of real stars: Orion, the Big Dipper, Cassiopeia, Scorpius, the Southern Cross and more, with their brightest stars,…
 - [Grade 4 Science](https://ktworksheets.com/free/science-09-grade4.html): age 9. Energy, waves, structure and function, and how the earth changes.
 - [Kitchen Chemistry](https://ktworksheets.com/free/science-09-kitchen-chemistry.html): ages 9 and up. The half of chemistry the science packs do not reach, done with red cabbage, vinegar and a jar.
 - [Nothing but Light](https://ktworksheets.com/free/science-09-light-and-astronomy.html): ages 9 and up. The sky you can walk outside and see, and how anybody knows anything about it.
@@ -150,14 +153,14 @@ The same worksheets, collected by grade into whole workbooks.
 
 - [Life Skills](https://ktworksheets.com/free/life.html): every free Life Skills page
 - [Before You Need It](https://ktworksheets.com/free/life-04-staying-safe.html): ages 4 and up. Not a list of rules. An address written until it comes out without thinking, three grown-ups named before anybody is missing, the step in crossing a road that everybody drops, and the picture of a…
-- [Feelings, From the Inside](https://ktworksheets.com/free/life-06-feelings.html): ages 6 and up. Not a poster of faces to match to words. What a feeling actually is before it has a name, why "excited" and "nervous" are the same body, why naming it precisely is the thing that turns it down, and…
+- [Feelings, From the Inside](https://ktworksheets.com/free/life-06-feelings.html): ages 6 and up. What a feeling is before it has a name, how to find the exact word for it, and what to do in the gap between feeling it and acting on it.
 - [Doing What the Paper Asks](https://ktworksheets.com/free/life-07-following-directions.html): ages 7 and up. The skills every other sheet on this shelf requires and none of them teaches.
 - [How You Get Fooled](https://ktworksheets.com/free/life-07-online-safety.html): ages 7 and up. Not a list of rules. Why that video was next, why that person is so pleased with a bottle of shampoo, why every scam asks for the same four things whatever story it tells — and what a photo gives away…
 - [Time You Have To Read](https://ktworksheets.com/free/life-07-signs-and-forms.html): ages 7 and up. A bus timetable, an opening-hours sign, and two things in one oven that have to be ready together. Reading a clock is grade 1. Working backwards from a time you cannot move is not on the shelf at all.
 - [Money You Actually Spend](https://ktworksheets.com/free/life-07-spending-money.html): ages 7 and up. One transaction, end to end: what it costs, what you handed over, what you should get back — and then the part nobody teaches, which is checking that you got it. Some of these receipts are wrong.
 - [How Learning Works, at Eight](https://ktworksheets.com/free/life-08-how-learning-works.html): age 8. Reading it again feels like learning. It mostly is not, and this pack proves that on the child rather than telling them — they predict their own score twice, turn the page over, and find out.
 - [Money That Waits](https://ktworksheets.com/free/life-10-saving-up.html): age 10. At seven, money was one transaction and the change in your hand.
-- [How Learning Works](https://ktworksheets.com/free/life-11-how-learning-works.html): ages 11 and up. Why rereading feels like learning and is not, and eleven other things nobody is taught. Every sheet tests it on you rather than telling you.
+- [How Learning Works](https://ktworksheets.com/free/life-11-how-learning-works.html): ages 11 and up. Twenty-four experiments to run on yourself, each one about how memory and attention really work.
 - [Why You Saw That](https://ktworksheets.com/free/life-11-why-you-saw-that.html): age 11. A feed is not a list of what is best, or newest, or most true.
 
 ## Free Art printables
@@ -220,25 +223,30 @@ The same worksheets, collected by grade into whole workbooks.
 
 - [Chinese](https://ktworksheets.com/free/chinese.html): every free Chinese page
 - [How Chinese Writing Works](https://ktworksheets.com/free/chinese-07-characters.html): ages 7 and up. Not a phrasebook and not twenty pictures of mountains.
+- [Read Chinese](https://ktworksheets.com/free/chinese-09-read-chinese.html): ages 9 and up. Learning to read Mandarin Chinese: pinyin, the spelling in our letters, and the four tones that change a word's meaning; then about sixty characters in themes, traced in the grid boxes Chinese schools…
 
 ## Free Korean printables
 
 - [Korean](https://ktworksheets.com/free/korean.html): every free Korean page
 - [The Alphabet Somebody Sat Down and Designed](https://ktworksheets.com/free/korean-07-hangul.html): ages 7 and up. Every other writing system on earth grew.
+- [Read and Write Hangul](https://ktworksheets.com/free/korean-08-read-hangul.html): ages 8 and up. Learning to read Korean, one square at a time.
 
 ## Free Hebrew printables
 
 - [Hebrew](https://ktworksheets.com/free/hebrew.html): every free Hebrew page
 - [Where Your Own Alphabet Came From](https://ktworksheets.com/free/hebrew-09-aleph-bet.html): ages 9 and up. Turn a capital A upside down and the two legs become horns over a muzzle, because the letter started as a picture of an ox - and the Hebrew name for it is still aleph, which is still the word for ox.
+- [Read Hebrew, With Vowels and Without](https://ktworksheets.com/free/hebrew-09-read-hebrew.html): ages 9 and up. Learning to read Hebrew the way Israeli children do: all twenty-two letters and their five end forms, the dot that turns b into v, then the vowel points under and over the letters, a family at a time.
 
 ## Free Arabic printables
 
 - [Arabic](https://ktworksheets.com/free/arabic.html): every free Arabic page
 - [Writing That Joins Up](https://ktworksheets.com/free/arabic-09-joined.html): ages 9 and up. Arabic is not written in letters sitting next to each other.
+- [Read Arabic](https://ktworksheets.com/free/arabic-09-read-arabic.html): ages 9 and up. Learning to read Arabic, right to left: all twenty-eight letters in the shapes they take at the start, middle and end of a word, the little marks above and below that show the short vowels, and the…
 
 ## Free Japanese printables
 
 - [Japanese](https://ktworksheets.com/free/japanese.html): every free Japanese page
+- [Read and Write Hiragana and Katakana](https://ktworksheets.com/free/japanese-08-read-kana.html): ages 8 and up. Both Japanese alphabets, row by row, in the order of the kana chart.
 - [Three Writing Systems, One Sentence](https://ktworksheets.com/free/japanese-08-three-systems.html): ages 8 and up. A line of Japanese is written in three systems at the same time, and each one has a job.
 
 ## Free ASL printables
@@ -246,22 +254,26 @@ The same worksheets, collected by grade into whole workbooks.
 - [ASL](https://ktworksheets.com/free/asl.html): every free ASL page
 - [First Signs, Before They Can Talk](https://ktworksheets.com/free/asl-03-first-signs.html): ages 3 and up. A small child can make a sign months before they can say the word, which means they can ask for a drink instead of crying about it.
 - [Say What You Need](https://ktworksheets.com/free/asl-05-what-you-need.html): ages 5 and up. The rung where the child does the signing instead of copying it.
+- [Ask and Answer](https://ktworksheets.com/free/asl-07-ask-and-answer.html): ages 7 and up. The rung where the child starts asking. Numbers one to ten, where six to nine follow one neat rule - the thumb walks along the fingers - and five colors, each made at a place you can remember.
 - [A Sign Is Built From Parts](https://ktworksheets.com/free/asl-08-built-from-parts.html): ages 8 and up. Two signs, side by side, that mean completely different things - and only one thing about them is different.
 
 ## Free Russian printables
 
 - [Russian](https://ktworksheets.com/free/russian.html): every free Russian page
 - [The Letters That Lie](https://ktworksheets.com/free/russian-10-letters-that-lie.html): ages 10 and up. Every other language on this shelf is worth reading because you can.
+- [Read Russian](https://ktworksheets.com/free/russian-10-read-russian.html): ages 10 and up. Learning to read Russian letters, capital and small, in three groups: the ones that look and sound like ours, the ones that look like ours and lie, and the brand-new shapes.
 
 ## Free Hindi printables
 
 - [Hindi](https://ktworksheets.com/free/hindi.html): every free Hindi page
 - [The Letter That Comes With a Vowel](https://ktworksheets.com/free/hindi-09-comes-with-a-vowel.html): ages 9 and up. In English a letter is a piece of a syllable and you build up.
+- [Read Hindi](https://ktworksheets.com/free/hindi-09-read-hindi.html): ages 9 and up. Learning to read Hindi in Devanagari: the vowels, the consonants in the order of where your mouth makes them, and words from the very first sheet, because every consonant already says its own a.
 
 ## Free Greek printables
 
 - [Greek](https://ktworksheets.com/free/greek.html): every free Greek page
 - [Pi Is a Letter](https://ktworksheets.com/free/greek-11-pi-is-a-letter.html): ages 11 and up. You have been reading Greek for years and nobody told you.
+- [Read Modern Greek](https://ktworksheets.com/free/greek-11-read-greek.html): ages 11 and up. Learning to read Greek as it is written today: all twenty-four letters, capital and small (and the small ones play tricks: ν is n and ρ is r), the pairs of letters that make one sound, and the accent…
 
 ## Free Turkish printables
 

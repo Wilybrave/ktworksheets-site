@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="sheet-kind" content="worksheet">
-<title>The Cat and the Box</title>
+<meta name="sheet-kind" content="reference">
+<title>How One Minute Works — One Minute a Day</title>
 <style>
   :root { --font: Georgia, "Times New Roman", serif; }
 
@@ -320,99 +320,46 @@
   svg { display: inline-block; vertical-align: top; }
   svg.inline { vertical-align: middle; }
 
-  /*
-   * 22pt, one sentence per line, and leading a finger fits under. This is the
-   * only sheet size on the shelf chosen by watching where a finger goes.
-   */
-  .story { border: 2.6px solid var(--rule); border-radius: 12px;
-    padding: .26in .3in .2in; margin: .06in 0 .16in; }
-  /*
-   * THE STORY IS SET IN THE PRE-K FACE, NOT THE SHELF'S TEXT FACE.
-   *
-   * lib/sheet.js sets prose in Georgia, which is right for everything from
-   * grade 3 up and wrong here: Georgia's a and g are double-story, and a child
-   * who has just spent a year being taught to form a single-story a in
-   * english-05-kinder meets a letter that does not look like the one they were
-   * taught. lib/prek/paper.js already made this choice for every sheet at this
-   * age — Quicksand, then Century Gothic — so this borrows it rather than
-   * picking a third font.
-   */
-  .story p { font-family: Quicksand, 'URW Gothic', 'Century Gothic', sans-serif; font-size: 21pt; line-height: 1.8; margin: 0; }
-
-  .asks { margin-bottom: .14in; }
-  .ask { display: flex; gap: .12in; align-items: flex-start; border-top: 2px solid var(--rule);
-    padding: .1in 0; }
-  .asknum { width: .36in; height: .36in; border: 2.2px solid var(--rule); border-radius: 50%;
-    display: flex; align-items: center; justify-content: center; font-weight: 700;
-    flex: 0 0 auto; }
-  .askq { flex: 1; font-size: 13pt; }
-
-  .draw { border-top: 2.4px solid var(--rule); padding-top: .1in; }
-  .drawlab { font-size: 12pt; margin-bottom: .06in; }
-  .drawbox { border: 2.2px dashed var(--rule); border-radius: 10px; }
-
-  .steprow { display: flex; gap: .14in; align-items: flex-start; border-top: 2px solid var(--rule);
-    padding: .11in 0; }
-  .stepn { width: .42in; height: .42in; border: 2.4px solid var(--rule); border-radius: 50%;
-    display: flex; align-items: center; justify-content: center; font-weight: 700;
-    flex: 0 0 auto; font-size: 13pt; }
-  .stepbody { flex: 1; }
-  .steptitle { font-weight: 700; font-size: 13pt; }
-  .steppat { font-size: 11.5pt; margin: .02in 0; }
-  .stepmeta { font-size: 9.5pt; color: var(--soft); }
-
+  .tbl.rec td, .tbl.rec th { padding: 2px 7px; font-size: 10pt; }
+  .tbl.rec td.blank { height: .3in; }
+  .tbl.rec td:first-child, .tbl.rec th:first-child { width: .5in; text-align: center; }
+  .tbl.rec td:nth-child(2) { width: 2.5in; }
 </style>
 <style>
   .brand.kt-stamp { display: inline-flex; align-items: center; gap: .35em; white-space: nowrap; }
   .kt-logo { width: 1.3em; height: 1.05em; flex: none; }
-</style><link rel="canonical" href="https://ktworksheets.com/free/english-05-reading-alone/10-the-cat-and-the-box.html">
+</style><link rel="canonical" href="https://ktworksheets.com/free/math-08-one-minute-times/05-how-one-minute-works.html">
 </head>
 <body>
 
 <div class="page ">
   <header>
     
-    <h1>The Cat and the Box</h1>
-    <p class="sub">Reading It Yourself &middot; Step 1 &middot; Three Letters</p>
+    <h1>How One Minute Works</h1>
+    <p class="sub">One Minute a Day &middot; Times and dividing</p>
   </header>
   <div class="nameline">
     <span>Name</span>
     <span class="short">Date</span>
   </div>
-  <div class="directions">
-    <b>DIRECTIONS:</b> Read it to yourself. Then read it again.
+  <div class="directions" data-kt="instruction" data-kt-q="dir">
+    <b>DIRECTIONS:</b> Four drills a week. Write each one in the table when it is done.
   </div>
 
 
-  <div class="story">
-    <p>My cat is big.</p>
-    <p>The box is not big.</p>
-    <p>The cat can not get in the box.</p>
-    <p>The cat sat on the box.</p>
-    <p>The cat is sad.</p>
-  </div>
+  <div class="note" style="margin-top:0"><b>1.</b> Set a timer for <b>one minute</b>. &nbsp;<b>2.</b> Go across the rows. &nbsp;<b>3.</b> Stuck? Put a <b>dot</b> beside it and skip it. &nbsp;<b>4.</b> When the minute ends, <b>draw a line</b> where you got to.</div>
+  <div class="note"><b>There is no number to reach.</b> Nobody finishes a page. Tomorrow, try to get your line further along than today&rsquo;s. The dots are the facts to say out loud before the next drill.</div>
 
-  <div class="asks">
-    <div class="ask">
-      <div class="asknum">1</div>
-      <div class="askq">Underline the bit that says the cat is big.</div>
-    </div>
-    <div class="ask">
-      <div class="asknum">2</div>
-      <div class="askq">Why can the cat not get in? Say it out loud.</div>
-    </div>
-  </div>
-
-  <div class="draw">
-    <div class="drawlab">Draw the bit you liked.</div>
-    <div class="drawbox" style="height:2.5in"></div>
-  </div>
-
+  <table class="tbl rec">
+    <thead><tr><th>Week</th><th>This week</th><th>Drill 1</th><th>Drill 2</th><th>Drill 3</th><th>Drill 4</th></tr></thead>
+    <tbody><tr><td>1</td><td>The Twos, Fives and Tens</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>2</td><td>The Threes</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>3</td><td>The Fours</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>4</td><td>The Sixes</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>5</td><td>The Sevens</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>6</td><td>The Eights</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>7</td><td>The Nines</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>8</td><td>Squares and Their Neighbors</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>9</td><td>The Hard Sixteen</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>10</td><td>All the Tables to Ten</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>11</td><td>All the Tables to Ten</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>12</td><td>All the Tables to Ten</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>13</td><td>All the Tables to Ten</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>14</td><td>All the Tables to Ten</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>15</td><td>All the Tables to Ten</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>16</td><td>The Elevens</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>17</td><td>The Twelves</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>18</td><td>Everything to Twelve</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>19</td><td>Everything to Twelve</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>20</td><td>Everything to Twelve</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr></tbody>
+  </table>
+  <div style="font-size:9.5pt;color:var(--muted);margin-top:4px">In each box: how many you finished, and how many dots.</div>
 
   <footer>
-    <span>5 sentences</span>
+    <span>Eighty minutes, twenty weeks</span>
     <span class="brand kt-stamp"><svg class="kt-logo" viewBox="6 26 88 70" aria-hidden="true"><path d="M6 30 L94 30 L94 41 L6 41 Z" fill="currentColor"/><path d="M20 41 L31 41 L28 92 L23 92 Z" fill="currentColor"/><path d="M69 41 L80 41 L77 92 L72 92 Z" fill="currentColor"/><path d="M26 72 L74 72 L74 79 L26 79 Z" fill="currentColor"/><path d="M36 48 L62 48 L62 51.4 L36 51.4 Z" fill="currentColor"/><path d="M36 56 L62 56 L62 59.4 L36 59.4 Z" fill="currentColor"/><path d="M36 64 L52 64 L52 67.4 L36 67.4 Z" fill="currentColor"/></svg>Kitchen Table · ktworksheets.com</span>
-    <span>Step 1</span>
+    <span>One minute a day</span>
   </footer>
 </div>
 

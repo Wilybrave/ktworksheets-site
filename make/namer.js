@@ -65,16 +65,29 @@ var __defs = {
    * reference height the stroke thins, but only so far. */
   const weightFactor = (s) => Math.max(0.65, Math.min(1, s / REF_ROW_H));
 
+  /* djb2 of a glyph's strokes and where it sits, as a short id. */
+  function traceId(g, x, y, s) {
+    let h = 5381;
+    for (const ch of `${r(x)}|${r(y)}|${r(s)}|${g.d.join(' ')}`) h = ((h << 5) + h + ch.charCodeAt(0)) >>> 0;
+    return `tr${h.toString(36)}`;
+  }
+
   function drawPaths(g, x, y, s, { trace = false, showStart = false } = {}) {
     const f = weightFactor(s);
     const sw = ((trace ? SW_TRACE : SW_MODEL) * f) / s;
     const ink = trace ? INK_TRACE : ACCENT;
     const dash = trace ? ` stroke-dasharray="${r((DASH[0] * f) / s)} ${r((DASH[1] * f) / s)}"` : '';
+    /* MARKING TAG (Kitchen Table iPad marking; format in worksheet-app
+     * src/regions.ts). Each dashed stroke the child traces says so, with one
+     * question id per glyph made from its own geometry and place — never from
+     * a random draw. Invisible attributes only: the printed page is the same,
+     * and the browser name generator just carries them along. */
+    const kt = trace ? ` data-kt="trace" data-kt-q="${traceId(g, x, y, s)}"` : '';
 
     const parts = g.d.map(
       (d) =>
         `<path d="${d}" fill="none" stroke="${ink}" stroke-width="${r(sw)}"` +
-        ` stroke-linecap="round" stroke-linejoin="round"${dash}/>`
+        ` stroke-linecap="round" stroke-linejoin="round"${dash}${kt}/>`
     );
 
     for (const [dx, dy] of g.dots || [])
@@ -1199,10 +1212,13 @@ const { GLYPHS, startPoint } = require('./glyphs');
  * paper carries the same rule and the same ink as the rest of the shelf — what
  * it does NOT take is color on the letter models and tracing guides below,
  * which are gray on purpose: a child traces those. */
-const { PALETTE } = require('../sheet');
+const SHEET = require('../sheet');
 const { currentAccent } = require('../palette');
 /* The drawn letterforms live in trace.js, which is browser-safe and so cannot
- * read a pack. Tell it which subject it is drawing for. */
+ * read a pack. Tell it which subject it is drawing for — here, and again on
+ * every draw (drawPaths and drawWord below), because a long-lived process makes
+ * sheets of many subjects with this file loaded once; see the note above
+ * PALETTE in lib/sheet.js. */
 require('./trace').setAccent(currentAccent());
 const { brandLine } = require('../brand');
 const BRAND = brandLine();
@@ -1242,9 +1258,9 @@ const START_R = 3.4; // "start here" dot
  * The baseline stays near-black, because it is the line the writing sits on and
  * everything else is measured against it.
  */
-const INK_MODEL = currentAccent(); // the letter shown to copy — this subject's color
+const INK_MODEL = () => currentAccent(); // the letter shown to copy — this subject's color
 const INK_TRACE = '#B09A88'; // the dashed letter to trace over
-const INK_START = currentAccent(); // "start here" — an instruction, so the accent
+const INK_START = () => currentAccent(); // "start here" — an instruction, so the accent
 const RULE_TOP = '#CFC3B2';
 const RULE_MID = '#BCAE9C';
 const RULE_BASE = '#16130F';
@@ -1374,7 +1390,17 @@ const blankRow = (rowH, label = 'blank writing line') =>
  * widens the start dot in one and a sheet printed from the website stops
  * matching the sheet in the pack somebody bought. One file, running in both.
  */
-const { drawPaths, drawWord, wordWidth, LETTER_GAP, SPACE_W } = require('./trace');
+const TRACE = require('./trace');
+const { wordWidth, LETTER_GAP, SPACE_W } = TRACE;
+/* The accent is the subject's at the moment of drawing, not at load. */
+const drawPaths = (...a) => {
+  TRACE.setAccent(currentAccent());
+  return TRACE.drawPaths(...a);
+};
+const drawWord = (...a) => {
+  TRACE.setAccent(currentAccent());
+  return TRACE.drawWord(...a);
+};
 
 /*
  * Largest row height at which `copies` of `text` still fit across the line.
@@ -1455,7 +1481,7 @@ function glyphSVG(ch, s, { pad = 6, ink } = {}) {
 /* Shared print skeleton. Page margins live ONLY in @page — putting padding on
  * body as well makes the two stack and eats an inch off every side. Screen
  * padding is quarantined in @media screen so it never affects print. */
-const baseCSS = `
+const baseCSSNow = (PALETTE = SHEET.PALETTE) => `
   @page { size: letter portrait; margin: 0.4in 0.45in; }
 
   * { box-sizing: border-box; }
@@ -1593,7 +1619,7 @@ const doc = (title, pages, extraCSS = '', { kind = 'worksheet', colour = false }
 <meta charset="utf-8">
 <meta name="sheet-kind" content="${kind}">${colour ? '\n<meta name="sheet-color" content="yes">' : ''}
 <title>${title}</title>
-<style>${baseCSS}${KEY_CSS}${extraCSS}</style>
+<style>${baseCSSNow()}${KEY_CSS}${extraCSS}</style>
 </head>
 <body>
 
@@ -1687,7 +1713,9 @@ module.exports = {
   SIDE_PAD,
   landscapeCSS,
   DESC_DEPTH,
-  INK_MODEL,
+  get INK_MODEL() {
+    return INK_MODEL();
+  },
   INK_TRACE,
   FONT_STACK,
   r,
@@ -1702,7 +1730,9 @@ module.exports = {
   drawWord,
   wordRow,
   fitRowH,
-  baseCSS,
+  get baseCSS() {
+    return baseCSSNow();
+  },
   doc,
   keyPage,
   KEY_CSS,
@@ -1994,8 +2024,12 @@ const nameline = ({ score } = {}) =>
  * italic line under it — a worked example, a reminder, the mnemonic.
  * Both accept inline markup.
  */
-const directions = (text, tip) =>
-  `  <div class="directions">
+const directions = (text, tip, kt = false) =>
+  /* `kt`: tag the box as the line read aloud on the iPad (Kitchen Table
+   * marking tags; an attribute only, so the print is unchanged). On for every
+   * sheet through page(); a pack that also tags its own line just gives the
+   * same words twice, which the app de-duplicates. */
+  `  <div class="directions"${kt ? ' data-kt="instruction" data-kt-q="dir"' : ''}>
     <b>DIRECTIONS:</b> ${rich(text)}${
       tip ? `\n    <div class="tip">${rich(tip)}</div>` : ''
     }
@@ -2118,13 +2152,33 @@ const workspace = ({ h = 1.1, label = 'Show your work' } = {}) =>
  * and SVGs go in here). Letters are generated, never authored, so inserting an
  * option can't leave two Cs.
  */
-const mcq = (opts, { cols = opts.length <= 4 ? opts.length : 2 } = {}) =>
-  `<div class="mcq" style="grid-template-columns:repeat(${cols},1fr)">${opts
+/*
+ * `answer` (optional): the right option, as its index or its exact string.
+ * With it, the question is tagged for iPad marking (data-kt="choice",
+ * worksheet-app src/regions.ts): attributes only, so the print is unchanged.
+ * The id comes from the options' own words, never a random draw. Two
+ * questions on one page with the SAME options would share an id, so pass `q`
+ * (the question's number) whenever options can repeat; without it a clash is
+ * safe (the app sees two right answers and won't mark it) but not markable.
+ */
+const ktHash = (s) => {
+  let h = 5381;
+  for (const ch of String(s)) h = ((h << 5) + h + ch.charCodeAt(0)) >>> 0;
+  return h.toString(36);
+};
+const mcq = (opts, { cols = opts.length <= 4 ? opts.length : 2, answer, q } = {}) => {
+  const right = answer === undefined ? -1 : typeof answer === 'number' ? answer : opts.indexOf(answer);
+  if (answer !== undefined && (right < 0 || right >= opts.length)) throw new Error(`mcq: answer ${JSON.stringify(answer)} is not one of the options`);
+  const id = right < 0 ? '' : `mc${ktHash(opts.join('|'))}${q === undefined ? '' : `-${q}`}`;
+  const tag = (i) =>
+    right < 0 ? '' : ` data-kt-q="${id}" data-kt-option="${String.fromCharCode(65 + i)}"${i === right ? ' data-kt-correct=""' : ''}`;
+  return `<div class="mcq"${right < 0 ? '' : ` data-kt="choice" data-kt-q="${id}"`} style="grid-template-columns:repeat(${cols},1fr)">${opts
     .map(
       (o, i) =>
-        `<span class="opt"><b>${String.fromCharCode(65 + i)}.</b> ${rich(o)}</span>`
+        `<span class="opt"${tag(i)}><b>${String.fromCharCode(65 + i)}.</b> ${rich(o)}</span>`
     )
     .join('')}</div>`;
+};
 
 /*
  * A problem grid. `items` are pre-rendered strings; this only handles the
@@ -2202,6 +2256,8 @@ const page = ({
   score,
   dir,
   tip,
+  /* on for every sheet: the directions box is what the iPad reads aloud */
+  ktDir = true,
   body,
   footL = '',
   footR = '',
@@ -2218,7 +2274,7 @@ const page = ({
     ${sub ? `<p class="sub">${rich(sub)}</p>` : ''}
   </header>
 ${name ? nameline({ score }) : ''}
-${dir ? directions(dir, tip) : ''}
+${dir ? directions(dir, tip, ktDir) : ''}
 
 ${body}
 
@@ -2417,14 +2473,21 @@ const keyListPage = ({ title, sub, items, footL = '', footR = '', start = 1 }) =
 /* --------------------------------------------------------------------- CSS */
 
 /*
- * The palette is the subject's — see lib/palette.js for which and why. It is
- * resolved once, when the generator loads, from the pack the generator lives
- * in.
+ * The palette is the subject's — see lib/palette.js for which and why.
+ *
+ * RESOLVED EACH TIME A SHEET IS MADE, NOT ONCE WHEN THIS FILE LOADS. Built by
+ * build.js, every generator is its own process, so the two are the same moment
+ * and the same subject. In one long-lived process they are not: the app makes
+ * every sheet on the phone with this module loaded once, and resolving at load
+ * meant the FIRST sheet made fixed the accent for every sheet after it — a
+ * math sheet and then a colouring one printed the colouring page in math's
+ * orange (#C0511D for #8A5A2B). So the palette, and the CSS that embeds it, are
+ * functions, and PALETTE and CSS below are getters that call them.
  */
 const { paletteCSS, subjectOfCaller } = require('./palette');
-const PALETTE = paletteCSS(subjectOfCaller());
+const palette = () => paletteCSS(subjectOfCaller());
 
-const CSS = `
+const sheetCSS = (PALETTE = palette()) => `
   /* Page margins live HERE only — body padding stays 0 for print so the two
      don't stack and eat the sheet. */
   @page { size: letter portrait; margin: 0.45in 0.5in; }
@@ -2901,7 +2964,7 @@ const doc = (title, pages, { font = 'text', css = '', kind = 'worksheet', colour
 <title>${esc(title)}</title>
 <style>
   :root { --font: ${font === 'math' ? FONT_MATH : FONT_TEXT}; }
-${CSS}${css}
+${sheetCSS()}${css}
 </style>
 </head>
 <body>
@@ -2968,7 +3031,15 @@ const plan = (steps) =>
 
 module.exports = {
   plan,
-  PALETTE,
+  /* Getters, so whoever reads them gets the subject being made now. A module
+   * that copies one into a constant when IT loads fixes it again — read them
+   * where the sheet is built (lib/dol.js, lib/contents.js, lib/prek/paper.js). */
+  get PALETTE() {
+    return palette();
+  },
+  get CSS() {
+    return sheetCSS();
+  },
   landscapeCSS,
   FONT_TEXT,
   FONT_MATH,
@@ -2994,7 +3065,6 @@ module.exports = {
   doc,
   emit,
   wanted,
-  CSS,
 };
 
 },
@@ -3573,16 +3643,29 @@ module.exports = {
    * reference height the stroke thins, but only so far. */
   const weightFactor = (s) => Math.max(0.65, Math.min(1, s / REF_ROW_H));
 
+  /* djb2 of a glyph's strokes and where it sits, as a short id. */
+  function traceId(g, x, y, s) {
+    let h = 5381;
+    for (const ch of `${r(x)}|${r(y)}|${r(s)}|${g.d.join(' ')}`) h = ((h << 5) + h + ch.charCodeAt(0)) >>> 0;
+    return `tr${h.toString(36)}`;
+  }
+
   function drawPaths(g, x, y, s, { trace = false, showStart = false } = {}) {
     const f = weightFactor(s);
     const sw = ((trace ? SW_TRACE : SW_MODEL) * f) / s;
     const ink = trace ? INK_TRACE : ACCENT;
     const dash = trace ? ` stroke-dasharray="${r((DASH[0] * f) / s)} ${r((DASH[1] * f) / s)}"` : '';
+    /* MARKING TAG (Kitchen Table iPad marking; format in worksheet-app
+     * src/regions.ts). Each dashed stroke the child traces says so, with one
+     * question id per glyph made from its own geometry and place — never from
+     * a random draw. Invisible attributes only: the printed page is the same,
+     * and the browser name generator just carries them along. */
+    const kt = trace ? ` data-kt="trace" data-kt-q="${traceId(g, x, y, s)}"` : '';
 
     const parts = g.d.map(
       (d) =>
         `<path d="${d}" fill="none" stroke="${ink}" stroke-width="${r(sw)}"` +
-        ` stroke-linecap="round" stroke-linejoin="round"${dash}/>`
+        ` stroke-linecap="round" stroke-linejoin="round"${dash}${kt}/>`
     );
 
     for (const [dx, dy] of g.dots || [])

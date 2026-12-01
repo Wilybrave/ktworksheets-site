@@ -320,6 +320,7 @@
   svg { display: inline-block; vertical-align: top; }
   svg.inline { vertical-align: middle; }
 
+  .tasknum { font-weight: bold; }
   .pair { border: 2.4px solid var(--ink); border-radius: 10px; padding: 10px 12px 12px; margin: 12px 0; }
   .pair .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
   .pair .two > div { text-align: center; }
@@ -381,7 +382,7 @@
     <span>Name</span>
     <span class="short">Date</span>
   </div>
-  <div class="directions">
+  <div class="directions" data-kt="instruction" data-kt-q="dir">
     <b>DIRECTIONS:</b> The five parts every sign is built from. Keep pages 1 and 2 for sheets 30 and 40.
   </div>
 
@@ -481,7 +482,7 @@
     <p class="sub">American Sign Language &middot; Page 2 of 4</p>
   </header>
 
-  <div class="directions">
+  <div class="directions" data-kt="instruction" data-kt-q="dir">
     <b>DIRECTIONS:</b> Parts four and five. Try number 4 with your own hand.
   </div>
 
@@ -552,12 +553,12 @@
     <p class="sub">American Sign Language &middot; Page 3 of 4</p>
   </header>
 
-  <div class="directions">
+  <div class="directions" data-kt="instruction" data-kt-q="dir">
     <b>DIRECTIONS:</b> Same three pairs from sheet 10. This time do not describe what changed &mdash; <b>name it</b>, using the list on page 1.
   </div>
 
 
-  <div class="part"><div class="n">1.</div>
+  <div class="part"><div class="n"><span class="tasknum">1.</span></div>
     <div><div class="mini"><svg viewBox="0 0 200 200" width="100" height="100" role="img"
     aria-label="a sign made at the chin">
     
@@ -585,7 +586,7 @@
   </svg></div>
     <div style="margin-top:5px">Which part changed? <span style="border-bottom:1.6px solid var(--ink);display:inline-block;width:2in">&nbsp;</span></div></div>
   </div>
-  <div class="part"><div class="n">2.</div>
+  <div class="part"><div class="n"><span class="tasknum">2.</span></div>
     <div><div class="mini"><svg viewBox="0 0 200 200" width="115" height="115" role="img"
     aria-label="a sign made in the space in front of the body">
     <image href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAADKCAYAAABKdp4AAAAOjElEQVR4nO2d4Y7kqA6F6dG+/yvX/XEnmhRNggEb+5jzSatZVVcSwPbBEKBKkfP5+x8hJAk/wu89Bb70ekJIQEYCuNf7UwwIAWM0aEeGABQEQoIzG6QzcwEUBEKCoRGUFANCQLEIxNk3BRQFQjZjHXQarw0pDIQYsTO4tNcQUBgIWSRCEFktLopQN0JCEzVIrFccRq03IVtBCQQKAiEGZHN8TjoSMkBWZ28Jwc/D56NkbTNyIJmd+VPe67d7Z2PmtiagnOCUPSG4vuPBCe1PAoPugCO9/ExdKQwkNciO9hbcn9vnkgxAqxxWINuJBAbVseqg+xH+LQqrohGxTgQQVEd66v0Rgv8N7qwkW0F0nqzBX7OSJaDXnWwCzVFOCf4W3GZN1EFyDsmkX+tvmeGQgSyB5AyS3h+pPk/M1odDBjIMiuFPDP4aywNcV59FQEEx9CkCUIrtyctaaxaytPXxIBjypOC/MxqsFAMyDILxThWAFpKgXWkLDhsOA8Fo92W99Wf156ex+yfb+OtQyYhusFagM/ifsd73UD+rhvYAI7rBWr3/9Xn0skflqU1X73dBuwAR2Vgc++tjNWSgCIDyx7sAL/xU/5bC4C/FZqJOe3ei1zkKZBDEIDo5/dfuaS3vd6qNoEAz0snBf9EKWs2TjzRfI55uq/BEHgLUfKp/T+WnfA+P6vZY3SB0evseBZpCMwNoozW5p9G+zAKAoHHy4R2A3s8nAyANAd5g2voPBhwRk0EAODfwm0hjeu/nkxcyCMAFe75vWusodj6XAIAuAOxd3vEKRi4MAgFdAIgfDOoEIAsAV535IZl3oU0AQBYAggUzhoBQAMgqI1kARSAYGQSAqeZ+GNhJQBUAOhwOFIvAoAoA8Wck82KWFpTIAsCewh6vNqZtgxBVAHqvmbxWuWVCewn16InBFIEARBUACQx+f0ZtQJsFA1kASDxGe3VmAc5QAMhuOBQIRFQBYKqIw0xAUwSCEFUA7tA57NE+FpyAgCAAJ7FT7CyDllkACCgCcIJzoJ9sNCMoFAFnUAQgA9GdW7t80vtRBBz5T/l+q2fS158/3Q/tePB77x6p3G9tvPN+2uUgQiTO6GmY1q/eoB4E0iu3V720nzt7LDiPE3fgygCiqm/UcmVFI0PRygKiZUsp+VOwggzFKZDa1Lo9R9qC8wGbuRp8tqG1nUdzDsGLt5R69m/WWKTfK/dEHebBcQ0BrvTLu7Hfno/SG9xT2dk23W2LyJNwEfwyLffXgNEbOXr57kT6ZZ4ZNMq8ks5zKLAJtHUAmUUAqW5SNOtEETAATQBKweodahFYzQws67pDgCTl/wi/RxRAFIBSsHrL2aCvv7t7qbDWc0bWAfQmDikMyqAKQE10x3gKgmiLX7Se/ynPPbnks58Se2IyDdpLgXcS0UFGy+Md8D1GZ+Cfgrtnq/vfe9/lWwFFsmQApfiLgcWY3rtOI/QOcO19d2RNClK7hAZdACL1BFpl8R73ztbjflLzzLzHkyhEsnE6MjRutHF0j7fer/e9t+9rorWKr0dL7EbEI7qtw4OeAZSC5wStXq3eBIOa4q7+jkMv+L2zo3SgBc8TaFnAxYoDWy2yaY3FZzIA6Zi+t/w70tbpdGRqPEQRkKb50mGD1vNbM/Gjz5s9EWjm3gi2DkmGIcAFmhOMjPEtJsNGZu01762RxnMooEQmAaiJ7BQaZVu9Rz1rX6fsK0LwU/1/HfgUgSBkEwBEpxjp3bWzgHvQ1xORNTOLnN7Kq1EXRHuHIpsAlILhFNJZ8R5WmYTHcCqindKTUQBKwRKBXddJ7rd74Q2HAs5kFYBSsB1jZdfgrudqQRFwJLMAlJLXMTTr9bTtuPWcyGS1tSnZBaAUHMcYLadWvVqvHHdjVRfS4aQGQ1k8MlpO63rtzAi06oKaxWznhAzgotXLRM0GRkDJcCRYBCtye5hzkgCU8ryuPJKTzAT0LhHY3U5aQ4FI9g3FaQJQyvOrrkhOElkErLGaD0BtD1NOFICL6NnATDp8Fzerse+O9tEIXo3VjOk5WQBKeQ6SKI4yc7JOfZ0FUdqnRU/EI5d9O6cLQCnxhwS1CEQplzUzWcDK8WNHwlck31hukV3FY81+hCO5pK8Gnw41eTuYJIJdXTm+AR7YLQTSo653nxPYCr4d6ynuW5JHntezG0Wg4ujKd7AWgSvoRxetzLwRkJbnfv1b4FmKwIrozJ4jeGwcHFvxASyEQOOeGptmpPfqzZFYnSJ0BX9LBFrPlZaJIvCXIys9wQ4R0Fj2aoE0kLTbQvJZ67nS4dTTc4/iuAovoikEVuvVNQVh5z4EaU+v2XtHnvTdwjEVVURzZnykt5LcR9prSvDoRTXH+iPPaXFEbBxRSSNWetodPf7M2gatnlRDBEazD+lz3+YaWqSOkdSV24RGym0x/t9tW6/x9OxrwhGBTBsnaSvmhOf4W+ta6T0k97VeI9B6Zu+5kmHXMW8JUlYqCFpiEGGZ8ux8wMi1M/e3XOBzhAikqxAYaGvSV8bYq/SyC+lzRydeU78qTFUZcLzEQOPsgRrrHnlkkc/TK0SKQElUEVCipvIX0vJJhykak50zWcjTUOH4BUNpKgKCVcB77Mp7w2JsLn09WH+/fu5MFkABIENoB3okO3m99tQM3JU9A6NlCE2KSjiTOdjfWK33ighojN9H3ijUoNioS5qKbMbD+REYbZeVOQmNNxIjwW61d8OVNBXZgPWa+hPQmBOYXc03es2bUKSxaZqKGHBCwM+k1JrPvTOb1o+k7r3ntNYIWO2fCAF04Y2wTmOj4L3SbXXdvTQwtV79zRLaP0IXbiMzr7gy4L35RUME6kCfWdgUjW0+lsmZRzk16FtEzQZKsdkpmZGpdsru2E+kHtctoH3k1uqze2WZvY8UjR2RXojKfpKjH/V+dxHNVXSrz16lPuxjx+x+64Sm2QVHq7zW6QSHz9Dbr6yCs+jFLue2bDvNSbid7/C151VMV14iOL+UrLP3M+Nz7fftEiKJQS1QO1931mKzIpQay59fr0cJglL81qBHQMsRPMe0Xm3vsYJPKzuaFS6x7ev0qHuBMjsnTFCDXwMNh4y+dfkN6+FK/ayLlWeu3EdFALJwcuBbE8V3ItlYawigLQDN+/w3eOMo9NZzR3KIzMzMRVgQaaL3HvRXuXZmIEMgZACja8RDNjT5IprPWU9g7pwErK+78+seGjcdgcFJZvAUDG+f1TgD4WJJACLBnv4bDn/+0Xr9Z0nUdQWiRU6IzkJn/8Z7HX8kJL4RZfhh0qO/XNf8LuokIPlHax7nlAxJUs/6O15LcrWfpTIBi+Yk7P37nNJGvUNBLJcAR8kiRkifAZzS6/XYsU7/dHYfKqJBczIxiwCEf9+6GbZBHO7ZSYThx1c5kByll84x+PWJ3KZv6X7rs931sFpiP3rf1+9nygCiOioqyFlVpPJqLrabEbSn8w8+pZSfP8tF8udT/Ut0iBREaFj4okY2U1/3QRGAU2a2o4Iqrj/Vv6fzy44oAkBDkpraJ1o+gjh82QqKADyl+cwMbHkaP0ahtnmrvBHLHQYUAXiCmcFekIKJviEAXQCo8vYgB5BX2S3ER+Nev+6BIgBUc1+iDwUi0tp/oOW/szb4NSeSIaA40bMPzrn4I9rmK7hu6OKoMPj38tbz0A77mMkAWkeVQRuNvZEPUuejTWxZEYGvD1Coe3vuDfBj1vmIDRJ7NPdLoBilt/f7/vnT94kumpOBGjaa/RGNU2jGC1JjMQOIR28HHiJZfEY0X4O0GzCLYTLxtA33DpogWJXX6/DQmjSvAd8yAA4B9jLa3miikIVftkHKAGZg8O9HMvRaOdBy1KYUm5c2Qw6Qp15ndqEEWUO73SNmcQhiMtRWURp2BokAINcPEU0RoJBvAGUvAMEAfQLwOCgAOYgUaLMi8Bn4LlECWQC4Q/D/ZNgSXR9WiVwXKJAFoBQGfykx24BDARDQBYB8EynQRoTpns0xs9sIBSAHUQ/siFou8hcKQE6iBttTue7zGJIDYIkSFIA8LJ0MY4hkPqBVdg4BNkAByEUv5fZ6YyAJZo7/HaAAYNMLZOmZCbvh0WJBoADg8tSbR30Fx8AOSEYBODGNrBfPtEQgihBcSI+xIoawgbHppdIRg2zl7AD6qzKIGUC0nsyT+8RZDUI7IZQxNWgCkGHduwVvQtAjcltGLlsK0ASAKeA7b+3zU56FwirQGMDBQROAO3Sub54m+lpB3/pMsz3fVvTNQvE3IPuZgNnpBZfkbL56K67kujd4kg8QiBlAlMUsHnyq/zR4GhLM3r/1q7gz9zvNti6gqrPk1VCmHwax/imu1Uxi9t7SNxhZ7BgOxAyglLhr3i14qsPbpN4Kq5OEq1kKg38jqALQI5PT1Cm1RdC3ntlK5Xv0xKr+rHd9JjuGBL2B+etAOhtrNNtq9vcaGPwOoGcAUgfLMBRoEVHkWllKzzYMficQXwO+BXOmib8ereCXrv/35P5m4O3vZAMRG1vTgeuAiFjfGUayHe8NNyP2zGIfGLwa3LOXyuBkvYAdFQErAZDaOYNNINnR8BFTUmSHkwbrSFBbjMEjbkUmFRYG0A74mTJmdz7JXIdnFmC5sIgoYm1o6+ePID2NNhMjIrBDALK3NxyjBtHo3b2d4LRXTtL6agnAiUILy+gMsfa9vTjNSXeJwGniCo/W4RCIhqYIPH+PwX8IK4dCZDDwaWNVK9Fj8IMizQCyG/SkOmvXlcEPDI31j5OyAa26MvjBocG+0dhZh8JKXU/KmFJDo7WhEIyRrU2OgYZ7JvtqwjsrIpClDY6ExuuTfUNLxnUeRAiNKCfrK9K3CUGO9ZNDY84x2mtGbeeT3nyQBjT0OqjjZwY/obGVQRIDCgChsY2JKggMflJKocE98Jx1P2l9AxFAo/uzY/clT+ghTWj4eGgIQva1C0QJOkBsrA5Upd1JKYWOgEbUSUUCCp0Cm5P2KxAD/gcerX9b67TiswAAAABJRU5ErkJggg==" x="25" y="46.80505130228887"
@@ -604,7 +605,7 @@
   </svg></div>
     <div style="margin-top:5px">Which part changed? <span style="border-bottom:1.6px solid var(--ink);display:inline-block;width:2in">&nbsp;</span></div></div>
   </div>
-  <div class="part"><div class="n">3.</div>
+  <div class="part"><div class="n"><span class="tasknum">3.</span></div>
     <div><div class="mini"><svg viewBox="0 0 200 200" width="100" height="100" role="img"
     aria-label="a sign made at the corner of the mouth">
     
@@ -649,7 +650,7 @@
     <p class="sub">American Sign Language &middot; Page 4 of 4</p>
   </header>
 
-  <div class="directions">
+  <div class="directions" data-kt="instruction" data-kt-q="dir">
     <b>DIRECTIONS:</b> Answer in your own words.
   </div>
 

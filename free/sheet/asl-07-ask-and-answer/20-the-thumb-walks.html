@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="sheet-kind" content="worksheet">
+<title>Six to Nine — American Sign Language</title>
+<style>
+  :root { --font: Georgia, "Times New Roman", serif; }
+
+  /* Page margins live HERE only — body padding stays 0 for print so the two
+     don't stack and eat the sheet. */
+  @page { size: letter portrait; margin: 0.45in 0.5in; }
+
+  /*
+   * THE PALETTE. The same one the shop wears (kitchen-table/BRAND.md): warm
+   * near-black ink, one accent, pine kept back for the answer key.
+   *
+   * WHY A SHEET HAS COLOR AT ALL. Every sheet was pure grayscale — #000 rules,
+   * #333 subtitles, #f0f0f0 boxes — which is what you get by never deciding.
+   * The paper is the product and it looked like a fax. A printer set to
+   * grayscale, or one that has no color to give, renders all of this as the
+   * greys it already had, so nothing below costs a parent anything they were
+   * not already spending.
+   *
+   * WHAT STAYS BLACK, ON PURPOSE:
+   *   - anything drawn to be written on (rules, name lines, answer boxes)
+   *   - anything drawn to be traced or colored in (line art, letter guides)
+   *   - the confidence rings, which have to survive a mono laser
+   * Color marks the sheet's own furniture — its rule, its numbering, its
+   * boxes — and never the part a child puts a pencil through.
+   */
+  :root {
+    --ink:    #16130F;
+    --muted:  #6B635A;
+    --rule:   #CFC3B2;
+    --guide:  #BCAE9C;
+    --accent: #C0511D;
+    --tint:   #F7EDE4;
+    --slate:  #2E5A78;
+    --tintslate: #E9EFF4;
+    --deep:   #2C4A45;
+    --tintdeep: #ECF1EF;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    color: #000; background: #fff;
+    font-size: 12pt; line-height: 1.3;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+
+  /* ORDER MATTERS. This generic rule must come BEFORE the @media screen block:
+     same specificity, so whichever is declared last wins. With it after, the
+     on-screen preview stretches to the viewport instead of 8.5in — print is
+     unaffected, but the proof you check before printing is wrong. */
+  .page { width: 100%; }
+  .page + .page { page-break-before: always; }
+
+  @media screen {
+    body { padding: 0.5in; background: #ddd; }
+    .page {
+      background: #fff; padding: 0.45in 0.5in;
+      width: 8.5in; min-height: 11in;
+      margin: 0 auto 24px; box-shadow: 0 2px 10px rgba(0,0,0,.3);
+    }
+  }
+
+  /* ------------------------------------------------------------- header */
+  header { border-bottom: 3px double var(--accent); padding-bottom: 6px; }
+  header.cont { border-bottom: 1px solid var(--rule); }
+  h1 { font-size: 16pt; margin: 0 0 1px; letter-spacing: .01em; }
+  .sub { font-size: 10pt; font-style: italic; color: var(--muted); margin: 0; }
+
+  .nameline { display: flex; gap: 26px; font-size: 10.5pt; margin: 11px 0 12px; }
+  .nameline span { flex: 1; border-bottom: 1px solid var(--ink); padding-bottom: 1px; }
+  .nameline span.short { flex: 0 0 1.9in; }
+
+  .directions {
+    font-size: 10.5pt; line-height: 1.35;
+    background: var(--tint); border-left: 4px solid var(--accent);
+    padding: 7px 10px; margin: 12px 0 14px;
+  }
+  .directions b { letter-spacing: .03em; }
+  .tip { font-style: italic; margin-top: 3px; }
+
+  /* ------------------------------------------------- problems and grids */
+  .grid { display: grid; gap: 13px 16px; margin-top: 4px; }
+  .prob { page-break-inside: avoid; display: flex; gap: 5px; align-items: flex-start; }
+  .pn { font-weight: bold; font-size: 11pt; min-width: .28in; flex: 0 0 auto; color: var(--accent); }
+  .pbody { flex: 1; min-width: 0; }
+
+  /* Digits need lining figures and even widths whatever the body font is. */
+  .num, .vert, .horiz { font-family: "Trebuchet MS", "Segoe UI", Tahoma, Verdana, sans-serif; font-variant-numeric: lining-nums tabular-nums; }
+
+  /* A stacked column algorithm.
+     Two grid columns — operator, then digits — because a floated or absolutely
+     positioned operator overlaps the digits as soon as the numbers get wide,
+     and "324" with a + sitting on the 3 is unreadable. The grid also lets the
+     rule under the last operand span BOTH columns, which is how it is written
+     by hand. The rule is heavy: it is the line you write the answer beneath. */
+  .vert {
+    display: inline-grid; grid-template-columns: auto auto;
+    font-size: 15pt; line-height: 1.3; text-align: right;
+  }
+  .vert > span { padding: 0 0 1px 0; }
+  .vert .op { text-align: left; padding-right: .16in; }
+  .vert .last { border-bottom: 2.5px solid var(--ink); padding-bottom: 3px; }
+  .vert .ans { height: .4in; }
+  /* Partial-products working, for 2-digit x 1-digit before the short method. */
+  .vert .part { font-size: 11pt; color: var(--muted); }
+  /* A row of worked examples that fade — see lib/formats.js faded(). The
+     caption is what makes the fade legible: without it the third one looks like
+     a question somebody forgot to number. */
+  .egrow { display: flex; gap: .34in; align-items: flex-start; margin: 0 0 4px; }
+  .eg { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
+  .eglab { font-size: 8.5pt; color: var(--slate); letter-spacing: .02em; }
+
+  /* The carried digits. Small and grey so the sum still reads as the sum, and
+     tight to the row below it so a carry sits ON the column it goes into. */
+  .vert .carry { font-size: 9pt; color: var(--slate); line-height: 1; padding: 0 0 1px 0; }
+
+  .horiz { font-size: 14pt; white-space: nowrap; }
+
+  /* Row numbers in a word list. Gray and small: they are there so a list can be
+     dictated ("number seven") and marked without counting down the page, and
+     they must not compete with the word itself. */
+  .wn { color: var(--muted); font-size: 9pt; }
+
+  /* The box an answer goes in. inline-block so it can sit mid-sentence. */
+  .abox {
+    display: inline-block; border: 1.6px solid var(--slate); border-radius: 3px;
+    vertical-align: middle; margin: 0 3px; position: relative; background: #fff;
+  }
+  /* Scoped to the box: as a bare ".alab" it pinned any generator's own .alab
+     to the bottom of the page (life-07-signs-and-forms 40, 2026-09-24). */
+  .abox > .alab {
+    position: absolute; bottom: 1px; left: 0; right: 0;
+    text-align: center; font-size: 7pt; color: var(--muted); font-style: italic;
+  }
+
+  /* Confidence marks. The rings are drawn with a border and a gradient rather
+     than an SVG so they stay inline with the question text at any font size,
+     and print black on a mono laser without relying on a background image. */
+  .conf { float: right; margin: 2px 0 0 8px; white-space: nowrap; }
+  .cring {
+    display: inline-block; width: 11px; height: 11px; margin-left: 4px;
+    border: 1.4px solid var(--slate); border-radius: 50%; vertical-align: middle;
+  }
+  .cring-full { background: var(--accent); }
+  .cring-half { background: linear-gradient(90deg, var(--accent) 50%, #fff 50%); }
+  .cring-none { background: #fff; }
+  /* The rings float right; a clearing ::after holds the float inside its
+     question. (overflow:hidden did the same and also clipped the list
+     number, which sits outside the li — audit 2026-11-10.) */
+  ol.qs.hasconf li::after { content: ''; display: block; clear: both; }
+
+  .conflegend {
+    border: 1.2px solid var(--rule); border-radius: 4px;
+    padding: 3px 8px; margin: 0 0 7px;
+    font-size: 8.5pt; color: var(--muted); display: flex; gap: 14px; align-items: center;
+  }
+  .conftitle { font-weight: 700; color: var(--ink); }
+  .confitem { white-space: nowrap; }
+
+  .work {
+    border: 1.4px dashed var(--rule); border-radius: 4px;
+    margin: 6px 0 2px; position: relative;
+  }
+  /* The label S.work() puts in the box: a DIRECT child only. As ".work span"
+     it also caught every span inside any generator's own .work content and
+     stacked them all at the top-left corner (math-11-grade6 47, 2026-09-23). */
+  .work > span {
+    position: absolute; top: 3px; left: 6px;
+    font-size: 8pt; color: var(--muted); font-style: italic;
+  }
+
+  /* ------------------------------------------------------ writing lines */
+  /* Primary rule: solid top, dashed midline, heavy baseline. Capitals reach
+     the top line, lowercase bodies sit under the dashed one. */
+  .write {
+    position: relative; height: 0.375in;
+    margin: 6px 0 0 .3in;
+    border-top: 1px solid var(--rule); border-bottom: 2px solid var(--ink);
+  }
+  .write.flush { margin-left: 0; }
+  .write + .write { margin-top: .17in; }
+  .write::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%;
+    border-top: 1px dashed var(--guide);
+  }
+
+  /* ------------------------------------------------------- question list */
+  ol.qs { margin: 0; padding: 0 0 0 .34in; }
+  ol.qs li { margin-bottom: 13px; page-break-inside: avoid; }
+  ol.qs li::marker { font-weight: bold; font-size: 11pt; color: var(--accent); }
+  .qt { display: block; }
+
+  .mcq { display: grid; gap: 3px 14px; margin: 5px 0 2px .12in; font-size: 11pt; }
+  .opt { white-space: nowrap; }
+
+  /* -------------------------------------------------------------- tables */
+  /* Not quite 100%: a collapsed border sits half outside the table's box, so
+     a full-width table put half its right-hand rule past the column edge and
+     it printed open-ended (Grade 6 Math, every table; audit 2026-11-10). */
+  .tbl { border-collapse: collapse; margin: 8px 1px; font-size: 11pt; width: calc(100% - 2px); }
+  .tbl th, .tbl td { border: 1.4px solid var(--ink); padding: 5px 8px; text-align: left; }
+  .tbl th { color: var(--slate); }
+  .tbl th { background: var(--tint); font-size: 10pt; letter-spacing: .02em; }
+  .tbl td.blank { height: .34in; }
+  .tbl.narrow { width: auto; }
+  .tbl.center td, .tbl.center th { text-align: center; }
+
+  /* ------------------------------------------------------------ passages */
+  .passage {
+    border: 1.5px solid var(--slate); border-radius: 4px;
+    padding: 11px 14px; margin-bottom: 12px;
+    font-size: 11.5pt; line-height: 1.55;
+  }
+  .passage h2 { font-size: 13pt; margin: 0 0 6px; color: var(--deep); }
+  .passage p { margin: 0 0 8px; }
+  .passage p:last-child { margin-bottom: 0; }
+  .passage .byline { font-size: 9.5pt; font-style: italic; color: var(--muted); margin-bottom: 8px; }
+  /* Numbered paragraphs, so a question can say "in paragraph 2". */
+  .passage p.np { position: relative; padding-left: .3in; }
+  .passage p.np::before {
+    content: attr(data-p); position: absolute; left: 0; top: 0;
+    font-size: 9pt; color: var(--accent); font-weight: bold;
+  }
+
+  .wordbank {
+    border: 1.5px dashed var(--slate); border-radius: 4px;
+    padding: 8px 12px; margin: 10px 0 12px;
+    font-size: 11.5pt; text-align: center;
+  }
+  .wordbank b { display: block; font-size: 9.5pt; letter-spacing: .06em;
+    text-transform: uppercase; margin-bottom: 4px; color: var(--accent); }
+  .wordbank span { display: inline-block; margin: 2px 11px; }
+
+  .note {
+    border-left: 4px solid var(--deep); background: var(--tintdeep);
+    padding: 7px 11px; margin: 10px 0; font-size: 10.5pt;
+  }
+  .note b { letter-spacing: .02em; }
+
+  /* -------------------------------------------------------------- footer */
+  /* THE WORDMARK SITS IN THE FOOTER THAT WAS ALREADY THERE, so it costs no
+     height at all — a sheet that fitted before fits now. Upright where the rest
+     of the line is italic, and a size down: it is a signature, not a message,
+     and it must never compete with "Score: ___ / 10". */
+  .brand { font-style: normal; font-size: 7.5pt; letter-spacing: .04em;
+    color: var(--accent); align-self: center; }
+
+  footer {
+    margin-top: 14px; padding-top: 6px; border-top: 1px solid var(--rule);
+    font-size: 9pt; font-style: italic; color: var(--muted);
+    display: flex; justify-content: space-between;
+  }
+
+  /* ---------------------------------------------------------- answer key */
+  .keybadge {
+    display: inline-block; border: 2px solid var(--deep); color: var(--deep); padding: 2px 9px;
+    font-size: 9.5pt; font-weight: bold; letter-spacing: .08em;
+    text-transform: uppercase; margin-bottom: 6px;
+  }
+  .key .why {
+    display: block; font-size: 9pt; font-style: italic; color: var(--muted); margin-top: 1px;
+  }
+  /* Highlight rather than underline: <u> in a key marks WHAT CHANGED, and an
+     underline under a comma is invisible. */
+  .key u { text-decoration: none; background: var(--tint); padding: 0 2px; font-weight: bold; }
+  .keygrid .pbody { font-family: "Trebuchet MS", "Segoe UI", Tahoma, Verdana, sans-serif; font-size: 12pt; }
+  /* A key's pictures scale to their column: at 1fr a wide drawing pushed a
+     three-column key 92px off the paper (art-04-drawing 10, 2026-09-24). */
+  .keygrid svg { max-width: 100%; height: auto; }
+  .keylist .qt { font-weight: normal; }
+
+  /*
+   * The guide page. Four lines per question, and the ASK line is the one that
+   * gets used at the table, so it is the one with a rule beside it — a parent
+   * scanning this page in ten seconds should land on the follow-up question
+   * and nothing else.
+   */
+  .guide { padding-left: .3in; }
+  .guide li { margin-bottom: 11px; page-break-inside: avoid; }
+  .guide .gq { font-weight: bold; font-size: 11pt; margin-bottom: 3px; }
+  /* 9pt, matching the key's own why line, because the guide page is the
+     binding constraint on every open sheet: four lines per question against a
+     key's one, and at 10pt a sheet with seven questions ran onto a second
+     side. Found by measuring, not chosen. (No backticks in here — this CSS
+     lives inside a template literal and one would close it.) */
+  .guide .glook, .guide .gthin, .guide .gstrong {
+    font-size: 9pt; line-height: 1.3; margin-top: 1px;
+  }
+  .guide .gthin { color: var(--muted); }
+  .guide .gstrong { color: var(--muted); font-style: italic; }
+  .guide .gask {
+    font-size: 9.5pt; line-height: 1.3; margin-top: 3px;
+    border-left: 3px solid var(--slate); padding-left: 7px;
+  }
+  .key .qs li { margin-bottom: 9px; }
+
+  /*
+   * INLINE-BLOCK, NOT BLOCK, AND THIS WAS WRONG FOR A LONG TIME. A block-level
+   * svg ignores text-align: center on its parent and sits flush left — so 117
+   * sheets across 35 packs said "centre this diagram" and got a left-aligned
+   * one. Twenty-five of them were origami and paper-plane fold sequences, where
+   * the whole page is diagrams.
+   *
+   * Nobody spotted it because a left-flush diagram looks deliberate; it only
+   * reads as wrong next to a centered one, and no sheet has both.
+   *
+   * inline-block makes text-align do what every one of those authors meant,
+   * and leaves a diagram in a left-aligned container exactly where it was.
+   * vertical-align: top kills the baseline gap that inline elements otherwise
+   * leave underneath them, which would have pushed long pages over.
+   */
+  svg { display: inline-block; vertical-align: top; }
+  svg.inline { vertical-align: middle; }
+
+  .tasknum { font-weight: bold; }
+  .cards { display: grid; gap: 10px; margin: 10px 0; }
+  .cards.c5 { grid-template-columns: repeat(5, 1fr); }
+  .cards.c4 { grid-template-columns: repeat(4, 1fr); }
+  .cards.c3 { grid-template-columns: repeat(3, 1fr); }
+  .cards.c2 { grid-template-columns: repeat(2, 1fr); }
+  .cards > div { border: 2.4px solid var(--ink); border-radius: 11px; padding: 7px 5px 9px; text-align: center; }
+  .cards .num { display: block; font-size: 26pt; font-weight: bold; line-height: 1; margin-top: 4px; }
+  .cards .nm { display: block; font-size: 16pt; font-weight: bold; margin-top: 2px; }
+  .cards .how { display: block; font-size: 10.5pt; color: var(--muted); margin-top: 4px; line-height: 1.3; }
+  .se { display: inline-flex; align-items: center; gap: 2px; }
+  .se .then { font-size: 10pt; color: var(--muted); font-style: italic; }
+  .row { border: 2.4px solid var(--ink); border-radius: 10px; padding: 8px 11px; margin: 9px 0;
+    display: grid; grid-template-columns: 0.35in 1fr; gap: 8px; align-items: center; }
+  .row .n { font-size: 15pt; font-weight: bold; }
+  .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .opts > div { border: 2px solid var(--rule); border-radius: 9px; padding: 4px; text-align: center; }
+  .dots { display: flex; flex-wrap: wrap; gap: 7px; max-width: 2.2in; }
+  .dots i { width: 0.26in; height: 0.26in; border-radius: 50%; background: var(--ink); display: inline-block; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0; }
+  .grid4 > div, .grid3 > div { border: 2.4px solid var(--ink); border-radius: 10px; padding: 6px; text-align: center; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; }
+  .wbox { display: inline-block; width: 0.75in; height: 0.62in; border: 2.2px solid var(--ink); border-radius: 8px; margin-top: 4px; }
+  .cbox { display: block; height: 0.8in; border: 2.4px solid var(--ink); border-radius: 8px; margin-top: 6px; }
+  .dotbox { display: block; height: 0.95in; border: 2.2px dashed var(--rule); border-radius: 8px; margin-top: 5px; }
+  .pair2 { border: 2.6px solid var(--ink); border-radius: 11px; padding: 9px 12px; margin: 10px 0; }
+  .pair2 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center; }
+  .pair2 em { display: block; font-style: normal; font-size: 15pt; font-weight: bold; }
+  .pair2 .ask { margin-top: 6px; font-size: 13pt; }
+  .sent { border: 2.6px solid var(--ink); border-radius: 11px; padding: 9px 12px; margin: 10px 0; }
+  .sent .signs { display: flex; gap: 8px; justify-content: center; align-items: flex-end; }
+  .sent .g { text-align: center; }
+  .sent .g em { display: block; font-style: normal; font-size: 13pt; font-weight: bold; }
+  .sent .say { margin-top: 8px; font-size: 14pt; }
+  .sent .sl { border-bottom: 1.8px solid var(--ink); display: inline-block; width: 4.4in; height: .5in; }
+  .facecol { display: grid; grid-template-columns: 1fr 1.05in; gap: 12px; align-items: center; }
+  .gloss { font-size: 16pt; font-weight: bold; letter-spacing: 0.02em; }
+  .bank { border: 2.2px dashed var(--rule); border-radius: 10px; padding: 7px 11px; font-size: 13pt; margin: 8px 0; }
+  .blankface { display: block; }
+  .abc { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 8px 0; }
+  .lc { border: 2px solid var(--ink); border-radius: 9px; padding: 4px 2px 5px; text-align: center; position: relative; }
+  .lc b { display: block; font-size: 17pt; line-height: 1.1; }
+  .lc i { display: block; font-size: 8.5pt; color: var(--muted); line-height: 1.15; font-style: normal; }
+  .lc > svg + svg { position: absolute; top: 4px; right: 3px; }
+  .spell { display: flex; gap: 4px; align-items: flex-end; }
+
+</style>
+<style>
+  .brand.kt-stamp { display: inline-flex; align-items: center; gap: .35em; white-space: nowrap; }
+  .kt-logo { width: 1.3em; height: 1.05em; flex: none; }
+</style><link rel="canonical" href="https://ktworksheets.com/free/asl-07-ask-and-answer/20-the-thumb-walks.html">
+</head>
+<body>
+
+<div class="page ">
+  <header>
+    
+    <h1>Six to Nine: The Thumb Walks</h1>
+    <p class="sub">American Sign Language &middot; Page 1 of 2</p>
+  </header>
+  <div class="nameline">
+    <span>Name</span>
+    <span class="short">Date</span>
+  </div>
+  <div class="directions" data-kt="instruction" data-kt-q="dir">
+    <b>DIRECTIONS:</b> Turn your palm out. The thumb touches one finger, and that finger tells you the number.
+  </div>
+
+  <div class="cards c4">
+    <div><svg viewBox="0 0 100 206.6" width="96.8" height="200" role="img" aria-label="a hand showing 6"><image href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHwAAAEACAYAAABxiRKwAAAI9ElEQVR42u2dybLsKAxELcL//8vqVUd03C7bDJqVWr5XdctwyAQBBrpqBi9+nq4mMQB7+zsAnhR2K+hUHDYpfAfAA8Im5YYCS0ejB/AM6n76DgM4AsCLqBvAEQCOwRuAAxiA+/bf2f4+gCMAHCEcN6ogVVdFAN4D9N/PkBbwmYeoOjqmYLBFwI+XP8hKD4uQqz+WUPjujhFqXPGSv7m6hr9U9/dkoWdWkypA94Q9W3d00jjHRGujhX/3sndKDvu0vLwKnCeBzlQ0J6iwtgPE0VBdWa1cROXjwppyq5CaWm2zRagacKg7h527KxyNpZmldxhJp1e3NnCkSQHjbqQoDDIVFE4JYHsADpP6DueK97LkCpa91YgqWzqyBgzaEADeqP8GcCgcfXV11xgJAWAGL7jCAQiWDuuNAhxqLN6IoHBYOgLAEVGyl+MxwX0dbmxHDr6dnbgcCDg20yi+3t8/I6dKzDrwmq1XU0t/ehhuBMrSmf7WtUiKdwvAwjKkLPSjlwVngdOP1kRXw9OGA+TKpAV7RuF04a3QCC4gNmM3FlvciWWhH0cejgDw3v23KXD00w0a0FDOndGPw9LV81jYOfpwhCVw2HogV4PCY9u5uDjuJpWPTMRY4Za2zpaKyQ6ciqvYap0+bD3OnKac0Qbbvg4cadCGmbwECtduwWSgDO2Gl+pgw473h7ceuFUDTkKfKTsmuR0enJVt3fPqClL6u+H7cMZgrfag7WuyA9CL9OEzm+a7wKYNMYR9yJWbD2jDEWihgVn0mVJl2Kkj1TTvNqigzpb+tLffbYwzDp3h7bKb/9p959yXFhUddtC2sgKGQdt7fZm54BCA+dVXUcEGMNt/86Tyxd8w0U7L6LBfqtbPr7z1maIPf2uxsO9AfbYmcESC7mwIDcq0B33Z+u8n53PLv6HwpgHgAF7CdiumeSUUnq1Bpb+nFZYOS0cEzuFNgCM907VzhsIRAI6oBTy6rUfaaWMCHPk4FI7IGJEOBDh9SeFpPf7UNsvYeSWFPx3pzROfhaU79uO7v/G0i6Ti9qoylv6mXlqALAm4lJ1HtfSdDYHV00I34BoVs3MIv4Ui0q+MRVL4zIsKZAybDMvu1pBuB9BXALizqWFUdW+/10dGrbTiQXnskNfvZi2mCq94UQ4LgNeC/fpMQ7lSfrXmCoOf3UyCBUWz9b3bSNUVJzue3gdj4TKvOuTrvWdDsIV3gj3jWqwknJ2UlSVgvIHtfAgATzoBHdTv9rMMxVbfNX69BhymS8R6uO3Azhr2/2ZGATx2dyAeAB4btoSVE4D3gQ2Fd4YN4DkGewzg9XP2v/8vtgEEwOPCVlH7aFKZmfPyv9OpDODPNpi13377zNH6e0XgFFjpZPx9jqxwbgLdKgXjyJbOTaFrXUjLGj8ovaKjdYZ4pPX5X89ysmGCJxsVR7R0LUVGecngS4mrufYy7OiDtorQpcrNG2U2sfQdu9K2YI/rJ3ijIe5emvP6qvQwKiQvWJblqVGeSiehZ5s9vNdU4Tu/b6F0rYHSJVRuOqiTn5+9DVsxL1q+9rWVZABWUmQiAvBKy1ZePbLs0yPk3jzTF++yuZ1a7dsmflJUOhtD5WjPF2UbLW+onYwrka79lyL5oGyityZG2jctDZ2FRXC6Fenr+zzhEMdXZIbbKH+ohqNJCeXcnSed4/QOM3XgGpMXM2qaqSTpwSkplom1Ye8WwHIxghegS4OeTR+tyiNy43H0DRAnEw9WznP692ZnIUV+O8M5bU9pWbZjRPigsfOE00yJIcsWp1nry37C09Pvia0vjMNWSo6V8Pf/rO77ZEWob+X4uo66jKWfKpp/jIKjWPnJDOXW+OVOCtrLZtnBCUTLPgKDXr2E3nueYObZNZ5pqZu9EylawsI1bJ2FnUE1ohzMZ6kIKVuffWY2rFvxHS+8qTbrvuprTVlixow+/q5FI1YFLjW/a5H3vkHwOHr7TfGmm1AsBm0rx21KHc1JkxMYVoNN0phEydSHW0Cw7PdX00e65A7oVasUicX4iAMxz3kCFvwueSqcC0OWbMgre/vCWjo3BX1Szl/gVWz+BmyRLEOqjKStdsk+vNKx2ZaQd+p7u65voYaSETYbiERCjKIKHwqVVRW21/UdLn34ir1Ugk0Jnp80gM+u+FBy2OUP9h+HFcVJKmtnylNrDJACeMUR98mctvgZqFZxC1UiJQYtkS+nudSn21mrkhfIi56BajWCHwI/RsFASy5IrFZ6eIsf1i3McQRe4cJ5HJ/9UhGrGy8koIefnxgFQH9d17gKQXIfHmcGHu00Q+ubektAH4mVHX2sERL6SAh6d+HGA0A46KOQqqVuG6DK0EdSVe8uVX5VPlVX+kio6q83PqJGiGccSVV9AjuC2hjA56025bKkQDlEFqxG4Er5dQSG1QmQVuWDwl8qQxI2BSwfBm3Kym4ZA7ABPPpIvdSo2brRj0QF1JwBg8InK4kTqxqWHjz/RgjEHRQ2QCvVTRSFk2JfjQhq6QCNPBwRAXimm3rRf0PhUDgCwFvaZYvn2wVerR9vs0UKlg5LR1QcnUsAz2zrDIX3DerUGAeU06tBjmLqWG2UrdStZelQeeDuZkR8KKg736ANKg8qpBH54aDu2AqPnJfjTVOjPBzWvl5HlEXhTw/LUHec0FB4tEqlwLC5AvCI1p5F2ZQVeERrR1z2iyeA7jRY8wL+b0EZDadmnyF9tlqVV5LcynE7NLDVKxar3WPq6k4eLxPSYeVUy6Wp2o+d2hcXAu3eJd1FFRCxGwgx0LwLqiZiF8GZ1eNtY5y0PkJkGOSkQlIETEJ/iwDcvrAWd4V6/IbbWCJ6H/73BkBSbvT8ASt9plB1lG4BP0xuvRJ48+Qd2i44jmjnVdIya4dJfY86gMfuYgD8xT5p8nMlBl9d+3CetFo+zO3Tp2NVgNNkZVIlW+5u6ZY3CMPSEQCOCNp/AzgUjgBwBIAjADzd4AXAEQCOAHAEgCMAHAHgCABHADgiO3BMukDhCABHAHiBCHn2LIBD4QgARwA4AsCRg0PhCABHADgCwKtEuMkXAIfCEZXjHxp/dXwtO6CtAAAAAElFTkSuQmCC" x="0" y="0" width="100" height="206.6"/></svg><span class="num">6</span><span class="how">Thumb touches the little finger.</span></div>
+    <div><svg viewBox="0 0 100 193.8" width="103.2" height="200" role="img" aria-label="a hand showing 7"><image href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIQAAAEACAYAAAByEt7dAAAJMklEQVR42u2d27LjKAxFI8r//8ua19MZx+auC0tVU9PdlcRYLG0JjEE+sU0bPisf7NXKITD0fP5Ik2QwSONnsATO0Y57UKDImTJ6O1ZIH/lrCBn8PFAEB4IOBIjptQ+1QxIgNNjvAgQjI4BgqA0QFJMAgQEEBhAY1gyEJs3n1Ch/7OpwlFKxn6cQ2hBdRFhiIHo7GCgSpoy7TpUGCJQUkruofOtc+fBIOS0QJ68oQtW+gBiFAZU4JGUQZQAxrWNRicMVAgMI0gZAkDaOAoIIx6ghsH/tmvx7YpwqWqffscQKoY3/jr0AoRs7aYUJox9/KWNVR+sgFFjlwqYr2I1gc/z3E46MNYR+/flkELQVmJIQhqd/O1kVqj6/AgiLPC4315ZD64pfQ++7//73vSuRI56gONVqVr39o6rMVOZKKcP3AhDnqoPZKINhYyClK3Te0epAykAdAAJrBIL5f9LFVIXY+cIv8C4u2ktn5z9NFdNxwVNGLXFvL/cCQfB00aoQ8uPvUtEQhrNB7NpNIOa3fvirENLYiOg7xwD2xKKyllDxGAFYHxC1xxMJnZtL9S6rC2M+6xCmrikof6aMFZGPmiQvKjGA8C9z2DQllkLnYbsVgjrCr9Jq5BoCsJIWlaQigFgOGO9yBgNCFsLw/efTdvOXymDpAkICO+PUdzlrg+UNDrFMGToZCmCoV45H31/4LfWQU26+J0+/UxwQi+0Bp2ap4ysQVO2x00Jz/xVHBGPzfNZaU0mmeQhsYoouERqJTfel7h5lKCDEtDIRgKdChm2Hg9RcZUIDv2fE5EXexLNDTrfrR+dpAwx/P8+MYbxabMoeU3LzfyI/wRD9qmyMNFJ6yrHP6c7nWFlUznjNT5xCoC+F8sqIFu9A/CoqM77mp51B4ildaA8Q0kls5qJSnXSoeQ3hSdqtapPWiTZd1O7l914MKZegyiCV9yYRlYKHW/NhePq8Dl7fFAgxdr43k0nfU8/3hEL87mx1ANP2oCvGESyBgdmthlt8hUL4TV8mbSjOItjjVLA4+52lwJSAkZMlMnXCd++OphwClJQRo8Z52kX47g2tbgCLA6dIYHVQw3bIihFS2eC0rOrQ8+6DLALm+yzOVEcsaZDryqY2S2P9ICNgls1kZ6sdaiNSJ4L5VD8MX784iWJr4HTgcytSSw+IU3zodZShDtWhZ4inG+6zdT2rzAKCc7THO1MnwbnsmsWxwz22oaWSD7kAt+wiL9nwVhZ9R63bzUzlmugN+25rMXRa7e+3FnDWyjILBpMTibwrRC8M6gT0cIV42U3goBOlclxudWykOvNlM5zFqQpIxw3Neidk1qmDElE1LicQ3L23sMtxT9v0qaMRwhbFKRPJH4k8MXbU7BlFmQRpSoVQjzf+5/pPTwprNkOZoQ5u1KUs7vBfaiAfH6/kvT02/m6neo7uGW26NjrfylGrO9HjjKpaKkRN1W+lBrrgXmaD5WpWc/WwMzoI352mAdQh5LBzp0zKQ82gHcPLSLVDc7uyHbH0VBDewSGVQ2N5gSuNlcDR0AJCz71opdLMTFUmD7SiK4RWpocap+sEUD6VKhMhvYSpIXRDZPX8lry0L9z2jFdgCFZF2q9ObIl4HYALIDryn2yMwJ70VJu6dDEMsvwLlUXXqgLoaQjZc83eUYPnNKAj7bwcq8AK548e0+C9HhgeCl8OG9zyGp02pI4RRbOacd1+3csBCLtrAAmgAjpD/nfPQ8gADLMegT/VAPqJuxxeHuY3QiuEVYe0rMpS51Bo55DW/al8q4dWv96EblEir4tbtm2VfE2OQqvIk87OjfaAavn8yyqFiJC7Ix8luaytJXLjD2vjFisLHOoplWRJFe6B6J3Z8/BCLqcOb0wZOx9TA4NzIEaPIQKGJEC0Dvks1iUCw0IgdEK07zy9Dxg2K0Svwz3BwKhjEhDiNPq0AwYFDJ87yKwY6bQsdzsajJkHqEhAGP5+BjA+8U72nQ3Cr+/cbSouKIR/W7UjjdkCFev0XZyrgzaCMLM9EhSMbZ2pTmCokXvZ2B6vh7S6XzG1Cla5yf2r9s+MohhioRCW6yNr5hVWt9PbiEt3ArHbyTJ4wzvh9fCEd9r9ekoZT+dHjb7ttfqQNHlRrDCFqDhShyeFGJHD7S+7NEIonhTCk/SubIM6u4e7fhhJPSYpI8IRSDXfU6N2/0orUtmmLe0u1g3Y6AQvG4bJp+8kXrGMOI+70Irj3/QWOEtThpctiTWZUri04jRVeE5jRwHhdcPy2VGNSkwYZVjDABTGQHgZrytKYQOE9et1tQ+xVkIBEEGHTKsim1XXzlShd2e4mZuOK0Dsl9E7EKSjQ4AiiULUHr9Eft9cExXDXDq6CAaVOGQewrojj1YlryumxEl0K0DsKyRnwrCyxvFuugqIHUvjdFNHkjocK8Rb9M9WB4aPi4DYcSqunh6Rp9YQuzsblZgEhNUydUkA4REKoUFhOH74mGEeIkOqCn+/xcCJ3t+kQiE2OtIChswqoRZARFcGVGICEFToALE0sqzVgXkJRymD2chAtdKOZfhenhwC42SF0ESdkSFtqDUQGAqBzAJEbqmVpKCLFRBZnBcd7GXtPxEID0dFhk4ZO/d8xILVEFji+uHkGiJyYblUoYsFhdmiipRBHQEQmMt0IZZAILMoBGkDILBj00UPEKQNFIK0cdKwmZQRM124UgjSBimDtJG9mBwFApVAIVCJ7OowCgTrJFAILLM6zAAClUAhgCKrOpAysGVAoBIJ1GG2QgAFCgEUmdSBGgLbAgQqEVQdVioEzzqC+q8Y0Y859U/JSDmpIkZRiUqQq/4HggzAk1Fx1Ns9FmMHtHwGhUkIxIhqZVMI9Xh/F8MubLdC0LmBfHQldrL+cbY66wy39VBJ6gxtuN7fTcj09OI168MtaVCAOwXZCYd4ddxxFXWHckl2X0SoIXST02rO1NCIUZ9JIfRB2r0f4CaV9wQQjddVZyMFnQTD0UDMigxvw8d0tVS0eQh5mGvADgQiTfHGPAQWAmYrIDLNBqaa2UQhxjq/5ewNBYicMNyNltLUMgDRnvMlc2ELEIxqAAIDCAwgMIDAAALLAQTPIAACAwgMILDYaRIgMIDA7IHgVX6AwCIGCUBgAIEBBAYQGEBgw/YfOnVdOEonpQIAAAAASUVORK5CYII=" x="0" y="0" width="100" height="193.8"/></svg><span class="num">7</span><span class="how">Thumb touches the ring finger.</span></div>
+    <div><svg viewBox="0 0 100 150.6" width="132.8" height="200" role="img" aria-label="a hand showing 8"><image href="data:image/png;base64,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" x="0" y="0" width="100" height="150.6"/></svg><span class="num">8</span><span class="how">Thumb touches the middle finger.</span></div>
+    <div><svg viewBox="0 0 100 161" width="124.2" height="200" role="img" aria-label="a hand showing 9"><image href="data:image/png;base64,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" x="0" y="0" width="100" height="161"/></svg><span class="num">9</span><span class="how">Thumb touches the pointer finger.</span></div>
+  </div>
+
+  <div class="note big" style="margin-top:10px"><b>The rule:</b> six is the little finger. Each number after it, the thumb walks one finger along: ring, then middle, then pointer.</div>
+
+  <div style="display:grid;grid-template-columns:1.3in 1fr;gap:14px;align-items:center;margin-top:12px">
+    <div style="text-align:center"><svg viewBox="0 0 100 192.3" width="88.4" height="170" role="img" aria-label="a hand showing 10"><image href="data:image/png;base64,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" x="0" y="0" width="100" height="192.3"/></svg><span style="display:block;font-size:24pt;font-weight:bold">10</span></div>
+    <div class="note"><b>Ten</b> is a thumbs-up with a little twist at the wrist. Shake it or twist it a little at the wrist.</div>
+  </div>
+
+  <footer>
+    <span>Which finger? Over the leaf &rarr;</span>
+    <span class="brand kt-stamp"><svg class="kt-logo" viewBox="6 26 88 70" aria-hidden="true"><path d="M6 30 L94 30 L94 41 L6 41 Z" fill="currentColor"/><path d="M20 41 L31 41 L28 92 L23 92 Z" fill="currentColor"/><path d="M69 41 L80 41 L77 92 L72 92 Z" fill="currentColor"/><path d="M26 72 L74 72 L74 79 L26 79 Z" fill="currentColor"/><path d="M36 48 L62 48 L62 51.4 L36 51.4 Z" fill="currentColor"/><path d="M36 56 L62 56 L62 59.4 L36 59.4 Z" fill="currentColor"/><path d="M36 64 L52 64 L52 67.4 L36 67.4 Z" fill="currentColor"/></svg>Kitchen Table · ktworksheets.com</span>
+    <span>The thumb walks</span>
+  </footer>
+</div>
+
+<div class="page ">
+  <header class="cont">
+    
+    <h1>Which Finger?</h1>
+    <p class="sub">American Sign Language &middot; Page 2 of 2</p>
+  </header>
+
+  <div class="directions" data-kt="instruction" data-kt-q="dir">
+    <b>DIRECTIONS:</b> Find the finger the thumb is touching. Write the number in the box.
+    <div class="tip">Use the rule, not the page before.</div>
+  </div>
+
+  <div class="grid4">
+    <div><span class="tasknum">1.</span><br><svg viewBox="0 0 100 150.6" width="85" height="128" role="img" aria-label="a hand showing 8"><image href="data:image/png;base64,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" x="0" y="0" width="100" height="150.6"/></svg><br><span class="wbox"></span></div>
+    <div><span class="tasknum">2.</span><br><svg viewBox="0 0 100 206.6" width="62" height="128" role="img" aria-label="a hand showing 6"><image href="data:image/png;base64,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" x="0" y="0" width="100" height="206.6"/></svg><br><span class="wbox"></span></div>
+    <div><span class="tasknum">3.</span><br><svg viewBox="0 0 100 161" width="79.5" height="128" role="img" aria-label="a hand showing 9"><image href="data:image/png;base64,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" x="0" y="0" width="100" height="161"/></svg><br><span class="wbox"></span></div>
+    <div><span class="tasknum">4.</span><br><svg viewBox="0 0 100 193.8" width="66" height="128" role="img" aria-label="a hand showing 7"><image href="data:image/png;base64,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" x="0" y="0" width="100" height="193.8"/></svg><br><span class="wbox"></span></div>
+    <div><span class="tasknum">5.</span><br><svg viewBox="0 0 100 192.3" width="66.6" height="128" role="img" aria-label="a hand showing 10"><image href="data:image/png;base64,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" x="0" y="0" width="100" height="192.3"/></svg><br><span class="wbox"></span></div>
+    <div><span class="tasknum">6.</span><br><svg viewBox="0 0 100 150.6" width="85" height="128" role="img" aria-label="a hand showing 8"><image href="data:image/png;base64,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" x="0" y="0" width="100" height="150.6"/></svg><br><span class="wbox"></span></div>
+    <div><span class="tasknum">7.</span><br><svg viewBox="0 0 100 206.6" width="62" height="128" role="img" aria-label="a hand showing 6"><image href="data:image/png;base64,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" x="0" y="0" width="100" height="206.6"/></svg><br><span class="wbox"></span></div>
+    <div><span class="tasknum">8.</span><br><svg viewBox="0 0 100 161" width="79.5" height="128" role="img" aria-label="a hand showing 9"><image href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJ8AAAEACAYAAACtXKTCAAAJvUlEQVR42u2d25LsJgxFW1T//y8rT0lNTXraBgvdWLvqPCSnjy+w2JIwxvJCV9KbvxOaak6DJjABb/a3CPjMYQLACREq7kEkxr9HOJ8ZSIIDAl8EeLgd8LXIGYEPWHAy4KOAAz4gIvTu0JsmaAOJVnNi4Os9aDQzhITdM9xaM7o78NUsGtT53xF20VJupx/+O8UAw/lqgyc3QErr5MB3ZiqhwIeeul7pXBb4zi2KFPhQuSoV+BDwoZIhF/gQzofI94AP4XwIAR/qXbgA31oOpqcCA3xxsOkJhQDw5as0fy9FkmLuxGLSYsB9gk0cAWvtriwmvZ9nadfcC+er44bke8AXWmXKA3Az3g9htxiACOdDwIerZb5GBT6EgA8npeBAVio5B4nz+cNh/W8+zUFqBVcGvr4hPv1EOPD1C7lSJfyS8/UK5/r6/8IHDbyery6N89WoeO8u35LAQaCzcOJ8QO5dTP23LhL4fDtJGt7TncHwMT0g7Nbp1GwuObNJ5acFuAp8yBNsCg5k7npLjgp8+YsB6Qge8KFQAd85xUYq1wM+wML50Jn5LPDldijp3CbAB/SEXXRWyH29eLa7w50+rTTRpNcaehycb67h1LGj2r+EBHz2I787NFb3J4Tde+Hx37+TJIC3CN3AtzbiS7wdRtg9LwQ//fsjQi7wrUHi8XFlKTLQHh2HsEslStjFZdMPGAE+VCW3vYSYsFsfBAm8njsbFCnO19uBdoftOy+nT18D8PUpbix3zNfFa5t67k3YrQ+gBoRf/QO2KRiBzw8eNQDtNZFr7QTfZKVORvh0k0N0zQGtnW92kHz7Pt3XvhmJGtQicY78HKnXYFvZDFI2Dua/9gS8vK93sYafPW5XJ/yUW0lwf0yf/10AOnlwvNlOiVx1/PLs+AzX904EnhjdnG5yhc6h/E7lan7+kaBRrL9fy0P/IhqB4O38aLIYOMFJ4VM3XodEw6cBjZwZwM7v596+t9EUPKtzdYBEsvbPSNYQpznO0RsHjQMaV+jwMNeTKPgiw+3JFbBWOfc4tPNxvwR9NJw7N/LZK+E32f17TrXogxtXx4btFKJTpzrDaUTJA+dRw9/jfvsgTbeM/jd0Geb4pDEAVqC4pEfD+aZ+NrIENGr34kONj7EKoXjDd3dqZSaMziwXn/ntyeH3qp9kwQmX2m80bFDZ3FknFDLyME8PhU+cgNIH4FF83Isms18uv90Hb2d3uAvKyjuostj4uuHeJSlYunBf+qutzAbtCBhNO8Kc95tbV7/33Lt5Vz/tek/EFD5L14sA78lIzjSdo5sGtUw46dR9Z3pvVydCoiR2iN1hPqNLLukdMApnRpA4hahoKKTB+aaPOYLB01eepVcSdB6P82rGY76dLuBuXiXJnEmCj7ua5Et213sKnxr/ViaP132B6MwGjOVczzLsPn3hWzafY7XgyZbkV9yLxhw+q1luCRp9Ggz604GpASZhfsxheHK52XDyWn9h3GIC+1M404TgXbVl1ES22THHppPrQrGxsyGuqmpJDN5fEMpmyNKG3UiXmIH5rxxJEodaq3b3yGEfHXO22l2dWvGcKjnxo3xe7Wt6jrch9RrY2FUKiMxOmTrsarIRNLtl60mq8Dmt5ZxPJgqMTFMUuFsioEeikQR0ewBM2x7D4Aa1wo0eCmD0s+nH8Fm9tSRZG6EpgJZtsyXyDUPwMoDADgSFNBY6cnUNHmCcUwk/gm9m825CXz3wUmykNCbDqVBZtilGVl782up8d8Ip0PUCMCwMj6ACAnjzADjjblve21XgAEDv4mQ4gcdHT/ICGLaWcRwyynd/WrX64AqJdCPgIiQIPN2QZJdfTRzZbxGfv/JuoJ9h5dOum2oMYBcIy22Lm33U3t3nz6t6PFrv4qPn6a5W3/YBlIXjflpdLY0Gbxnn0yAgV6s9Czf86xXHak7ocr1eXyDaEZYsp4i+vUtstWdgq90GssJ3td1ZhRBj4V4ChD4538omjpab/ciGXOvT3oArx5aL/PLYp0nDGTyr8Ks3HMVyLs/iunHCC/gs8pvdq17uPoPc/eFiNYT5J4THgCivmEUFT86Z4QVxyzbLuMOCCxPj5TdBarF5UJadCSzbzHq65+hq9xs0qwDqDYeQh+BGAngXwlYgioPVzgA3u/u8LFzDDofc9e7yri8vpQi7O+Gb/QrlE9dZ7UgpAOBsG0lF+CxPOnscbdKwHrs3eIDoVnDshvrpZt/WT0h2Flge6/vkdX9r4dS5okRRn6Care6AO9vQ5fpHgcGwqxFmvyObzQHvOOPKzEF4Z3u737fvuHpPGndxwNWCy63vh2P5ftUoM1t0RIatKg545YjhCxq6bQ55ahFimd6kgM/jsZs6ny+qQ6q+5SZR8EXmWZoAQAXA2LC7y42qNP5pAGom+Dzyg2wreT3v92gHHAGj42r6IcP0xG5AKiydlyzweaxwOVXHut9wbLA74GWC09P99MRBMAI6s6rjnQBgWvjEuLErhGRhUOZ0vmwfAqysI/PfQUcQGk+Gjwr4UAMYGS/qwMID5wvoiCqux6BLAh8Tzrh5mpyPMIRKFRwVXY+qNwl8ljs2IeBzAwfXQOZhd3bXAVzv8Mp+GF+oZrtB1Nv5TvoASseiQyvDdxqAKGHOB4AoDD6EQuHD/ah0Q50PACk2QsMuUykoTc53kvvh9AngOzH8auF7lU7wnZywS6GB0jbsdnO/O1t9kO/ifIRc4GPqhXwP5+vdkRUr8hHUId3cDzfH+VAlpx6BN1nNLf6qdKu9DJWm3ccpowwRdsmVCLmh8FUMv4RcCg5E2KX4qOh66fJvnK8/ZGkH+Eg08hQgCbsA+Pka5eL/VXI9Ab7a+RGO1wA+Vr0c6HqZnA8AcT4APDB9AD4AdAm5OF+nBsT1esEnAHjGoB2FRikANqhwq4RdAKTaBUBc79yCwxNAwD65ApoEQzYdu8vX0FPfx7tJiJGEQKNGzncVFsXxGLgeznfZ0HwXBOcLGeF6EHQlc9Zx4MCSH3+ypAw4X9GRXvWVRdl4fJwPR/kKg/74c6ShdCk4slbWn/6NGjtX2XAOfGud+AQWuXG+rtNBbW7EMu/T4DbVB+co+3QG+OaPpw7tO+N8Zd8hZkbfN2RL4zYg50swiLUrLNbipfE9IN6dxD564hnn809r2OcF+Nrl2eVAJuwi4EPAR/iqIwU+hIAPAR9CwIeADyHgQ8CHEPAh4EPAV1C8Bwt8CAEfAj6EgA8BH0LAh4APIeBDwGcitrUFPsSAAz4EfNvEc13gQwxI4EM4H0LAh4DPRczxAR9C/eFjmqWJ6+N8CPjQeVEB+BDwIeBDyE3/AEZ1cmTJcZTdAAAAAElFTkSuQmCC" x="0" y="0" width="100" height="161"/></svg><br><span class="wbox"></span></div>
+  </div>
+
+  <div class="note" style="margin-top:10px"><span class="tasknum">9.</span> Make seven with your own hand. Now walk the thumb one finger along. What number have you made?</div>
+  <div class="write"></div>
+
+  <footer>
+    <span>Nine answers</span>
+    <span class="brand kt-stamp"><svg class="kt-logo" viewBox="6 26 88 70" aria-hidden="true"><path d="M6 30 L94 30 L94 41 L6 41 Z" fill="currentColor"/><path d="M20 41 L31 41 L28 92 L23 92 Z" fill="currentColor"/><path d="M69 41 L80 41 L77 92 L72 92 Z" fill="currentColor"/><path d="M26 72 L74 72 L74 79 L26 79 Z" fill="currentColor"/><path d="M36 48 L62 48 L62 51.4 L36 51.4 Z" fill="currentColor"/><path d="M36 56 L62 56 L62 59.4 L36 59.4 Z" fill="currentColor"/><path d="M36 64 L52 64 L52 67.4 L36 67.4 Z" fill="currentColor"/></svg>Kitchen Table · ktworksheets.com</span>
+    <span>The thumb walks</span>
+  </footer>
+</div>
+
+</body>
+</html>

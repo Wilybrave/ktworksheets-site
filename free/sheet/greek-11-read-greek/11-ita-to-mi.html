@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="sheet-kind" content="worksheet">
+<title>Ita to Mi — Read Modern Greek</title>
+<style>
+  :root { --font: Georgia, "Times New Roman", serif; }
+
+  /* Page margins live HERE only — body padding stays 0 for print so the two
+     don't stack and eat the sheet. */
+  @page { size: letter portrait; margin: 0.45in 0.5in; }
+
+  /*
+   * THE PALETTE. The same one the shop wears (kitchen-table/BRAND.md): warm
+   * near-black ink, one accent, pine kept back for the answer key.
+   *
+   * WHY A SHEET HAS COLOR AT ALL. Every sheet was pure grayscale — #000 rules,
+   * #333 subtitles, #f0f0f0 boxes — which is what you get by never deciding.
+   * The paper is the product and it looked like a fax. A printer set to
+   * grayscale, or one that has no color to give, renders all of this as the
+   * greys it already had, so nothing below costs a parent anything they were
+   * not already spending.
+   *
+   * WHAT STAYS BLACK, ON PURPOSE:
+   *   - anything drawn to be written on (rules, name lines, answer boxes)
+   *   - anything drawn to be traced or colored in (line art, letter guides)
+   *   - the confidence rings, which have to survive a mono laser
+   * Color marks the sheet's own furniture — its rule, its numbering, its
+   * boxes — and never the part a child puts a pencil through.
+   */
+  :root {
+    --ink:    #16130F;
+    --muted:  #6B635A;
+    --rule:   #CFC3B2;
+    --guide:  #BCAE9C;
+    --accent: #7B3B5E;
+    --tint:   #F6EBF1;
+    --slate:  #2E5A78;
+    --tintslate: #E9EFF4;
+    --deep:   #2C4A45;
+    --tintdeep: #ECF1EF;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    color: #000; background: #fff;
+    font-size: 12pt; line-height: 1.3;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+
+  /* ORDER MATTERS. This generic rule must come BEFORE the @media screen block:
+     same specificity, so whichever is declared last wins. With it after, the
+     on-screen preview stretches to the viewport instead of 8.5in — print is
+     unaffected, but the proof you check before printing is wrong. */
+  .page { width: 100%; }
+  .page + .page { page-break-before: always; }
+
+  @media screen {
+    body { padding: 0.5in; background: #ddd; }
+    .page {
+      background: #fff; padding: 0.45in 0.5in;
+      width: 8.5in; min-height: 11in;
+      margin: 0 auto 24px; box-shadow: 0 2px 10px rgba(0,0,0,.3);
+    }
+  }
+
+  /* ------------------------------------------------------------- header */
+  header { border-bottom: 3px double var(--accent); padding-bottom: 6px; }
+  header.cont { border-bottom: 1px solid var(--rule); }
+  h1 { font-size: 16pt; margin: 0 0 1px; letter-spacing: .01em; }
+  .sub { font-size: 10pt; font-style: italic; color: var(--muted); margin: 0; }
+
+  .nameline { display: flex; gap: 26px; font-size: 10.5pt; margin: 11px 0 12px; }
+  .nameline span { flex: 1; border-bottom: 1px solid var(--ink); padding-bottom: 1px; }
+  .nameline span.short { flex: 0 0 1.9in; }
+
+  .directions {
+    font-size: 10.5pt; line-height: 1.35;
+    background: var(--tint); border-left: 4px solid var(--accent);
+    padding: 7px 10px; margin: 12px 0 14px;
+  }
+  .directions b { letter-spacing: .03em; }
+  .tip { font-style: italic; margin-top: 3px; }
+
+  /* ------------------------------------------------- problems and grids */
+  .grid { display: grid; gap: 13px 16px; margin-top: 4px; }
+  .prob { page-break-inside: avoid; display: flex; gap: 5px; align-items: flex-start; }
+  .pn { font-weight: bold; font-size: 11pt; min-width: .28in; flex: 0 0 auto; color: var(--accent); }
+  .pbody { flex: 1; min-width: 0; }
+
+  /* Digits need lining figures and even widths whatever the body font is. */
+  .num, .vert, .horiz { font-family: "Trebuchet MS", "Segoe UI", Tahoma, Verdana, sans-serif; font-variant-numeric: lining-nums tabular-nums; }
+
+  /* A stacked column algorithm.
+     Two grid columns — operator, then digits — because a floated or absolutely
+     positioned operator overlaps the digits as soon as the numbers get wide,
+     and "324" with a + sitting on the 3 is unreadable. The grid also lets the
+     rule under the last operand span BOTH columns, which is how it is written
+     by hand. The rule is heavy: it is the line you write the answer beneath. */
+  .vert {
+    display: inline-grid; grid-template-columns: auto auto;
+    font-size: 15pt; line-height: 1.3; text-align: right;
+  }
+  .vert > span { padding: 0 0 1px 0; }
+  .vert .op { text-align: left; padding-right: .16in; }
+  .vert .last { border-bottom: 2.5px solid var(--ink); padding-bottom: 3px; }
+  .vert .ans { height: .4in; }
+  /* Partial-products working, for 2-digit x 1-digit before the short method. */
+  .vert .part { font-size: 11pt; color: var(--muted); }
+  /* A row of worked examples that fade — see lib/formats.js faded(). The
+     caption is what makes the fade legible: without it the third one looks like
+     a question somebody forgot to number. */
+  .egrow { display: flex; gap: .34in; align-items: flex-start; margin: 0 0 4px; }
+  .eg { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
+  .eglab { font-size: 8.5pt; color: var(--slate); letter-spacing: .02em; }
+
+  /* The carried digits. Small and grey so the sum still reads as the sum, and
+     tight to the row below it so a carry sits ON the column it goes into. */
+  .vert .carry { font-size: 9pt; color: var(--slate); line-height: 1; padding: 0 0 1px 0; }
+
+  .horiz { font-size: 14pt; white-space: nowrap; }
+
+  /* Row numbers in a word list. Gray and small: they are there so a list can be
+     dictated ("number seven") and marked without counting down the page, and
+     they must not compete with the word itself. */
+  .wn { color: var(--muted); font-size: 9pt; }
+
+  /* The box an answer goes in. inline-block so it can sit mid-sentence. */
+  .abox {
+    display: inline-block; border: 1.6px solid var(--slate); border-radius: 3px;
+    vertical-align: middle; margin: 0 3px; position: relative; background: #fff;
+  }
+  /* Scoped to the box: as a bare ".alab" it pinned any generator's own .alab
+     to the bottom of the page (life-07-signs-and-forms 40, 2026-09-24). */
+  .abox > .alab {
+    position: absolute; bottom: 1px; left: 0; right: 0;
+    text-align: center; font-size: 7pt; color: var(--muted); font-style: italic;
+  }
+
+  /* Confidence marks. The rings are drawn with a border and a gradient rather
+     than an SVG so they stay inline with the question text at any font size,
+     and print black on a mono laser without relying on a background image. */
+  .conf { float: right; margin: 2px 0 0 8px; white-space: nowrap; }
+  .cring {
+    display: inline-block; width: 11px; height: 11px; margin-left: 4px;
+    border: 1.4px solid var(--slate); border-radius: 50%; vertical-align: middle;
+  }
+  .cring-full { background: var(--accent); }
+  .cring-half { background: linear-gradient(90deg, var(--accent) 50%, #fff 50%); }
+  .cring-none { background: #fff; }
+  /* The rings float right; a clearing ::after holds the float inside its
+     question. (overflow:hidden did the same and also clipped the list
+     number, which sits outside the li — audit 2026-11-10.) */
+  ol.qs.hasconf li::after { content: ''; display: block; clear: both; }
+
+  .conflegend {
+    border: 1.2px solid var(--rule); border-radius: 4px;
+    padding: 3px 8px; margin: 0 0 7px;
+    font-size: 8.5pt; color: var(--muted); display: flex; gap: 14px; align-items: center;
+  }
+  .conftitle { font-weight: 700; color: var(--ink); }
+  .confitem { white-space: nowrap; }
+
+  .work {
+    border: 1.4px dashed var(--rule); border-radius: 4px;
+    margin: 6px 0 2px; position: relative;
+  }
+  /* The label S.work() puts in the box: a DIRECT child only. As ".work span"
+     it also caught every span inside any generator's own .work content and
+     stacked them all at the top-left corner (math-11-grade6 47, 2026-09-23). */
+  .work > span {
+    position: absolute; top: 3px; left: 6px;
+    font-size: 8pt; color: var(--muted); font-style: italic;
+  }
+
+  /* ------------------------------------------------------ writing lines */
+  /* Primary rule: solid top, dashed midline, heavy baseline. Capitals reach
+     the top line, lowercase bodies sit under the dashed one. */
+  .write {
+    position: relative; height: 0.375in;
+    margin: 6px 0 0 .3in;
+    border-top: 1px solid var(--rule); border-bottom: 2px solid var(--ink);
+  }
+  .write.flush { margin-left: 0; }
+  .write + .write { margin-top: .17in; }
+  .write::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%;
+    border-top: 1px dashed var(--guide);
+  }
+
+  /* ------------------------------------------------------- question list */
+  ol.qs { margin: 0; padding: 0 0 0 .34in; }
+  ol.qs li { margin-bottom: 13px; page-break-inside: avoid; }
+  ol.qs li::marker { font-weight: bold; font-size: 11pt; color: var(--accent); }
+  .qt { display: block; }
+
+  .mcq { display: grid; gap: 3px 14px; margin: 5px 0 2px .12in; font-size: 11pt; }
+  .opt { white-space: nowrap; }
+
+  /* -------------------------------------------------------------- tables */
+  /* Not quite 100%: a collapsed border sits half outside the table's box, so
+     a full-width table put half its right-hand rule past the column edge and
+     it printed open-ended (Grade 6 Math, every table; audit 2026-11-10). */
+  .tbl { border-collapse: collapse; margin: 8px 1px; font-size: 11pt; width: calc(100% - 2px); }
+  .tbl th, .tbl td { border: 1.4px solid var(--ink); padding: 5px 8px; text-align: left; }
+  .tbl th { color: var(--slate); }
+  .tbl th { background: var(--tint); font-size: 10pt; letter-spacing: .02em; }
+  .tbl td.blank { height: .34in; }
+  .tbl.narrow { width: auto; }
+  .tbl.center td, .tbl.center th { text-align: center; }
+
+  /* ------------------------------------------------------------ passages */
+  .passage {
+    border: 1.5px solid var(--slate); border-radius: 4px;
+    padding: 11px 14px; margin-bottom: 12px;
+    font-size: 11.5pt; line-height: 1.55;
+  }
+  .passage h2 { font-size: 13pt; margin: 0 0 6px; color: var(--deep); }
+  .passage p { margin: 0 0 8px; }
+  .passage p:last-child { margin-bottom: 0; }
+  .passage .byline { font-size: 9.5pt; font-style: italic; color: var(--muted); margin-bottom: 8px; }
+  /* Numbered paragraphs, so a question can say "in paragraph 2". */
+  .passage p.np { position: relative; padding-left: .3in; }
+  .passage p.np::before {
+    content: attr(data-p); position: absolute; left: 0; top: 0;
+    font-size: 9pt; color: var(--accent); font-weight: bold;
+  }
+
+  .wordbank {
+    border: 1.5px dashed var(--slate); border-radius: 4px;
+    padding: 8px 12px; margin: 10px 0 12px;
+    font-size: 11.5pt; text-align: center;
+  }
+  .wordbank b { display: block; font-size: 9.5pt; letter-spacing: .06em;
+    text-transform: uppercase; margin-bottom: 4px; color: var(--accent); }
+  .wordbank span { display: inline-block; margin: 2px 11px; }
+
+  .note {
+    border-left: 4px solid var(--deep); background: var(--tintdeep);
+    padding: 7px 11px; margin: 10px 0; font-size: 10.5pt;
+  }
+  .note b { letter-spacing: .02em; }
+
+  /* -------------------------------------------------------------- footer */
+  /* THE WORDMARK SITS IN THE FOOTER THAT WAS ALREADY THERE, so it costs no
+     height at all — a sheet that fitted before fits now. Upright where the rest
+     of the line is italic, and a size down: it is a signature, not a message,
+     and it must never compete with "Score: ___ / 10". */
+  .brand { font-style: normal; font-size: 7.5pt; letter-spacing: .04em;
+    color: var(--accent); align-self: center; }
+
+  footer {
+    margin-top: 14px; padding-top: 6px; border-top: 1px solid var(--rule);
+    font-size: 9pt; font-style: italic; color: var(--muted);
+    display: flex; justify-content: space-between;
+  }
+
+  /* ---------------------------------------------------------- answer key */
+  .keybadge {
+    display: inline-block; border: 2px solid var(--deep); color: var(--deep); padding: 2px 9px;
+    font-size: 9.5pt; font-weight: bold; letter-spacing: .08em;
+    text-transform: uppercase; margin-bottom: 6px;
+  }
+  .key .why {
+    display: block; font-size: 9pt; font-style: italic; color: var(--muted); margin-top: 1px;
+  }
+  /* Highlight rather than underline: <u> in a key marks WHAT CHANGED, and an
+     underline under a comma is invisible. */
+  .key u { text-decoration: none; background: var(--tint); padding: 0 2px; font-weight: bold; }
+  .keygrid .pbody { font-family: "Trebuchet MS", "Segoe UI", Tahoma, Verdana, sans-serif; font-size: 12pt; }
+  /* A key's pictures scale to their column: at 1fr a wide drawing pushed a
+     three-column key 92px off the paper (art-04-drawing 10, 2026-09-24). */
+  .keygrid svg { max-width: 100%; height: auto; }
+  .keylist .qt { font-weight: normal; }
+
+  /*
+   * The guide page. Four lines per question, and the ASK line is the one that
+   * gets used at the table, so it is the one with a rule beside it — a parent
+   * scanning this page in ten seconds should land on the follow-up question
+   * and nothing else.
+   */
+  .guide { padding-left: .3in; }
+  .guide li { margin-bottom: 11px; page-break-inside: avoid; }
+  .guide .gq { font-weight: bold; font-size: 11pt; margin-bottom: 3px; }
+  /* 9pt, matching the key's own why line, because the guide page is the
+     binding constraint on every open sheet: four lines per question against a
+     key's one, and at 10pt a sheet with seven questions ran onto a second
+     side. Found by measuring, not chosen. (No backticks in here — this CSS
+     lives inside a template literal and one would close it.) */
+  .guide .glook, .guide .gthin, .guide .gstrong {
+    font-size: 9pt; line-height: 1.3; margin-top: 1px;
+  }
+  .guide .gthin { color: var(--muted); }
+  .guide .gstrong { color: var(--muted); font-style: italic; }
+  .guide .gask {
+    font-size: 9.5pt; line-height: 1.3; margin-top: 3px;
+    border-left: 3px solid var(--slate); padding-left: 7px;
+  }
+  .key .qs li { margin-bottom: 9px; }
+
+  /*
+   * INLINE-BLOCK, NOT BLOCK, AND THIS WAS WRONG FOR A LONG TIME. A block-level
+   * svg ignores text-align: center on its parent and sits flush left — so 117
+   * sheets across 35 packs said "centre this diagram" and got a left-aligned
+   * one. Twenty-five of them were origami and paper-plane fold sequences, where
+   * the whole page is diagrams.
+   *
+   * Nobody spotted it because a left-flush diagram looks deliberate; it only
+   * reads as wrong next to a centered one, and no sheet has both.
+   *
+   * inline-block makes text-align do what every one of those authors meant,
+   * and leaves a diagram in a left-aligned container exactly where it was.
+   * vertical-align: top kills the baseline gap that inline elements otherwise
+   * leave underneath them, which would have pushed long pages over.
+   */
+  svg { display: inline-block; vertical-align: top; }
+  svg.inline { vertical-align: middle; }
+
+  .tasknum { font-weight: bold; }
+  .prow { display: grid; grid-template-columns: 1.4in 1fr; gap: 10px; align-items: center;
+    border: 2.2px solid var(--ink); border-radius: 11px; padding: 4px 10px; margin: 6px 0; }
+  .pfirst { text-align: center; }
+  .pcap { font-size: 10.5pt; color: var(--muted); margin-top: -2px; }
+  .pline { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sq { display: inline-flex; align-items: center; justify-content: center; width: 0.72in; height: 0.72in;
+    border: 1.6px solid var(--rule); border-radius: 6px;
+    background-image: linear-gradient(var(--rule), var(--rule)); background-size: 100% 1px; background-position: 0 70%; background-repeat: no-repeat; }
+  .rr { font-family: Georgia, serif; font-style: italic; color: var(--muted); }
+  .words { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 8px 0; }
+  .words > div { border: 2.2px solid var(--ink); border-radius: 10px; padding: 8px 10px; display: grid;
+    grid-template-columns: 0.3in 1fr; gap: 6px; align-items: center; }
+  .words .wl { font-size: 13pt; margin-top: 4px; }
+  .ln { display: inline-block; border-bottom: 1.6px solid var(--ink); min-width: 1.6in; height: 0.36in; vertical-align: bottom; }
+  .box { display: inline-block; width: 0.8in; height: 0.8in; border: 2px solid var(--ink); border-radius: 8px; vertical-align: middle; }
+  .bank { border: 2.2px dashed var(--rule); border-radius: 10px; padding: 7px 11px; margin: 8px 0; font-size: 13pt; line-height: 1.7; }
+  .tbl2 { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  .tbl2 td, .tbl2 th { border: 1.8px solid var(--ink); padding: 5px 8px; text-align: left; font-size: 13pt; vertical-align: middle; }
+  .tbl2 th { background: #F3EEE6; }
+
+</style>
+<style>
+  .brand.kt-stamp { display: inline-flex; align-items: center; gap: .35em; white-space: nowrap; }
+  .kt-logo { width: 1.3em; height: 1.05em; flex: none; }
+</style><link rel="canonical" href="https://ktworksheets.com/free/greek-11-read-greek/11-ita-to-mi.html">
+</head>
+<body>
+
+<div class="page ">
+  <header>
+    
+    <h1>Ita to Mi</h1>
+    <p class="sub">Read Modern Greek</p>
+  </header>
+  <div class="nameline">
+    <span>Name</span>
+    <span class="short">Date</span>
+  </div>
+  <div class="directions" data-kt="instruction" data-kt-q="dir">
+    <b>DIRECTIONS:</b> Each letter has a capital and a small form. Trace both, then write them on your own.
+  </div>
+
+  <div class="prow">
+    <div class="pfirst"><svg viewBox="0 -6 163.9 112" width="108.2" height="73.9" role="img" aria-label="Η η" style="vertical-align:middle"><g fill="#16130F"><path transform="translate(0.0 0)" d="M64.3 8.6L64.3 80L55.3 80L55.3 46.7L18.7 46.7L18.7 80L9.7 80L9.7 8.6L18.7 8.6L18.7 38.8L55.3 38.8L55.3 8.6L64.3 8.6"/><path transform="translate(102.1 0)" d="M34.3 25.4Q43.9 25.4 48.8 30.1Q53.7 34.7 53.7 45.1L53.7 104L45 104L45 45.7Q45 39.3 42.1 36.1Q39.2 32.8 33 32.8Q24.2 32.8 20.8 37.8Q17.3 42.8 17.3 52.2L17.3 80L8.5 80L8.5 26.4L15.6 26.4L16.9 33.7L17.4 33.7Q20 29.5 24.6 27.5Q29.2 25.4 34.3 25.4"/></g></svg><div class="pcap"><b>ita</b> &middot; ee</div></div>
+    <div class="pline"><span class="sq"><svg viewBox="0 -6 74.1 112" width="32.6" height="49.3" role="img" aria-label="Η" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M64.3 8.6L64.3 80L55.3 80L55.3 46.7L18.7 46.7L18.7 80L9.7 80L9.7 8.6L18.7 8.6L18.7 38.8L55.3 38.8L55.3 8.6L64.3 8.6"/></g></svg></span><span class="sq"><svg viewBox="0 -6 61.8 112" width="27.2" height="49.3" role="img" aria-label="η" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M34.3 25.4Q43.9 25.4 48.8 30.1Q53.7 34.7 53.7 45.1L53.7 104L45 104L45 45.7Q45 39.3 42.1 36.1Q39.2 32.8 33 32.8Q24.2 32.8 20.8 37.8Q17.3 42.8 17.3 52.2L17.3 80L8.5 80L8.5 26.4L15.6 26.4L16.9 33.7L17.4 33.7Q20 29.5 24.6 27.5Q29.2 25.4 34.3 25.4"/></g></svg></span><span class="sq"><svg viewBox="0 -6 74.1 112" width="32.6" height="49.3" role="img" aria-label="Η" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M64.3 8.6L64.3 80L55.3 80L55.3 46.7L18.7 46.7L18.7 80L9.7 80L9.7 8.6L18.7 8.6L18.7 38.8L55.3 38.8L55.3 8.6L64.3 8.6"/></g></svg></span><span class="sq"><svg viewBox="0 -6 61.8 112" width="27.2" height="49.3" role="img" aria-label="η" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M34.3 25.4Q43.9 25.4 48.8 30.1Q53.7 34.7 53.7 45.1L53.7 104L45 104L45 45.7Q45 39.3 42.1 36.1Q39.2 32.8 33 32.8Q24.2 32.8 20.8 37.8Q17.3 42.8 17.3 52.2L17.3 80L8.5 80L8.5 26.4L15.6 26.4L16.9 33.7L17.4 33.7Q20 29.5 24.6 27.5Q29.2 25.4 34.3 25.4"/></g></svg></span><span class="sq"></span><span class="sq"></span></div>
+  </div>
+  <div class="prow">
+    <div class="pfirst"><svg viewBox="0 -6 165.6 112" width="109.3" height="73.9" role="img" aria-label="Θ θ" style="vertical-align:middle"><g fill="#16130F"><path transform="translate(0.0 0)" d="M72 44.2Q72 55.3 68.3 63.6Q64.5 71.8 57.2 76.4Q49.9 81 39.1 81Q28 81 20.7 76.4Q13.3 71.8 9.7 63.5Q6.1 55.2 6.1 44.1Q6.1 33.1 9.7 24.9Q13.3 16.7 20.7 12.1Q28 7.5 39.2 7.5Q49.9 7.5 57.2 12.1Q64.5 16.6 68.3 24.9Q72 33.1 72 44.2M15.6 44.2Q15.6 57.7 21.3 65.5Q27 73.2 39.1 73.2Q51.3 73.2 56.9 65.5Q62.5 57.7 62.5 44.2Q62.5 30.7 56.9 23.1Q51.3 15.4 39.2 15.4Q27.1 15.4 21.4 23.1Q15.6 30.7 15.6 44.2M23.9 39.8L54.1 39.8L54.1 47.6L23.9 47.6L23.9 39.8"/><path transform="translate(106.1 0)" d="M54 42.3Q54 54.4 51.6 63.1Q49.1 71.7 43.8 76.4Q38.4 81 29.6 81Q17.2 81 11.4 70.7Q5.5 60.4 5.5 42.3Q5.5 30.1 7.9 21.4Q10.3 12.7 15.7 8.1Q21 3.5 29.6 3.5Q42.1 3.5 48.1 13.7Q54 23.8 54 42.3M29.6 10.7Q22 10.7 18.5 17.5Q14.9 24.2 14.4 37.6L45 37.6Q44.5 24.2 40.9 17.5Q37.3 10.7 29.6 10.7M29.6 73.8Q37.4 73.8 41.1 66.6Q44.8 59.4 45.1 44.9L14.4 44.9Q14.6 59.2 18.2 66.5Q21.7 73.8 29.6 73.8"/></g></svg><div class="pcap"><b>thita</b> &middot; th, the th in think</div></div>
+    <div class="pline"><span class="sq"><svg viewBox="0 -6 78.1 112" width="34.4" height="49.3" role="img" aria-label="Θ" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M72 44.2Q72 55.3 68.3 63.6Q64.5 71.8 57.2 76.4Q49.9 81 39.1 81Q28 81 20.7 76.4Q13.3 71.8 9.7 63.5Q6.1 55.2 6.1 44.1Q6.1 33.1 9.7 24.9Q13.3 16.7 20.7 12.1Q28 7.5 39.2 7.5Q49.9 7.5 57.2 12.1Q64.5 16.6 68.3 24.9Q72 33.1 72 44.2M15.6 44.2Q15.6 57.7 21.3 65.5Q27 73.2 39.1 73.2Q51.3 73.2 56.9 65.5Q62.5 57.7 62.5 44.2Q62.5 30.7 56.9 23.1Q51.3 15.4 39.2 15.4Q27.1 15.4 21.4 23.1Q15.6 30.7 15.6 44.2M23.9 39.8L54.1 39.8L54.1 47.6L23.9 47.6L23.9 39.8"/></g></svg></span><span class="sq"><svg viewBox="0 -6 59.5 112" width="26.2" height="49.3" role="img" aria-label="θ" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M54 42.3Q54 54.4 51.6 63.1Q49.1 71.7 43.8 76.4Q38.4 81 29.6 81Q17.2 81 11.4 70.7Q5.5 60.4 5.5 42.3Q5.5 30.1 7.9 21.4Q10.3 12.7 15.7 8.1Q21 3.5 29.6 3.5Q42.1 3.5 48.1 13.7Q54 23.8 54 42.3M29.6 10.7Q22 10.7 18.5 17.5Q14.9 24.2 14.4 37.6L45 37.6Q44.5 24.2 40.9 17.5Q37.3 10.7 29.6 10.7M29.6 73.8Q37.4 73.8 41.1 66.6Q44.8 59.4 45.1 44.9L14.4 44.9Q14.6 59.2 18.2 66.5Q21.7 73.8 29.6 73.8"/></g></svg></span><span class="sq"><svg viewBox="0 -6 78.1 112" width="34.4" height="49.3" role="img" aria-label="Θ" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M72 44.2Q72 55.3 68.3 63.6Q64.5 71.8 57.2 76.4Q49.9 81 39.1 81Q28 81 20.7 76.4Q13.3 71.8 9.7 63.5Q6.1 55.2 6.1 44.1Q6.1 33.1 9.7 24.9Q13.3 16.7 20.7 12.1Q28 7.5 39.2 7.5Q49.9 7.5 57.2 12.1Q64.5 16.6 68.3 24.9Q72 33.1 72 44.2M15.6 44.2Q15.6 57.7 21.3 65.5Q27 73.2 39.1 73.2Q51.3 73.2 56.9 65.5Q62.5 57.7 62.5 44.2Q62.5 30.7 56.9 23.1Q51.3 15.4 39.2 15.4Q27.1 15.4 21.4 23.1Q15.6 30.7 15.6 44.2M23.9 39.8L54.1 39.8L54.1 47.6L23.9 47.6L23.9 39.8"/></g></svg></span><span class="sq"><svg viewBox="0 -6 59.5 112" width="26.2" height="49.3" role="img" aria-label="θ" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M54 42.3Q54 54.4 51.6 63.1Q49.1 71.7 43.8 76.4Q38.4 81 29.6 81Q17.2 81 11.4 70.7Q5.5 60.4 5.5 42.3Q5.5 30.1 7.9 21.4Q10.3 12.7 15.7 8.1Q21 3.5 29.6 3.5Q42.1 3.5 48.1 13.7Q54 23.8 54 42.3M29.6 10.7Q22 10.7 18.5 17.5Q14.9 24.2 14.4 37.6L45 37.6Q44.5 24.2 40.9 17.5Q37.3 10.7 29.6 10.7M29.6 73.8Q37.4 73.8 41.1 66.6Q44.8 59.4 45.1 44.9L14.4 44.9Q14.6 59.2 18.2 66.5Q21.7 73.8 29.6 73.8"/></g></svg></span><span class="sq"></span><span class="sq"></span></div>
+  </div>
+  <div class="prow">
+    <div class="pfirst"><svg viewBox="0 -6 96.5 112" width="63.7" height="73.9" role="img" aria-label="Ι ι" style="vertical-align:middle"><g fill="#16130F"><path transform="translate(0.0 0)" d="M29.8 74.8L29.8 80L4 80L4 74.8L12.4 72.9L12.4 15.8L4 13.8L4 8.6L29.8 8.6L29.8 13.8L21.4 15.8L21.4 72.9L29.8 74.8"/><path transform="translate(61.9 0)" d="M16.9 26.4L16.9 64.2Q16.9 69 18.8 71.4Q20.6 73.8 24.6 73.8Q26.8 73.8 29.2 73.5Q31.5 73.1 32.8 72.7L32.8 79.4Q31.4 80.1 28.7 80.6Q26 81 23.4 81Q19 81 15.6 79.6Q12.1 78.1 10.2 74.5Q8.2 70.8 8.2 64.3L8.2 26.4L16.9 26.4"/></g></svg><div class="pcap"><b>iota</b> &middot; ee</div></div>
+    <div class="pline"><span class="sq"><svg viewBox="0 -6 33.9 112" width="14.9" height="49.3" role="img" aria-label="Ι" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M29.8 74.8L29.8 80L4 80L4 74.8L12.4 72.9L12.4 15.8L4 13.8L4 8.6L29.8 8.6L29.8 13.8L21.4 15.8L21.4 72.9L29.8 74.8"/></g></svg></span><span class="sq"><svg viewBox="0 -6 34.6 112" width="15.2" height="49.3" role="img" aria-label="ι" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M16.9 26.4L16.9 64.2Q16.9 69 18.8 71.4Q20.6 73.8 24.6 73.8Q26.8 73.8 29.2 73.5Q31.5 73.1 32.8 72.7L32.8 79.4Q31.4 80.1 28.7 80.6Q26 81 23.4 81Q19 81 15.6 79.6Q12.1 78.1 10.2 74.5Q8.2 70.8 8.2 64.3L8.2 26.4L16.9 26.4"/></g></svg></span><span class="sq"><svg viewBox="0 -6 33.9 112" width="14.9" height="49.3" role="img" aria-label="Ι" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M29.8 74.8L29.8 80L4 80L4 74.8L12.4 72.9L12.4 15.8L4 13.8L4 8.6L29.8 8.6L29.8 13.8L21.4 15.8L21.4 72.9L29.8 74.8"/></g></svg></span><span class="sq"><svg viewBox="0 -6 34.6 112" width="15.2" height="49.3" role="img" aria-label="ι" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M16.9 26.4L16.9 64.2Q16.9 69 18.8 71.4Q20.6 73.8 24.6 73.8Q26.8 73.8 29.2 73.5Q31.5 73.1 32.8 72.7L32.8 79.4Q31.4 80.1 28.7 80.6Q26 81 23.4 81Q19 81 15.6 79.6Q12.1 78.1 10.2 74.5Q8.2 70.8 8.2 64.3L8.2 26.4L16.9 26.4"/></g></svg></span><span class="sq"></span><span class="sq"></span></div>
+  </div>
+
+  <footer>
+    <span>Over the leaf &rarr;</span>
+    <span class="brand kt-stamp"><svg class="kt-logo" viewBox="6 26 88 70" aria-hidden="true"><path d="M6 30 L94 30 L94 41 L6 41 Z" fill="currentColor"/><path d="M20 41 L31 41 L28 92 L23 92 Z" fill="currentColor"/><path d="M69 41 L80 41 L77 92 L72 92 Z" fill="currentColor"/><path d="M26 72 L74 72 L74 79 L26 79 Z" fill="currentColor"/><path d="M36 48 L62 48 L62 51.4 L36 51.4 Z" fill="currentColor"/><path d="M36 56 L62 56 L62 59.4 L36 59.4 Z" fill="currentColor"/><path d="M36 64 L52 64 L52 67.4 L36 67.4 Z" fill="currentColor"/></svg>Kitchen Table · ktworksheets.com</span>
+    <span>Ita to Mi</span>
+  </footer>
+</div>
+
+<div class="page ">
+  <header class="cont">
+    
+    <h1>Ita to Mi, Continued</h1>
+    <p class="sub">Read Modern Greek</p>
+  </header>
+
+  <div class="directions" data-kt="instruction" data-kt-q="dir">
+    <b>DIRECTIONS:</b> Same again.
+  </div>
+
+  <div class="prow">
+    <div class="pfirst"><svg viewBox="0 -6 143.3 112" width="94.6" height="73.9" role="img" aria-label="Κ κ" style="vertical-align:middle"><g fill="#16130F"><path transform="translate(0.0 0)" d="M32.5 39.7L61.9 80L51.3 80L26 45.9L18.7 52.3L18.7 80L9.7 80L9.7 8.6L18.7 8.6L18.7 43.8Q21.7 40.4 24.8 37Q27.9 33.6 31 30.2L50.3 8.6L60.8 8.6L32.5 39.7"/><path transform="translate(89.9 0)" d="M40.3 26.4L50.9 26.4L30.6 50.1L52.5 80L42 80L24.4 55.8L17.8 61.2L17.8 80L8.5 80L8.5 26.4L17.8 26.4L17.8 40.3Q17.8 44.3 17.6 48.1Q17.4 51.9 17.2 53.9L17.4 53.9Q18.3 52.6 19.4 51.3Q20.4 49.9 21.3 48.8L40.3 26.4"/></g></svg><div class="pcap"><b>kappa</b> &middot; k</div></div>
+    <div class="pline"><span class="sq"><svg viewBox="0 -6 61.9 112" width="27.2" height="49.3" role="img" aria-label="Κ" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M32.5 39.7L61.9 80L51.3 80L26 45.9L18.7 52.3L18.7 80L9.7 80L9.7 8.6L18.7 8.6L18.7 43.8Q21.7 40.4 24.8 37Q27.9 33.6 31 30.2L50.3 8.6L60.8 8.6L32.5 39.7"/></g></svg></span><span class="sq"><svg viewBox="0 -6 53.4 112" width="23.5" height="49.3" role="img" aria-label="κ" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M40.3 26.4L50.9 26.4L30.6 50.1L52.5 80L42 80L24.4 55.8L17.8 61.2L17.8 80L8.5 80L8.5 26.4L17.8 26.4L17.8 40.3Q17.8 44.3 17.6 48.1Q17.4 51.9 17.2 53.9L17.4 53.9Q18.3 52.6 19.4 51.3Q20.4 49.9 21.3 48.8L40.3 26.4"/></g></svg></span><span class="sq"><svg viewBox="0 -6 61.9 112" width="27.2" height="49.3" role="img" aria-label="Κ" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M32.5 39.7L61.9 80L51.3 80L26 45.9L18.7 52.3L18.7 80L9.7 80L9.7 8.6L18.7 8.6L18.7 43.8Q21.7 40.4 24.8 37Q27.9 33.6 31 30.2L50.3 8.6L60.8 8.6L32.5 39.7"/></g></svg></span><span class="sq"><svg viewBox="0 -6 53.4 112" width="23.5" height="49.3" role="img" aria-label="κ" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M40.3 26.4L50.9 26.4L30.6 50.1L52.5 80L42 80L24.4 55.8L17.8 61.2L17.8 80L8.5 80L8.5 26.4L17.8 26.4L17.8 40.3Q17.8 44.3 17.6 48.1Q17.4 51.9 17.2 53.9L17.4 53.9Q18.3 52.6 19.4 51.3Q20.4 49.9 21.3 48.8L40.3 26.4"/></g></svg></span><span class="sq"></span><span class="sq"></span></div>
+  </div>
+  <div class="prow">
+    <div class="pfirst"><svg viewBox="0 -6 143.0 112" width="94.4" height="73.9" role="img" aria-label="Λ λ" style="vertical-align:middle"><g fill="#16130F"><path transform="translate(0.0 0)" d="M25.6 8.6L35 8.6L60.7 80L51.2 80L35.4 35Q33.8 30.3 32.5 26.2Q31.1 22 30.2 18.4Q29.5 22 28.2 26.2Q26.8 30.4 25.2 34.9L9.5 80L0 80L25.6 8.6"/><path transform="translate(88.8 0)" d="M8.5 80L-0.6 80L22.5 27.4L19.8 19.9Q18.2 15.6 16.3 13.2Q14.4 10.7 10.1 10.7Q8.3 10.7 7 10.9Q5.6 11.1 4.5 11.3L4.5 4.2Q5.9 3.9 7.6 3.7Q9.3 3.4 11.1 3.4Q16.3 3.4 19.5 5.2Q22.6 7 24.8 10.7Q26.9 14.4 28.9 20.2L46.2 68.4Q48.1 73.8 51.2 73.8Q52 73.8 52.9 73.6Q53.7 73.4 54.2 73.3L54.2 79.8Q53.1 80.3 51.7 80.7Q50.2 81 48.5 81Q44.8 81 42.7 79.2Q40.5 77.3 38.9 72.9L31.6 52.4Q30.8 50 29.8 47.1Q28.7 44.1 27.9 41.3Q27 38.4 26.6 36.5L26.2 36.5Q25.3 40 23.9 44Q22.4 48 20.7 51.9L8.5 80"/></g></svg><div class="pcap"><b>lamda</b> &middot; l</div></div>
+    <div class="pline"><span class="sq"><svg viewBox="0 -6 60.8 112" width="26.8" height="49.3" role="img" aria-label="Λ" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M25.6 8.6L35 8.6L60.7 80L51.2 80L35.4 35Q33.8 30.3 32.5 26.2Q31.1 22 30.2 18.4Q29.5 22 28.2 26.2Q26.8 30.4 25.2 34.9L9.5 80L0 80L25.6 8.6"/></g></svg></span><span class="sq"><svg viewBox="0 -6 54.2 112" width="23.8" height="49.3" role="img" aria-label="λ" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M8.5 80L-0.6 80L22.5 27.4L19.8 19.9Q18.2 15.6 16.3 13.2Q14.4 10.7 10.1 10.7Q8.3 10.7 7 10.9Q5.6 11.1 4.5 11.3L4.5 4.2Q5.9 3.9 7.6 3.7Q9.3 3.4 11.1 3.4Q16.3 3.4 19.5 5.2Q22.6 7 24.8 10.7Q26.9 14.4 28.9 20.2L46.2 68.4Q48.1 73.8 51.2 73.8Q52 73.8 52.9 73.6Q53.7 73.4 54.2 73.3L54.2 79.8Q53.1 80.3 51.7 80.7Q50.2 81 48.5 81Q44.8 81 42.7 79.2Q40.5 77.3 38.9 72.9L31.6 52.4Q30.8 50 29.8 47.1Q28.7 44.1 27.9 41.3Q27 38.4 26.6 36.5L26.2 36.5Q25.3 40 23.9 44Q22.4 48 20.7 51.9L8.5 80"/></g></svg></span><span class="sq"><svg viewBox="0 -6 60.8 112" width="26.8" height="49.3" role="img" aria-label="Λ" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M25.6 8.6L35 8.6L60.7 80L51.2 80L35.4 35Q33.8 30.3 32.5 26.2Q31.1 22 30.2 18.4Q29.5 22 28.2 26.2Q26.8 30.4 25.2 34.9L9.5 80L0 80L25.6 8.6"/></g></svg></span><span class="sq"><svg viewBox="0 -6 54.2 112" width="23.8" height="49.3" role="img" aria-label="λ" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M8.5 80L-0.6 80L22.5 27.4L19.8 19.9Q18.2 15.6 16.3 13.2Q14.4 10.7 10.1 10.7Q8.3 10.7 7 10.9Q5.6 11.1 4.5 11.3L4.5 4.2Q5.9 3.9 7.6 3.7Q9.3 3.4 11.1 3.4Q16.3 3.4 19.5 5.2Q22.6 7 24.8 10.7Q26.9 14.4 28.9 20.2L46.2 68.4Q48.1 73.8 51.2 73.8Q52 73.8 52.9 73.6Q53.7 73.4 54.2 73.3L54.2 79.8Q53.1 80.3 51.7 80.7Q50.2 81 48.5 81Q44.8 81 42.7 79.2Q40.5 77.3 38.9 72.9L31.6 52.4Q30.8 50 29.8 47.1Q28.7 44.1 27.9 41.3Q27 38.4 26.6 36.5L26.2 36.5Q25.3 40 23.9 44Q22.4 48 20.7 51.9L8.5 80"/></g></svg></span><span class="sq"></span><span class="sq"></span></div>
+  </div>
+  <div class="prow">
+    <div class="pfirst"><svg viewBox="0 -6 181.0 112" width="119.5" height="73.9" role="img" aria-label="Μ μ" style="vertical-align:middle"><g fill="#16130F"><path transform="translate(0.0 0)" d="M48.6 80L41.2 80L17.7 17.4L17.3 17.4Q17.6 20.5 17.8 25.8Q18 31 18 36.7L18 80L9.7 80L9.7 8.6L23 8.6L45 67.1L45.4 67.1L67.8 8.6L81 8.6L81 80L72.1 80L72.1 36.1Q72.1 30.9 72.4 25.8Q72.6 20.7 72.8 17.5L72.4 17.5L48.6 80"/><path transform="translate(118.7 0)" d="M45 26.4L53.8 26.4L53.8 80L46.7 80L45.3 72.8L44.8 72.8Q42.3 76.8 38.3 78.9Q34.3 81 28.7 81Q24.8 81 22 79.8Q19.2 78.5 17.2 76.5L16.8 76.5Q17 78.3 17.2 81.3Q17.3 84.3 17.3 88.4L17.3 104L8.5 104L8.5 26.4L17.3 26.4L17.3 61Q17.3 73.7 29.3 73.7Q38.2 73.7 41.6 68.7Q45 63.7 45 54.3L45 26.4"/></g></svg><div class="pcap"><b>mi</b> &middot; m</div></div>
+    <div class="pline"><span class="sq"><svg viewBox="0 -6 90.7 112" width="39.9" height="49.3" role="img" aria-label="Μ" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M48.6 80L41.2 80L17.7 17.4L17.3 17.4Q17.6 20.5 17.8 25.8Q18 31 18 36.7L18 80L9.7 80L9.7 8.6L23 8.6L45 67.1L45.4 67.1L67.8 8.6L81 8.6L81 80L72.1 80L72.1 36.1Q72.1 30.9 72.4 25.8Q72.6 20.7 72.8 17.5L72.4 17.5L48.6 80"/></g></svg></span><span class="sq"><svg viewBox="0 -6 62.3 112" width="27.4" height="49.3" role="img" aria-label="μ" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M45 26.4L53.8 26.4L53.8 80L46.7 80L45.3 72.8L44.8 72.8Q42.3 76.8 38.3 78.9Q34.3 81 28.7 81Q24.8 81 22 79.8Q19.2 78.5 17.2 76.5L16.8 76.5Q17 78.3 17.2 81.3Q17.3 84.3 17.3 88.4L17.3 104L8.5 104L8.5 26.4L17.3 26.4L17.3 61Q17.3 73.7 29.3 73.7Q38.2 73.7 41.6 68.7Q45 63.7 45 54.3L45 26.4"/></g></svg></span><span class="sq"><svg viewBox="0 -6 90.7 112" width="39.9" height="49.3" role="img" aria-label="Μ" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M48.6 80L41.2 80L17.7 17.4L17.3 17.4Q17.6 20.5 17.8 25.8Q18 31 18 36.7L18 80L9.7 80L9.7 8.6L23 8.6L45 67.1L45.4 67.1L67.8 8.6L81 8.6L81 80L72.1 80L72.1 36.1Q72.1 30.9 72.4 25.8Q72.6 20.7 72.8 17.5L72.4 17.5L48.6 80"/></g></svg></span><span class="sq"><svg viewBox="0 -6 62.3 112" width="27.4" height="49.3" role="img" aria-label="μ" style="vertical-align:middle"><g fill="#CFC3B2"><path transform="translate(0.0 0)" d="M45 26.4L53.8 26.4L53.8 80L46.7 80L45.3 72.8L44.8 72.8Q42.3 76.8 38.3 78.9Q34.3 81 28.7 81Q24.8 81 22 79.8Q19.2 78.5 17.2 76.5L16.8 76.5Q17 78.3 17.2 81.3Q17.3 84.3 17.3 88.4L17.3 104L8.5 104L8.5 26.4L17.3 26.4L17.3 61Q17.3 73.7 29.3 73.7Q38.2 73.7 41.6 68.7Q45 63.7 45 54.3L45 26.4"/></g></svg></span><span class="sq"></span><span class="sq"></span></div>
+  </div>
+
+  <footer>
+    <span>Over the leaf &rarr;</span>
+    <span class="brand kt-stamp"><svg class="kt-logo" viewBox="6 26 88 70" aria-hidden="true"><path d="M6 30 L94 30 L94 41 L6 41 Z" fill="currentColor"/><path d="M20 41 L31 41 L28 92 L23 92 Z" fill="currentColor"/><path d="M69 41 L80 41 L77 92 L72 92 Z" fill="currentColor"/><path d="M26 72 L74 72 L74 79 L26 79 Z" fill="currentColor"/><path d="M36 48 L62 48 L62 51.4 L36 51.4 Z" fill="currentColor"/><path d="M36 56 L62 56 L62 59.4 L36 59.4 Z" fill="currentColor"/><path d="M36 64 L52 64 L52 67.4 L36 67.4 Z" fill="currentColor"/></svg>Kitchen Table · ktworksheets.com</span>
+    <span>Ita to Mi</span>
+  </footer>
+</div>
+
+<div class="page ">
+  <header class="cont">
+    
+    <h1>Which Letter Is It?</h1>
+    <p class="sub">Read Modern Greek</p>
+  </header>
+
+  <div class="directions" data-kt="instruction" data-kt-q="dir">
+    <b>DIRECTIONS:</b> For each small letter, write its capital and the sound it makes.
+  </div>
+
+  <div class="words">
+    <div><span class="tasknum">1.</span><div style="display:flex;align-items:center;gap:12px"><svg viewBox="0 -6 53.4 112" width="28.8" height="60.5" role="img" aria-label="κ" style="vertical-align:middle"><g fill="#16130F"><path transform="translate(0.0 0)" d="M40.3 26.4L50.9 26.4L30.6 50.1L52.5 80L42 80L24.4 55.8L17.8 61.2L17.8 80L8.5 80L8.5 26.4L17.8 26.4L17.8 40.3Q17.8 44.3 17.6 48.1Q17.4 51.9 17.2 53.9L17.4 53.9Q18.3 52.6 19.4 51.3Q20.4 49.9 21.3 48.8L40.3 26.4"/></g></svg><span class="box" style="width:.55in;height:.55in"></span><span class="ln" style="min-width:.8in"></span></div></div>
+    <div><span class="tasknum">2.</span><div style="display:flex;align-items:center;gap:12px"><svg viewBox="0 -6 61.8 112" width="33.4" height="60.5" role="img" aria-label="η" style="vertical-align:middle"><g fill="#16130F"><path transform="translate(0.0 0)" d="M34.3 25.4Q43.9 25.4 48.8 30.1Q53.7 34.7 53.7 45.1L53.7 104L45 104L45 45.7Q45 39.3 42.1 36.1Q39.2 32.8 33 32.8Q24.2 32.8 20.8 37.8Q17.3 42.8 17.3 52.2L17.3 80L8.5 80L8.5 26.4L15.6 26.4L16.9 33.7L17.4 33.7Q20 29.5 24.6 27.5Q29.2 25.4 34.3 25.4"/></g></svg><span class="box" style="width:.55in;height:.55in"></span><span class="ln" style="min-width:.8in"></span></div></div>
+    <div><span class="tasknum">3.</span><div style="display:flex;align-items:center;gap:12px"><svg viewBox="0 -6 62.3 112" width="33.6" height="60.5" role="img" aria-label="μ" style="vertical-align:middle"><g fill="#16130F"><path transform="translate(0.0 0)" d="M45 26.4L53.8 26.4L53.8 80L46.7 80L45.3 72.8L44.8 72.8Q42.3 76.8 38.3 78.9Q34.3 81 28.7 81Q24.8 81 22 79.8Q19.2 78.5 17.2 76.5L16.8 76.5Q17 78.3 17.2 81.3Q17.3 84.3 17.3 88.4L17.3 104L8.5 104L8.5 26.4L17.3 26.4L17.3 61Q17.3 73.7 29.3 73.7Q38.2 73.7 41.6 68.7Q45 63.7 45 54.3L45 26.4"/></g></svg><span class="box" style="width:.55in;height:.55in"></span><span class="ln" style="min-width:.8in"></span></div></div>
+    <div><span class="tasknum">4.</span><div style="display:flex;align-items:center;gap:12px"><svg viewBox="0 -6 59.5 112" width="32.1" height="60.5" role="img" aria-label="θ" style="vertical-align:middle"><g fill="#16130F"><path transform="translate(0.0 0)" d="M54 42.3Q54 54.4 51.6 63.1Q49.1 71.7 43.8 76.4Q38.4 81 29.6 81Q17.2 81 11.4 70.7Q5.5 60.4 5.5 42.3Q5.5 30.1 7.9 21.4Q10.3 12.7 15.7 8.1Q21 3.5 29.6 3.5Q42.1 3.5 48.1 13.7Q54 23.8 54 42.3M29.6 10.7Q22 10.7 18.5 17.5Q14.9 24.2 14.4 37.6L45 37.6Q44.5 24.2 40.9 17.5Q37.3 10.7 29.6 10.7M29.6 73.8Q37.4 73.8 41.1 66.6Q44.8 59.4 45.1 44.9L14.4 44.9Q14.6 59.2 18.2 66.5Q21.7 73.8 29.6 73.8"/></g></svg><span class="box" style="width:.55in;height:.55in"></span><span class="ln" style="min-width:.8in"></span></div></div>
+    <div><span class="tasknum">5.</span><div style="display:flex;align-items:center;gap:12px"><svg viewBox="0 -6 54.2 112" width="29.3" height="60.5" role="img" aria-label="λ" style="vertical-align:middle"><g fill="#16130F"><path transform="translate(0.0 0)" d="M8.5 80L-0.6 80L22.5 27.4L19.8 19.9Q18.2 15.6 16.3 13.2Q14.4 10.7 10.1 10.7Q8.3 10.7 7 10.9Q5.6 11.1 4.5 11.3L4.5 4.2Q5.9 3.9 7.6 3.7Q9.3 3.4 11.1 3.4Q16.3 3.4 19.5 5.2Q22.6 7 24.8 10.7Q26.9 14.4 28.9 20.2L46.2 68.4Q48.1 73.8 51.2 73.8Q52 73.8 52.9 73.6Q53.7 73.4 54.2 73.3L54.2 79.8Q53.1 80.3 51.7 80.7Q50.2 81 48.5 81Q44.8 81 42.7 79.2Q40.5 77.3 38.9 72.9L31.6 52.4Q30.8 50 29.8 47.1Q28.7 44.1 27.9 41.3Q27 38.4 26.6 36.5L26.2 36.5Q25.3 40 23.9 44Q22.4 48 20.7 51.9L8.5 80"/></g></svg><span class="box" style="width:.55in;height:.55in"></span><span class="ln" style="min-width:.8in"></span></div></div>
+    <div><span class="tasknum">6.</span><div style="display:flex;align-items:center;gap:12px"><svg viewBox="0 -6 34.6 112" width="18.7" height="60.5" role="img" aria-label="ι" style="vertical-align:middle"><g fill="#16130F"><path transform="translate(0.0 0)" d="M16.9 26.4L16.9 64.2Q16.9 69 18.8 71.4Q20.6 73.8 24.6 73.8Q26.8 73.8 29.2 73.5Q31.5 73.1 32.8 72.7L32.8 79.4Q31.4 80.1 28.7 80.6Q26 81 23.4 81Q19 81 15.6 79.6Q12.1 78.1 10.2 74.5Q8.2 70.8 8.2 64.3L8.2 26.4L16.9 26.4"/></g></svg><span class="box" style="width:.55in;height:.55in"></span><span class="ln" style="min-width:.8in"></span></div></div>
+  </div>
+
+  <footer>
+    <span>Six answers</span>
+    <span class="brand kt-stamp"><svg class="kt-logo" viewBox="6 26 88 70" aria-hidden="true"><path d="M6 30 L94 30 L94 41 L6 41 Z" fill="currentColor"/><path d="M20 41 L31 41 L28 92 L23 92 Z" fill="currentColor"/><path d="M69 41 L80 41 L77 92 L72 92 Z" fill="currentColor"/><path d="M26 72 L74 72 L74 79 L26 79 Z" fill="currentColor"/><path d="M36 48 L62 48 L62 51.4 L36 51.4 Z" fill="currentColor"/><path d="M36 56 L62 56 L62 59.4 L36 59.4 Z" fill="currentColor"/><path d="M36 64 L52 64 L52 67.4 L36 67.4 Z" fill="currentColor"/></svg>Kitchen Table · ktworksheets.com</span>
+    <span>Ita to Mi</span>
+  </footer>
+</div>
+
+</body>
+</html>

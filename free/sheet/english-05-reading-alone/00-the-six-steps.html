@@ -34,8 +34,8 @@
     --muted:  #6B635A;
     --rule:   #CFC3B2;
     --guide:  #BCAE9C;
-    --accent: #C0511D;
-    --tint:   #F7EDE4;
+    --accent: #7B3B5E;
+    --tint:   #F6EBF1;
     --slate:  #2E5A78;
     --tintslate: #E9EFF4;
     --deep:   #2C4A45;
@@ -351,6 +351,11 @@
   .drawlab { font-size: 12pt; margin-bottom: .06in; }
   .drawbox { border: 2.2px dashed var(--rule); border-radius: 10px; }
 
+  .wlab { font-weight: 700; font-size: 11pt; border-top: 2.2px solid var(--rule);
+    padding-top: .07in; margin: .12in 0 .03in; }
+  .wgrid { display: grid; font-family: Quicksand, 'URW Gothic', 'Century Gothic', sans-serif; font-size: 15pt; line-height: 1.72; }
+  .wgrid.know { font-size: 17pt; }
+
   .steprow { display: flex; gap: .14in; align-items: flex-start; border-top: 2px solid var(--rule);
     padding: .11in 0; }
   .stepn { width: .42in; height: .42in; border: 2.4px solid var(--rule); border-radius: 50%;
@@ -376,7 +381,7 @@
     <p class="sub">Reading It Yourself &middot; for the grown-up</p>
   </header>
 
-  <div class="directions">
+  <div class="directions" data-kt="instruction" data-kt-q="dir">
     <b>DIRECTIONS:</b> Start at the step their phonics is on, not their age.
   </div>
 
@@ -386,7 +391,7 @@
     <div class="stepbody">
       <div class="steptitle">Three Letters</div>
       <div class="steppat">One sound for each letter, all the way through.</div>
-      <div class="stepmeta">Taught by english-05-kinder 12 &middot; 118 words readable by the end of it</div>
+      <div class="stepmeta">8 stories &middot; 122 words readable by the end of it</div>
     </div>
   </div>
   <div class="steprow">
@@ -394,7 +399,7 @@
     <div class="stepbody">
       <div class="steptitle">Two Letters, One Sound</div>
       <div class="steppat">sh, ch, th, ck, ng — two letters that make one sound between them.</div>
-      <div class="stepmeta">Taught by english-06-grade1 10 &middot; 173 words readable by the end of it</div>
+      <div class="stepmeta">8 stories &middot; 181 words readable by the end of it</div>
     </div>
   </div>
   <div class="steprow">
@@ -402,7 +407,7 @@
     <div class="stepbody">
       <div class="steptitle">Two Letters, Two Sounds</div>
       <div class="steppat">st, tr, fl, sp, cl, gr, dr, sn, sw, pl — both letters still say their own sound.</div>
-      <div class="stepmeta">Taught by english-06-grade1 11 &middot; 246 words readable by the end of it</div>
+      <div class="stepmeta">8 stories &middot; 258 words readable by the end of it</div>
     </div>
   </div>
   <div class="steprow">
@@ -410,7 +415,7 @@
     <div class="stepbody">
       <div class="steptitle">The e That Says Nothing</div>
       <div class="steppat">An e on the end. It says nothing itself, and it makes the vowel say its name.</div>
-      <div class="stepmeta">Taught by english-06-grade1 12 &middot; 313 words readable by the end of it</div>
+      <div class="stepmeta">8 stories &middot; 326 words readable by the end of it</div>
     </div>
   </div>
   <div class="steprow">
@@ -418,7 +423,7 @@
     <div class="stepbody">
       <div class="steptitle">Two Vowels Walking</div>
       <div class="steppat">ai, ay, ea, ee, oa, ow, oo — two vowels together, and one sound out of them.</div>
-      <div class="stepmeta">Taught by english-06-grade1 13 &middot; 383 words readable by the end of it</div>
+      <div class="stepmeta">8 stories &middot; 398 words readable by the end of it</div>
     </div>
   </div>
   <div class="steprow">
@@ -426,13 +431,23 @@
     <div class="stepbody">
       <div class="steptitle">The r That Eats the Vowel</div>
       <div class="steppat">ar, or, er, ir, ur — the r changes the vowel and you cannot hear it on its own.</div>
-      <div class="stepmeta">Taught by english-07-grade2 spelling patterns &middot; 447 words readable by the end of it</div>
+      <div class="stepmeta">8 stories &middot; 462 words readable by the end of it</div>
     </div>
   </div>
 
   <div class="rules">
-    <b>The list only grows.</b> Each step uses only words taught by then. The build checks all
-    488 words.
+    <b>Each step starts with its words.</b> Read that page together first. Then the stories are theirs.
+  </div>
+  <div class="rules">
+    <b>Stuck on a word? Wait.</b> Every word has been taught, so don't supply it.
+  </div>
+  <div class="rules">
+    <b>Wrong but sensible</b> (&ldquo;Dad&rdquo; for &ldquo;had&rdquo;) is guessing. Cover all but
+    the first letter, and wait.
+  </div>
+  <div class="rules">
+    <b>The list only grows.</b> Each step uses only words taught by then. All
+    2,125 words in the stories were checked against it.
   </div>
 
 

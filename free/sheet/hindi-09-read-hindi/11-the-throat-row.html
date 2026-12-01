@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="sheet-kind" content="worksheet">
+<title>The Throat Row — Read Hindi</title>
+<style>
+  :root { --font: Georgia, "Times New Roman", serif; }
+
+  /* Page margins live HERE only — body padding stays 0 for print so the two
+     don't stack and eat the sheet. */
+  @page { size: letter portrait; margin: 0.45in 0.5in; }
+
+  /*
+   * THE PALETTE. The same one the shop wears (kitchen-table/BRAND.md): warm
+   * near-black ink, one accent, pine kept back for the answer key.
+   *
+   * WHY A SHEET HAS COLOR AT ALL. Every sheet was pure grayscale — #000 rules,
+   * #333 subtitles, #f0f0f0 boxes — which is what you get by never deciding.
+   * The paper is the product and it looked like a fax. A printer set to
+   * grayscale, or one that has no color to give, renders all of this as the
+   * greys it already had, so nothing below costs a parent anything they were
+   * not already spending.
+   *
+   * WHAT STAYS BLACK, ON PURPOSE:
+   *   - anything drawn to be written on (rules, name lines, answer boxes)
+   *   - anything drawn to be traced or colored in (line art, letter guides)
+   *   - the confidence rings, which have to survive a mono laser
+   * Color marks the sheet's own furniture — its rule, its numbering, its
+   * boxes — and never the part a child puts a pencil through.
+   */
+  :root {
+    --ink:    #16130F;
+    --muted:  #6B635A;
+    --rule:   #CFC3B2;
+    --guide:  #BCAE9C;
+    --accent: #7B3B5E;
+    --tint:   #F6EBF1;
+    --slate:  #2E5A78;
+    --tintslate: #E9EFF4;
+    --deep:   #2C4A45;
+    --tintdeep: #ECF1EF;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    color: #000; background: #fff;
+    font-size: 12pt; line-height: 1.3;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+
+  /* ORDER MATTERS. This generic rule must come BEFORE the @media screen block:
+     same specificity, so whichever is declared last wins. With it after, the
+     on-screen preview stretches to the viewport instead of 8.5in — print is
+     unaffected, but the proof you check before printing is wrong. */
+  .page { width: 100%; }
+  .page + .page { page-break-before: always; }
+
+  @media screen {
+    body { padding: 0.5in; background: #ddd; }
+    .page {
+      background: #fff; padding: 0.45in 0.5in;
+      width: 8.5in; min-height: 11in;
+      margin: 0 auto 24px; box-shadow: 0 2px 10px rgba(0,0,0,.3);
+    }
+  }
+
+  /* ------------------------------------------------------------- header */
+  header { border-bottom: 3px double var(--accent); padding-bottom: 6px; }
+  header.cont { border-bottom: 1px solid var(--rule); }
+  h1 { font-size: 16pt; margin: 0 0 1px; letter-spacing: .01em; }
+  .sub { font-size: 10pt; font-style: italic; color: var(--muted); margin: 0; }
+
+  .nameline { display: flex; gap: 26px; font-size: 10.5pt; margin: 11px 0 12px; }
+  .nameline span { flex: 1; border-bottom: 1px solid var(--ink); padding-bottom: 1px; }
+  .nameline span.short { flex: 0 0 1.9in; }
+
+  .directions {
+    font-size: 10.5pt; line-height: 1.35;
+    background: var(--tint); border-left: 4px solid var(--accent);
+    padding: 7px 10px; margin: 12px 0 14px;
+  }
+  .directions b { letter-spacing: .03em; }
+  .tip { font-style: italic; margin-top: 3px; }
+
+  /* ------------------------------------------------- problems and grids */
+  .grid { display: grid; gap: 13px 16px; margin-top: 4px; }
+  .prob { page-break-inside: avoid; display: flex; gap: 5px; align-items: flex-start; }
+  .pn { font-weight: bold; font-size: 11pt; min-width: .28in; flex: 0 0 auto; color: var(--accent); }
+  .pbody { flex: 1; min-width: 0; }
+
+  /* Digits need lining figures and even widths whatever the body font is. */
+  .num, .vert, .horiz { font-family: "Trebuchet MS", "Segoe UI", Tahoma, Verdana, sans-serif; font-variant-numeric: lining-nums tabular-nums; }
+
+  /* A stacked column algorithm.
+     Two grid columns — operator, then digits — because a floated or absolutely
+     positioned operator overlaps the digits as soon as the numbers get wide,
+     and "324" with a + sitting on the 3 is unreadable. The grid also lets the
+     rule under the last operand span BOTH columns, which is how it is written
+     by hand. The rule is heavy: it is the line you write the answer beneath. */
+  .vert {
+    display: inline-grid; grid-template-columns: auto auto;
+    font-size: 15pt; line-height: 1.3; text-align: right;
+  }
+  .vert > span { padding: 0 0 1px 0; }
+  .vert .op { text-align: left; padding-right: .16in; }
+  .vert .last { border-bottom: 2.5px solid var(--ink); padding-bottom: 3px; }
+  .vert .ans { height: .4in; }
+  /* Partial-products working, for 2-digit x 1-digit before the short method. */
+  .vert .part { font-size: 11pt; color: var(--muted); }
+  /* A row of worked examples that fade — see lib/formats.js faded(). The
+     caption is what makes the fade legible: without it the third one looks like
+     a question somebody forgot to number. */
+  .egrow { display: flex; gap: .34in; align-items: flex-start; margin: 0 0 4px; }
+  .eg { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
+  .eglab { font-size: 8.5pt; color: var(--slate); letter-spacing: .02em; }
+
+  /* The carried digits. Small and grey so the sum still reads as the sum, and
+     tight to the row below it so a carry sits ON the column it goes into. */
+  .vert .carry { font-size: 9pt; color: var(--slate); line-height: 1; padding: 0 0 1px 0; }
+
+  .horiz { font-size: 14pt; white-space: nowrap; }
+
+  /* Row numbers in a word list. Gray and small: they are there so a list can be
+     dictated ("number seven") and marked without counting down the page, and
+     they must not compete with the word itself. */
+  .wn { color: var(--muted); font-size: 9pt; }
+
+  /* The box an answer goes in. inline-block so it can sit mid-sentence. */
+  .abox {
+    display: inline-block; border: 1.6px solid var(--slate); border-radius: 3px;
+    vertical-align: middle; margin: 0 3px; position: relative; background: #fff;
+  }
+  /* Scoped to the box: as a bare ".alab" it pinned any generator's own .alab
+     to the bottom of the page (life-07-signs-and-forms 40, 2026-09-24). */
+  .abox > .alab {
+    position: absolute; bottom: 1px; left: 0; right: 0;
+    text-align: center; font-size: 7pt; color: var(--muted); font-style: italic;
+  }
+
+  /* Confidence marks. The rings are drawn with a border and a gradient rather
+     than an SVG so they stay inline with the question text at any font size,
+     and print black on a mono laser without relying on a background image. */
+  .conf { float: right; margin: 2px 0 0 8px; white-space: nowrap; }
+  .cring {
+    display: inline-block; width: 11px; height: 11px; margin-left: 4px;
+    border: 1.4px solid var(--slate); border-radius: 50%; vertical-align: middle;
+  }
+  .cring-full { background: var(--accent); }
+  .cring-half { background: linear-gradient(90deg, var(--accent) 50%, #fff 50%); }
+  .cring-none { background: #fff; }
+  /* The rings float right; a clearing ::after holds the float inside its
+     question. (overflow:hidden did the same and also clipped the list
+     number, which sits outside the li — audit 2026-11-10.) */
+  ol.qs.hasconf li::after { content: ''; display: block; clear: both; }
+
+  .conflegend {
+    border: 1.2px solid var(--rule); border-radius: 4px;
+    padding: 3px 8px; margin: 0 0 7px;
+    font-size: 8.5pt; color: var(--muted); display: flex; gap: 14px; align-items: center;
+  }
+  .conftitle { font-weight: 700; color: var(--ink); }
+  .confitem { white-space: nowrap; }
+
+  .work {
+    border: 1.4px dashed var(--rule); border-radius: 4px;
+    margin: 6px 0 2px; position: relative;
+  }
+  /* The label S.work() puts in the box: a DIRECT child only. As ".work span"
+     it also caught every span inside any generator's own .work content and
+     stacked them all at the top-left corner (math-11-grade6 47, 2026-09-23). */
+  .work > span {
+    position: absolute; top: 3px; left: 6px;
+    font-size: 8pt; color: var(--muted); font-style: italic;
+  }
+
+  /* ------------------------------------------------------ writing lines */
+  /* Primary rule: solid top, dashed midline, heavy baseline. Capitals reach
+     the top line, lowercase bodies sit under the dashed one. */
+  .write {
+    position: relative; height: 0.375in;
+    margin: 6px 0 0 .3in;
+    border-top: 1px solid var(--rule); border-bottom: 2px solid var(--ink);
+  }
+  .write.flush { margin-left: 0; }
+  .write + .write { margin-top: .17in; }
+  .write::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%;
+    border-top: 1px dashed var(--guide);
+  }
+
+  /* ------------------------------------------------------- question list */
+  ol.qs { margin: 0; padding: 0 0 0 .34in; }
+  ol.qs li { margin-bottom: 13px; page-break-inside: avoid; }
+  ol.qs li::marker { font-weight: bold; font-size: 11pt; color: var(--accent); }
+  .qt { display: block; }
+
+  .mcq { display: grid; gap: 3px 14px; margin: 5px 0 2px .12in; font-size: 11pt; }
+  .opt { white-space: nowrap; }
+
+  /* -------------------------------------------------------------- tables */
+  /* Not quite 100%: a collapsed border sits half outside the table's box, so
+     a full-width table put half its right-hand rule past the column edge and
+     it printed open-ended (Grade 6 Math, every table; audit 2026-11-10). */
+  .tbl { border-collapse: collapse; margin: 8px 1px; font-size: 11pt; width: calc(100% - 2px); }
+  .tbl th, .tbl td { border: 1.4px solid var(--ink); padding: 5px 8px; text-align: left; }
+  .tbl th { color: var(--slate); }
+  .tbl th { background: var(--tint); font-size: 10pt; letter-spacing: .02em; }
+  .tbl td.blank { height: .34in; }
+  .tbl.narrow { width: auto; }
+  .tbl.center td, .tbl.center th { text-align: center; }
+
+  /* ------------------------------------------------------------ passages */
+  .passage {
+    border: 1.5px solid var(--slate); border-radius: 4px;
+    padding: 11px 14px; margin-bottom: 12px;
+    font-size: 11.5pt; line-height: 1.55;
+  }
+  .passage h2 { font-size: 13pt; margin: 0 0 6px; color: var(--deep); }
+  .passage p { margin: 0 0 8px; }
+  .passage p:last-child { margin-bottom: 0; }
+  .passage .byline { font-size: 9.5pt; font-style: italic; color: var(--muted); margin-bottom: 8px; }
+  /* Numbered paragraphs, so a question can say "in paragraph 2". */
+  .passage p.np { position: relative; padding-left: .3in; }
+  .passage p.np::before {
+    content: attr(data-p); position: absolute; left: 0; top: 0;
+    font-size: 9pt; color: var(--accent); font-weight: bold;
+  }
+
+  .wordbank {
+    border: 1.5px dashed var(--slate); border-radius: 4px;
+    padding: 8px 12px; margin: 10px 0 12px;
+    font-size: 11.5pt; text-align: center;
+  }
+  .wordbank b { display: block; font-size: 9.5pt; letter-spacing: .06em;
+    text-transform: uppercase; margin-bottom: 4px; color: var(--accent); }
+  .wordbank span { display: inline-block; margin: 2px 11px; }
+
+  .note {
+    border-left: 4px solid var(--deep); background: var(--tintdeep);
+    padding: 7px 11px; margin: 10px 0; font-size: 10.5pt;
+  }
+  .note b { letter-spacing: .02em; }
+
+  /* -------------------------------------------------------------- footer */
+  /* THE WORDMARK SITS IN THE FOOTER THAT WAS ALREADY THERE, so it costs no
+     height at all — a sheet that fitted before fits now. Upright where the rest
+     of the line is italic, and a size down: it is a signature, not a message,
+     and it must never compete with "Score: ___ / 10". */
+  .brand { font-style: normal; font-size: 7.5pt; letter-spacing: .04em;
+    color: var(--accent); align-self: center; }
+
+  footer {
+    margin-top: 14px; padding-top: 6px; border-top: 1px solid var(--rule);
+    font-size: 9pt; font-style: italic; color: var(--muted);
+    display: flex; justify-content: space-between;
+  }
+
+  /* ---------------------------------------------------------- answer key */
+  .keybadge {
+    display: inline-block; border: 2px solid var(--deep); color: var(--deep); padding: 2px 9px;
+    font-size: 9.5pt; font-weight: bold; letter-spacing: .08em;
+    text-transform: uppercase; margin-bottom: 6px;
+  }
+  .key .why {
+    display: block; font-size: 9pt; font-style: italic; color: var(--muted); margin-top: 1px;
+  }
+  /* Highlight rather than underline: <u> in a key marks WHAT CHANGED, and an
+     underline under a comma is invisible. */
+  .key u { text-decoration: none; background: var(--tint); padding: 0 2px; font-weight: bold; }
+  .keygrid .pbody { font-family: "Trebuchet MS", "Segoe UI", Tahoma, Verdana, sans-serif; font-size: 12pt; }
+  /* A key's pictures scale to their column: at 1fr a wide drawing pushed a
+     three-column key 92px off the paper (art-04-drawing 10, 2026-09-24). */
+  .keygrid svg { max-width: 100%; height: auto; }
+  .keylist .qt { font-weight: normal; }
+
+  /*
+   * The guide page. Four lines per question, and the ASK line is the one that
+   * gets used at the table, so it is the one with a rule beside it — a parent
+   * scanning this page in ten seconds should land on the follow-up question
+   * and nothing else.
+   */
+  .guide { padding-left: .3in; }
+  .guide li { margin-bottom: 11px; page-break-inside: avoid; }
+  .guide .gq { font-weight: bold; font-size: 11pt; margin-bottom: 3px; }
+  /* 9pt, matching the key's own why line, because the guide page is the
+     binding constraint on every open sheet: four lines per question against a
+     key's one, and at 10pt a sheet with seven questions ran onto a second
+     side. Found by measuring, not chosen. (No backticks in here — this CSS
+     lives inside a template literal and one would close it.) */
+  .guide .glook, .guide .gthin, .guide .gstrong {
+    font-size: 9pt; line-height: 1.3; margin-top: 1px;
+  }
+  .guide .gthin { color: var(--muted); }
+  .guide .gstrong { color: var(--muted); font-style: italic; }
+  .guide .gask {
+    font-size: 9.5pt; line-height: 1.3; margin-top: 3px;
+    border-left: 3px solid var(--slate); padding-left: 7px;
+  }
+  .key .qs li { margin-bottom: 9px; }
+
+  /*
+   * INLINE-BLOCK, NOT BLOCK, AND THIS WAS WRONG FOR A LONG TIME. A block-level
+   * svg ignores text-align: center on its parent and sits flush left — so 117
+   * sheets across 35 packs said "centre this diagram" and got a left-aligned
+   * one. Twenty-five of them were origami and paper-plane fold sequences, where
+   * the whole page is diagrams.
+   *
+   * Nobody spotted it because a left-flush diagram looks deliberate; it only
+   * reads as wrong next to a centered one, and no sheet has both.
+   *
+   * inline-block makes text-align do what every one of those authors meant,
+   * and leaves a diagram in a left-aligned container exactly where it was.
+   * vertical-align: top kills the baseline gap that inline elements otherwise
+   * leave underneath them, which would have pushed long pages over.
+   */
+  svg { display: inline-block; vertical-align: top; }
+  svg.inline { vertical-align: middle; }
+
+  .tasknum { font-weight: bold; }
+  .prow { display: grid; grid-template-columns: 1.5in 1fr; gap: 10px; align-items: center;
+    border: 2.2px solid var(--ink); border-radius: 11px; padding: 3px 10px; margin: 6px 0; }
+  .pfirst { text-align: center; }
+  .pcap { font-size: 10.5pt; color: var(--muted); line-height: 1.2; }
+  .pline { display: flex; gap: 7px; }
+  .sq { display: inline-flex; align-items: center; justify-content: center; width: 0.82in; height: 0.86in;
+    border: 1.6px solid var(--rule); border-radius: 6px;
+    background-image: linear-gradient(var(--rule), var(--rule)); background-size: 100% 1px; background-position: 0 40%; background-repeat: no-repeat; }
+  .words { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 8px 0; }
+  .words > div { border: 2.2px solid var(--ink); border-radius: 10px; padding: 6px 10px; display: grid;
+    grid-template-columns: 0.3in 1fr; gap: 6px; align-items: center; }
+  .words .wl { font-size: 13pt; margin-top: 2px; }
+  .ln { display: inline-block; border-bottom: 1.6px solid var(--ink); min-width: 1.6in; height: 0.36in; vertical-align: bottom; }
+  .bank { border: 2.2px dashed var(--rule); border-radius: 10px; padding: 7px 11px; margin: 8px 0; font-size: 13pt; line-height: 1.7; }
+  .tbl2 { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  .tbl2 td, .tbl2 th { border: 1.8px solid var(--ink); padding: 3px 8px; text-align: left; font-size: 13pt; vertical-align: middle; }
+  .tbl2 th { background: #F3EEE6; }
+
+</style>
+<style>
+  .brand.kt-stamp { display: inline-flex; align-items: center; gap: .35em; white-space: nowrap; }
+  .kt-logo { width: 1.3em; height: 1.05em; flex: none; }
+</style><link rel="canonical" href="https://ktworksheets.com/free/hindi-09-read-hindi/11-the-throat-row.html">
+</head>
+<body>
+
+<div class="page ">
+  <header>
+    
+    <h1>The Throat Row</h1>
+    <p class="sub">Read Hindi</p>
+  </header>
+  <div class="nameline">
+    <span>Name</span>
+    <span class="short">Date</span>
+  </div>
+  <div class="directions" data-kt="instruction" data-kt-q="dir">
+    <b>DIRECTIONS:</b> These letters are made at the back of the mouth. Every consonant already carries an a: the first one says ka, not k. Trace three, write two.
+    <div class="tip">A puff of air: hold your hand in front of your mouth and say kha. You should feel it.</div>
+  </div>
+
+  <div class="prow">
+    <div class="pfirst"><svg viewBox="-1 -88 80 122" width="56.0" height="85.4" role="img" aria-label="क" style="vertical-align:middle"><g fill="#16130F"><path d="M77.7 -55.1L45.2 -55.1L45.2 -34.9Q50 -39.9 56.9 -39.9Q63.4 -39.9 67.5 -35.7Q71.6 -31.6 71.6 -23.9Q71.6 -19.3 70.1 -14.1Q68.6 -8.9 65.1 -3.9L57.9 -8Q60.4 -11.2 62 -15.4Q63.6 -19.6 63.6 -23.7Q63.6 -28.4 61.7 -30.7Q59.7 -33 56.2 -33Q50.8 -33 45.2 -25.8L45.2 0L37.1 0L37.1 -17.4Q34.7 -15.4 31.2 -13.6Q27.6 -11.8 22.6 -11.8Q17.9 -11.8 13.8 -13.7Q9.6 -15.6 7.1 -19.5Q4.6 -23.3 4.6 -29Q4.6 -37 10.1 -41.7Q15.6 -46.4 24.4 -46.4Q26.7 -46.4 29.6 -46.1Q32.4 -45.7 33.9 -45.4L33.3 -38.1Q31.7 -38.5 29.3 -38.8Q26.8 -39.1 24.9 -39.1Q19.1 -39.1 15.9 -36.5Q12.7 -33.9 12.7 -29.2Q12.7 -23.9 15.8 -21.3Q18.8 -18.8 22.8 -18.8Q27.2 -18.8 30.7 -20.9Q34.1 -23 37.1 -26L37.1 -55.1L0 -55.1L0 -62.2L77.7 -62.2L77.7 -55.1Z"/></g></svg><div class="pcap"><b>ka</b> &middot; k</div></div>
+    <div class="pline"><span class="sq"><svg viewBox="-1 -88 80 122" width="43.2" height="65.9" role="img" aria-label="क" style="vertical-align:middle"><g fill="#CFC3B2"><path d="M77.7 -55.1L45.2 -55.1L45.2 -34.9Q50 -39.9 56.9 -39.9Q63.4 -39.9 67.5 -35.7Q71.6 -31.6 71.6 -23.9Q71.6 -19.3 70.1 -14.1Q68.6 -8.9 65.1 -3.9L57.9 -8Q60.4 -11.2 62 -15.4Q63.6 -19.6 63.6 -23.7Q63.6 -28.4 61.7 -30.7Q59.7 -33 56.2 -33Q50.8 -33 45.2 -25.8L45.2 0L37.1 0L37.1 -17.4Q34.7 -15.4 31.2 -13.6Q27.6 -11.8 22.6 -11.8Q17.9 -11.8 13.8 -13.7Q9.6 -15.6 7.1 -19.5Q4.6 -23.3 4.6 -29Q4.6 -37 10.1 -41.7Q15.6 -46.4 24.4 -46.4Q26.7 -46.4 29.6 -46.1Q32.4 -45.7 33.9 -45.4L33.3 -38.1Q31.7 -38.5 29.3 -38.8Q26.8 -39.1 24.9 -39.1Q19.1 -39.1 15.9 -36.5Q12.7 -33.9 12.7 -29.2Q12.7 -23.9 15.8 -21.3Q18.8 -18.8 22.8 -18.8Q27.2 -18.8 30.7 -20.9Q34.1 -23 37.1 -26L37.1 -55.1L0 -55.1L0 -62.2L77.7 -62.2L77.7 -55.1Z"/></g></svg></span><span class="sq"><svg viewBox="-1 -88 80 122" width="43.2" height="65.9" role="img" aria-label="क" style="vertical-align:middle"><g fill="#CFC3B2"><path d="M77.7 -55.1L45.2 -55.1L45.2 -34.9Q50 -39.9 56.9 -39.9Q63.4 -39.9 67.5 -35.7Q71.6 -31.6 71.6 -23.9Q71.6 -19.3 70.1 -14.1Q68.6 -8.9 65.1 -3.9L57.9 -8Q60.4 -11.2 62 -15.4Q63.6 -19.6 63.6 -23.7Q63.6 -28.4 61.7 -30.7Q59.7 -33 56.2 -33Q50.8 -33 45.2 -25.8L45.2 0L37.1 0L37.1 -17.4Q34.7 -15.4 31.2 -13.6Q27.6 -11.8 22.6 -11.8Q17.9 -11.8 13.8 -13.7Q9.6 -15.6 7.1 -19.5Q4.6 -23.3 4.6 -29Q4.6 -37 10.1 -41.7Q15.6 -46.4 24.4 -46.4Q26.7 -46.4 29.6 -46.1Q32.4 -45.7 33.9 -45.4L33.3 -38.1Q31.7 -38.5 29.3 -38.8Q26.8 -39.1 24.9 -39.1Q19.1 -39.1 15.9 -36.5Q12.7 -33.9 12.7 -29.2Q12.7 -23.9 15.8 -21.3Q18.8 -18.8 22.8 -18.8Q27.2 -18.8 30.7 -20.9Q34.1 -23 37.1 -26L37.1 -55.1L0 -55.1L0 -62.2L77.7 -62.2L77.7 -55.1Z"/></g></svg></span><span class="sq"><svg viewBox="-1 -88 80 122" width="43.2" height="65.9" role="img" aria-label="क" style="vertical-align:middle"><g fill="#CFC3B2"><path d="M77.7 -55.1L45.2 -55.1L45.2 -34.9Q50 -39.9 56.9 -39.9Q63.4 -39.9 67.5 -35.7Q71.6 -31.6 71.6 -23.9Q71.6 -19.3 70.1 -14.1Q68.6 -8.9 65.1 -3.9L57.9 -8Q60.4 -11.2 62 -15.4Q63.6 -19.6 63.6 -23.7Q63.6 -28.4 61.7 -30.7Q59.7 -33 56.2 -33Q50.8 -33 45.2 -25.8L45.2 0L37.1 0L37.1 -17.4Q34.7 -15.4 31.2 -13.6Q27.6 -11.8 22.6 -11.8Q17.9 -11.8 13.8 -13.7Q9.6 -15.6 7.1 -19.5Q4.6 -23.3 4.6 -29Q4.6 -37 10.1 -41.7Q15.6 -46.4 24.4 -46.4Q26.7 -46.4 29.6 -46.1Q32.4 -45.7 33.9 -45.4L33.3 -38.1Q31.7 -38.5 29.3 -38.8Q26.8 -39.1 24.9 -39.1Q19.1 -39.1 15.9 -36.5Q12.7 -33.9 12.7 -29.2Q12.7 -23.9 15.8 -21.3Q18.8 -18.8 22.8 -18.8Q27.2 -18.8 30.7 -20.9Q34.1 -23 37.1 -26L37.1 -55.1L0 -55.1L0 -62.2L77.7 -62.2L77.7 -55.1Z"/></g></svg></span><span class="sq"></span><span class="sq"></span></div>
+  </div>
+  <div class="prow">
+    <div class="pfirst"><svg viewBox="-1 -88 86 122" width="60.2" height="85.4" role="img" aria-label="ख" style="vertical-align:middle"><g fill="#16130F"><path d="M72.9 -55.1L72.9 0L64.8 0L64.8 -4.5Q61.3 -2.6 57.2 -1.6Q53 -0.7 48.8 -0.7Q38 -0.7 28.2 -6.1Q18.3 -11.4 8.5 -23.9Q5.8 -27.4 4.9 -29.6Q4 -31.9 4 -33.8Q4 -35.9 5.5 -37.6Q7 -39.3 10.4 -39.3Q12.9 -39.3 14.8 -38.1Q16.6 -37 18.1 -35Q20.2 -36.9 21 -39.8Q21.7 -42.8 21.7 -45.8Q21.7 -48.4 21.4 -50.7Q21 -53.1 20.1 -55.1L0 -55.1L0 -62.2L83.3 -62.2L83.3 -55.1L72.9 -55.1ZM53.4 -23.2Q56.9 -23.2 59.8 -24.7Q62.7 -26.1 64.8 -28L64.8 -55.1L28.1 -55.1Q29.8 -51.4 29.8 -45.8Q29.8 -37.6 26.3 -32.8Q22.8 -28 16.6 -25.3Q23.6 -16.9 31.4 -12.4Q39.1 -7.9 49 -7.9Q53.3 -7.9 57.2 -8.9Q61.1 -9.9 64.8 -12.2L64.8 -19.8Q62.5 -18.4 59.3 -17.4Q56.1 -16.4 52.1 -16.4Q47.4 -16.4 43.7 -18.3Q39.9 -20.3 37.8 -23.8Q35.6 -27.3 35.6 -31.9Q35.6 -39.2 40.4 -43.2Q45.2 -47.3 53.1 -47.3Q54.8 -47.3 57.5 -47.1Q60.2 -46.8 61.6 -46.3L61 -39.4Q59.5 -39.8 57.7 -40.1Q55.8 -40.4 54 -40.4Q49.2 -40.4 46.5 -38.2Q43.7 -36 43.7 -31.6Q43.7 -27.3 46.5 -25.2Q49.2 -23.2 53.4 -23.2Z"/></g></svg><div class="pcap"><b>kha</b> &middot; k with a puff of air</div></div>
+    <div class="pline"><span class="sq"><svg viewBox="-1 -88 86 122" width="46.4" height="65.9" role="img" aria-label="ख" style="vertical-align:middle"><g fill="#CFC3B2"><path d="M72.9 -55.1L72.9 0L64.8 0L64.8 -4.5Q61.3 -2.6 57.2 -1.6Q53 -0.7 48.8 -0.7Q38 -0.7 28.2 -6.1Q18.3 -11.4 8.5 -23.9Q5.8 -27.4 4.9 -29.6Q4 -31.9 4 -33.8Q4 -35.9 5.5 -37.6Q7 -39.3 10.4 -39.3Q12.9 -39.3 14.8 -38.1Q16.6 -37 18.1 -35Q20.2 -36.9 21 -39.8Q21.7 -42.8 21.7 -45.8Q21.7 -48.4 21.4 -50.7Q21 -53.1 20.1 -55.1L0 -55.1L0 -62.2L83.3 -62.2L83.3 -55.1L72.9 -55.1ZM53.4 -23.2Q56.9 -23.2 59.8 -24.7Q62.7 -26.1 64.8 -28L64.8 -55.1L28.1 -55.1Q29.8 -51.4 29.8 -45.8Q29.8 -37.6 26.3 -32.8Q22.8 -28 16.6 -25.3Q23.6 -16.9 31.4 -12.4Q39.1 -7.9 49 -7.9Q53.3 -7.9 57.2 -8.9Q61.1 -9.9 64.8 -12.2L64.8 -19.8Q62.5 -18.4 59.3 -17.4Q56.1 -16.4 52.1 -16.4Q47.4 -16.4 43.7 -18.3Q39.9 -20.3 37.8 -23.8Q35.6 -27.3 35.6 -31.9Q35.6 -39.2 40.4 -43.2Q45.2 -47.3 53.1 -47.3Q54.8 -47.3 57.5 -47.1Q60.2 -46.8 61.6 -46.3L61 -39.4Q59.5 -39.8 57.7 -40.1Q55.8 -40.4 54 -40.4Q49.2 -40.4 46.5 -38.2Q43.7 -36 43.7 -31.6Q43.7 -27.3 46.5 -25.2Q49.2 -23.2 53.4 -23.2Z"/></g></svg></span><span class="sq"><svg viewBox="-1 -88 86 122" width="46.4" height="65.9" role="img" aria-label="ख" style="vertical-align:middle"><g fill="#CFC3B2"><path d="M72.9 -55.1L72.9 0L64.8 0L64.8 -4.5Q61.3 -2.6 57.2 -1.6Q53 -0.7 48.8 -0.7Q38 -0.7 28.2 -6.1Q18.3 -11.4 8.5 -23.9Q5.8 -27.4 4.9 -29.6Q4 -31.9 4 -33.8Q4 -35.9 5.5 -37.6Q7 -39.3 10.4 -39.3Q12.9 -39.3 14.8 -38.1Q16.6 -37 18.1 -35Q20.2 -36.9 21 -39.8Q21.7 -42.8 21.7 -45.8Q21.7 -48.4 21.4 -50.7Q21 -53.1 20.1 -55.1L0 -55.1L0 -62.2L83.3 -62.2L83.3 -55.1L72.9 -55.1ZM53.4 -23.2Q56.9 -23.2 59.8 -24.7Q62.7 -26.1 64.8 -28L64.8 -55.1L28.1 -55.1Q29.8 -51.4 29.8 -45.8Q29.8 -37.6 26.3 -32.8Q22.8 -28 16.6 -25.3Q23.6 -16.9 31.4 -12.4Q39.1 -7.9 49 -7.9Q53.3 -7.9 57.2 -8.9Q61.1 -9.9 64.8 -12.2L64.8 -19.8Q62.5 -18.4 59.3 -17.4Q56.1 -16.4 52.1 -16.4Q47.4 -16.4 43.7 -18.3Q39.9 -20.3 37.8 -23.8Q35.6 -27.3 35.6 -31.9Q35.6 -39.2 40.4 -43.2Q45.2 -47.3 53.1 -47.3Q54.8 -47.3 57.5 -47.1Q60.2 -46.8 61.6 -46.3L61 -39.4Q59.5 -39.8 57.7 -40.1Q55.8 -40.4 54 -40.4Q49.2 -40.4 46.5 -38.2Q43.7 -36 43.7 -31.6Q43.7 -27.3 46.5 -25.2Q49.2 -23.2 53.4 -23.2Z"/></g></svg></span><span class="sq"><svg viewBox="-1 -88 86 122" width="46.4" height="65.9" role="img" aria-label="ख" style="vertical-align:middle"><g fill="#CFC3B2"><path d="M72.9 -55.1L72.9 0L64.8 0L64.8 -4.5Q61.3 -2.6 57.2 -1.6Q53 -0.7 48.8 -0.7Q38 -0.7 28.2 -6.1Q18.3 -11.4 8.5 -23.9Q5.8 -27.4 4.9 -29.6Q4 -31.9 4 -33.8Q4 -35.9 5.5 -37.6Q7 -39.3 10.4 -39.3Q12.9 -39.3 14.8 -38.1Q16.6 -37 18.1 -35Q20.2 -36.9 21 -39.8Q21.7 -42.8 21.7 -45.8Q21.7 -48.4 21.4 -50.7Q21 -53.1 20.1 -55.1L0 -55.1L0 -62.2L83.3 -62.2L83.3 -55.1L72.9 -55.1ZM53.4 -23.2Q56.9 -23.2 59.8 -24.7Q62.7 -26.1 64.8 -28L64.8 -55.1L28.1 -55.1Q29.8 -51.4 29.8 -45.8Q29.8 -37.6 26.3 -32.8Q22.8 -28 16.6 -25.3Q23.6 -16.9 31.4 -12.4Q39.1 -7.9 49 -7.9Q53.3 -7.9 57.2 -8.9Q61.1 -9.9 64.8 -12.2L64.8 -19.8Q62.5 -18.4 59.3 -17.4Q56.1 -16.4 52.1 -16.4Q47.4 -16.4 43.7 -18.3Q39.9 -20.3 37.8 -23.8Q35.6 -27.3 35.6 -31.9Q35.6 -39.2 40.4 -43.2Q45.2 -47.3 53.1 -47.3Q54.8 -47.3 57.5 -47.1Q60.2 -46.8 61.6 -46.3L61 -39.4Q59.5 -39.8 57.7 -40.1Q55.8 -40.4 54 -40.4Q49.2 -40.4 46.5 -38.2Q43.7 -36 43.7 -31.6Q43.7 -27.3 46.5 -25.2Q49.2 -23.2 53.4 -23.2Z"/></g></svg></span><span class="sq"></span><span class="sq"></span></div>
+  </div>
+  <div class="prow">
+    <div class="pfirst"><svg viewBox="-1 -88 60 122" width="42.0" height="85.4" role="img" aria-label="ग" style="vertical-align:middle"><g fill="#16130F"><path d="M20.8 -55.1L20.8 -23.4Q20.8 -20.8 19.6 -19.3Q18.3 -17.8 16 -17.8Q13.4 -17.8 10.7 -19.9Q7.9 -22 6 -25Q4.1 -28 4.1 -30.8Q4.1 -33.1 5.5 -34.5Q6.8 -35.9 10.2 -35.9L12.7 -35.9L12.7 -55.1L0 -55.1L0 -62.2L57.8 -62.2L57.8 -55.1L47.4 -55.1L47.4 0L39.3 0L39.3 -55.1L20.8 -55.1Z"/></g></svg><div class="pcap"><b>ga</b> &middot; g</div></div>
+    <div class="pline"><span class="sq"><svg viewBox="-1 -88 60 122" width="32.4" height="65.9" role="img" aria-label="ग" style="vertical-align:middle"><g fill="#CFC3B2"><path d="M20.8 -55.1L20.8 -23.4Q20.8 -20.8 19.6 -19.3Q18.3 -17.8 16 -17.8Q13.4 -17.8 10.7 -19.9Q7.9 -22 6 -25Q4.1 -28 4.1 -30.8Q4.1 -33.1 5.5 -34.5Q6.8 -35.9 10.2 -35.9L12.7 -35.9L12.7 -55.1L0 -55.1L0 -62.2L57.8 -62.2L57.8 -55.1L47.4 -55.1L47.4 0L39.3 0L39.3 -55.1L20.8 -55.1Z"/></g></svg></span><span class="sq"><svg viewBox="-1 -88 60 122" width="32.4" height="65.9" role="img" aria-label="ग" style="vertical-align:middle"><g fill="#CFC3B2"><path d="M20.8 -55.1L20.8 -23.4Q20.8 -20.8 19.6 -19.3Q18.3 -17.8 16 -17.8Q13.4 -17.8 10.7 -19.9Q7.9 -22 6 -25Q4.1 -28 4.1 -30.8Q4.1 -33.1 5.5 -34.5Q6.8 -35.9 10.2 -35.9L12.7 -35.9L12.7 -55.1L0 -55.1L0 -62.2L57.8 -62.2L57.8 -55.1L47.4 -55.1L47.4 0L39.3 0L39.3 -55.1L20.8 -55.1Z"/></g></svg></span><span class="sq"><svg viewBox="-1 -88 60 122" width="32.4" height="65.9" role="img" aria-label="ग" style="vertical-align:middle"><g fill="#CFC3B2"><path d="M20.8 -55.1L20.8 -23.4Q20.8 -20.8 19.6 -19.3Q18.3 -17.8 16 -17.8Q13.4 -17.8 10.7 -19.9Q7.9 -22 6 -25Q4.1 -28 4.1 -30.8Q4.1 -33.1 5.5 -34.5Q6.8 -35.9 10.2 -35.9L12.7 -35.9L12.7 -55.1L0 -55.1L0 -62.2L57.8 -62.2L57.8 -55.1L47.4 -55.1L47.4 0L39.3 0L39.3 -55.1L20.8 -55.1Z"/></g></svg></span><span class="sq"></span><span class="sq"></span></div>
+  </div>
+  <div class="prow">
+    <div class="pfirst"><svg viewBox="-1 -88 63 122" width="44.1" height="85.4" role="img" aria-label="घ" style="vertical-align:middle"><g fill="#16130F"><path d="M60.5 -55.1L50.2 -55.1L50.2 0L42.1 0L42.1 -16.6Q39 -14.6 35.2 -13.2Q31.4 -11.8 25.9 -11.8Q18.2 -11.8 13.4 -15.8Q8.6 -19.9 8.6 -26.6Q8.6 -29.4 9.6 -32Q10.6 -34.6 12.8 -36.6Q8.8 -38.5 6.5 -42Q4.2 -45.5 4.2 -49.7Q4.2 -52.8 5.2 -55.1L0 -55.1L0 -62.2L60.5 -62.2L60.5 -55.1ZM16.7 -26.9Q16.7 -22.7 19.5 -20.7Q22.3 -18.8 26.7 -18.8Q31.9 -18.8 35.8 -21Q39.6 -23.1 42.1 -26L42.1 -55.1L14.5 -55.1Q12.3 -52.7 12.3 -49.4Q12.3 -45.7 14.5 -43.7Q16.6 -41.7 20 -41.2Q22.8 -41.9 26.3 -41.9Q29 -41.9 30.8 -41.7L30.2 -34.7Q29.5 -34.8 28.7 -34.8Q27.9 -34.8 27.3 -34.8Q22.4 -34.8 19.6 -32.8Q16.7 -30.8 16.7 -26.9Z"/></g></svg><div class="pcap"><b>gha</b> &middot; g with a puff of air</div></div>
+    <div class="pline"><span class="sq"><svg viewBox="-1 -88 63 122" width="34.0" height="65.9" role="img" aria-label="घ" style="vertical-align:middle"><g fill="#CFC3B2"><path d="M60.5 -55.1L50.2 -55.1L50.2 0L42.1 0L42.1 -16.6Q39 -14.6 35.2 -13.2Q31.4 -11.8 25.9 -11.8Q18.2 -11.8 13.4 -15.8Q8.6 -19.9 8.6 -26.6Q8.6 -29.4 9.6 -32Q10.6 -34.6 12.8 -36.6Q8.8 -38.5 6.5 -42Q4.2 -45.5 4.2 -49.7Q4.2 -52.8 5.2 -55.1L0 -55.1L0 -62.2L60.5 -62.2L60.5 -55.1ZM16.7 -26.9Q16.7 -22.7 19.5 -20.7Q22.3 -18.8 26.7 -18.8Q31.9 -18.8 35.8 -21Q39.6 -23.1 42.1 -26L42.1 -55.1L14.5 -55.1Q12.3 -52.7 12.3 -49.4Q12.3 -45.7 14.5 -43.7Q16.6 -41.7 20 -41.2Q22.8 -41.9 26.3 -41.9Q29 -41.9 30.8 -41.7L30.2 -34.7Q29.5 -34.8 28.7 -34.8Q27.9 -34.8 27.3 -34.8Q22.4 -34.8 19.6 -32.8Q16.7 -30.8 16.7 -26.9Z"/></g></svg></span><span class="sq"><svg viewBox="-1 -88 63 122" width="34.0" height="65.9" role="img" aria-label="घ" style="vertical-align:middle"><g fill="#CFC3B2"><path d="M60.5 -55.1L50.2 -55.1L50.2 0L42.1 0L42.1 -16.6Q39 -14.6 35.2 -13.2Q31.4 -11.8 25.9 -11.8Q18.2 -11.8 13.4 -15.8Q8.6 -19.9 8.6 -26.6Q8.6 -29.4 9.6 -32Q10.6 -34.6 12.8 -36.6Q8.8 -38.5 6.5 -42Q4.2 -45.5 4.2 -49.7Q4.2 -52.8 5.2 -55.1L0 -55.1L0 -62.2L60.5 -62.2L60.5 -55.1ZM16.7 -26.9Q16.7 -22.7 19.5 -20.7Q22.3 -18.8 26.7 -18.8Q31.9 -18.8 35.8 -21Q39.6 -23.1 42.1 -26L42.1 -55.1L14.5 -55.1Q12.3 -52.7 12.3 -49.4Q12.3 -45.7 14.5 -43.7Q16.6 -41.7 20 -41.2Q22.8 -41.9 26.3 -41.9Q29 -41.9 30.8 -41.7L30.2 -34.7Q29.5 -34.8 28.7 -34.8Q27.9 -34.8 27.3 -34.8Q22.4 -34.8 19.6 -32.8Q16.7 -30.8 16.7 -26.9Z"/></g></svg></span><span class="sq"><svg viewBox="-1 -88 63 122" width="34.0" height="65.9" role="img" aria-label="घ" style="vertical-align:middle"><g fill="#CFC3B2"><path d="M60.5 -55.1L50.2 -55.1L50.2 0L42.1 0L42.1 -16.6Q39 -14.6 35.2 -13.2Q31.4 -11.8 25.9 -11.8Q18.2 -11.8 13.4 -15.8Q8.6 -19.9 8.6 -26.6Q8.6 -29.4 9.6 -32Q10.6 -34.6 12.8 -36.6Q8.8 -38.5 6.5 -42Q4.2 -45.5 4.2 -49.7Q4.2 -52.8 5.2 -55.1L0 -55.1L0 -62.2L60.5 -62.2L60.5 -55.1ZM16.7 -26.9Q16.7 -22.7 19.5 -20.7Q22.3 -18.8 26.7 -18.8Q31.9 -18.8 35.8 -21Q39.6 -23.1 42.1 -26L42.1 -55.1L14.5 -55.1Q12.3 -52.7 12.3 -49.4Q12.3 -45.7 14.5 -43.7Q16.6 -41.7 20 -41.2Q22.8 -41.9 26.3 -41.9Q29 -41.9 30.8 -41.7L30.2 -34.7Q29.5 -34.8 28.7 -34.8Q27.9 -34.8 27.3 -34.8Q22.4 -34.8 19.6 -32.8Q16.7 -30.8 16.7 -26.9Z"/></g></svg></span><span class="sq"></span><span class="sq"></span></div>
+  </div>
+
+  <footer>
+    <span>Over the leaf &rarr;</span>
+    <span class="brand kt-stamp"><svg class="kt-logo" viewBox="6 26 88 70" aria-hidden="true"><path d="M6 30 L94 30 L94 41 L6 41 Z" fill="currentColor"/><path d="M20 41 L31 41 L28 92 L23 92 Z" fill="currentColor"/><path d="M69 41 L80 41 L77 92 L72 92 Z" fill="currentColor"/><path d="M26 72 L74 72 L74 79 L26 79 Z" fill="currentColor"/><path d="M36 48 L62 48 L62 51.4 L36 51.4 Z" fill="currentColor"/><path d="M36 56 L62 56 L62 59.4 L36 59.4 Z" fill="currentColor"/><path d="M36 64 L52 64 L52 67.4 L36 67.4 Z" fill="currentColor"/></svg>Kitchen Table · ktworksheets.com</span>
+    <span>The Throat Row</span>
+  </footer>
+</div>
+
+<div class="page ">
+  <header class="cont">
+    
+    <h1>Which Letter Is It?</h1>
+    <p class="sub">Read Hindi</p>
+  </header>
+
+  <div class="directions" data-kt="instruction" data-kt-q="dir">
+    <b>DIRECTIONS:</b> Write the name of each letter, the way it sounds: ka, kha and so on.
+  </div>
+
+  <div class="words" style="grid-template-columns:repeat(3,1fr)">
+    <div style="grid-template-columns:1fr"><span class="tasknum">1.</span><div style="text-align:center"><svg viewBox="-1 -88 80 122" width="51.2" height="78.1" role="img" aria-label="क" style="vertical-align:middle"><g fill="#16130F"><path d="M77.7 -55.1L45.2 -55.1L45.2 -34.9Q50 -39.9 56.9 -39.9Q63.4 -39.9 67.5 -35.7Q71.6 -31.6 71.6 -23.9Q71.6 -19.3 70.1 -14.1Q68.6 -8.9 65.1 -3.9L57.9 -8Q60.4 -11.2 62 -15.4Q63.6 -19.6 63.6 -23.7Q63.6 -28.4 61.7 -30.7Q59.7 -33 56.2 -33Q50.8 -33 45.2 -25.8L45.2 0L37.1 0L37.1 -17.4Q34.7 -15.4 31.2 -13.6Q27.6 -11.8 22.6 -11.8Q17.9 -11.8 13.8 -13.7Q9.6 -15.6 7.1 -19.5Q4.6 -23.3 4.6 -29Q4.6 -37 10.1 -41.7Q15.6 -46.4 24.4 -46.4Q26.7 -46.4 29.6 -46.1Q32.4 -45.7 33.9 -45.4L33.3 -38.1Q31.7 -38.5 29.3 -38.8Q26.8 -39.1 24.9 -39.1Q19.1 -39.1 15.9 -36.5Q12.7 -33.9 12.7 -29.2Q12.7 -23.9 15.8 -21.3Q18.8 -18.8 22.8 -18.8Q27.2 -18.8 30.7 -20.9Q34.1 -23 37.1 -26L37.1 -55.1L0 -55.1L0 -62.2L77.7 -62.2L77.7 -55.1Z"/></g></svg><br><span class="ln" style="min-width:.9in"></span></div></div>
+    <div style="grid-template-columns:1fr"><span class="tasknum">2.</span><div style="text-align:center"><svg viewBox="-1 -88 63 122" width="40.3" height="78.1" role="img" aria-label="घ" style="vertical-align:middle"><g fill="#16130F"><path d="M60.5 -55.1L50.2 -55.1L50.2 0L42.1 0L42.1 -16.6Q39 -14.6 35.2 -13.2Q31.4 -11.8 25.9 -11.8Q18.2 -11.8 13.4 -15.8Q8.6 -19.9 8.6 -26.6Q8.6 -29.4 9.6 -32Q10.6 -34.6 12.8 -36.6Q8.8 -38.5 6.5 -42Q4.2 -45.5 4.2 -49.7Q4.2 -52.8 5.2 -55.1L0 -55.1L0 -62.2L60.5 -62.2L60.5 -55.1ZM16.7 -26.9Q16.7 -22.7 19.5 -20.7Q22.3 -18.8 26.7 -18.8Q31.9 -18.8 35.8 -21Q39.6 -23.1 42.1 -26L42.1 -55.1L14.5 -55.1Q12.3 -52.7 12.3 -49.4Q12.3 -45.7 14.5 -43.7Q16.6 -41.7 20 -41.2Q22.8 -41.9 26.3 -41.9Q29 -41.9 30.8 -41.7L30.2 -34.7Q29.5 -34.8 28.7 -34.8Q27.9 -34.8 27.3 -34.8Q22.4 -34.8 19.6 -32.8Q16.7 -30.8 16.7 -26.9Z"/></g></svg><br><span class="ln" style="min-width:.9in"></span></div></div>
+    <div style="grid-template-columns:1fr"><span class="tasknum">3.</span><div style="text-align:center"><svg viewBox="-1 -88 60 122" width="38.4" height="78.1" role="img" aria-label="ग" style="vertical-align:middle"><g fill="#16130F"><path d="M20.8 -55.1L20.8 -23.4Q20.8 -20.8 19.6 -19.3Q18.3 -17.8 16 -17.8Q13.4 -17.8 10.7 -19.9Q7.9 -22 6 -25Q4.1 -28 4.1 -30.8Q4.1 -33.1 5.5 -34.5Q6.8 -35.9 10.2 -35.9L12.7 -35.9L12.7 -55.1L0 -55.1L0 -62.2L57.8 -62.2L57.8 -55.1L47.4 -55.1L47.4 0L39.3 0L39.3 -55.1L20.8 -55.1Z"/></g></svg><br><span class="ln" style="min-width:.9in"></span></div></div>
+    <div style="grid-template-columns:1fr"><span class="tasknum">4.</span><div style="text-align:center"><svg viewBox="-1 -88 86 122" width="55.0" height="78.1" role="img" aria-label="ख" style="vertical-align:middle"><g fill="#16130F"><path d="M72.9 -55.1L72.9 0L64.8 0L64.8 -4.5Q61.3 -2.6 57.2 -1.6Q53 -0.7 48.8 -0.7Q38 -0.7 28.2 -6.1Q18.3 -11.4 8.5 -23.9Q5.8 -27.4 4.9 -29.6Q4 -31.9 4 -33.8Q4 -35.9 5.5 -37.6Q7 -39.3 10.4 -39.3Q12.9 -39.3 14.8 -38.1Q16.6 -37 18.1 -35Q20.2 -36.9 21 -39.8Q21.7 -42.8 21.7 -45.8Q21.7 -48.4 21.4 -50.7Q21 -53.1 20.1 -55.1L0 -55.1L0 -62.2L83.3 -62.2L83.3 -55.1L72.9 -55.1ZM53.4 -23.2Q56.9 -23.2 59.8 -24.7Q62.7 -26.1 64.8 -28L64.8 -55.1L28.1 -55.1Q29.8 -51.4 29.8 -45.8Q29.8 -37.6 26.3 -32.8Q22.8 -28 16.6 -25.3Q23.6 -16.9 31.4 -12.4Q39.1 -7.9 49 -7.9Q53.3 -7.9 57.2 -8.9Q61.1 -9.9 64.8 -12.2L64.8 -19.8Q62.5 -18.4 59.3 -17.4Q56.1 -16.4 52.1 -16.4Q47.4 -16.4 43.7 -18.3Q39.9 -20.3 37.8 -23.8Q35.6 -27.3 35.6 -31.9Q35.6 -39.2 40.4 -43.2Q45.2 -47.3 53.1 -47.3Q54.8 -47.3 57.5 -47.1Q60.2 -46.8 61.6 -46.3L61 -39.4Q59.5 -39.8 57.7 -40.1Q55.8 -40.4 54 -40.4Q49.2 -40.4 46.5 -38.2Q43.7 -36 43.7 -31.6Q43.7 -27.3 46.5 -25.2Q49.2 -23.2 53.4 -23.2Z"/></g></svg><br><span class="ln" style="min-width:.9in"></span></div></div>
+    <div style="grid-template-columns:1fr"><span class="tasknum">5.</span><div style="text-align:center"><svg viewBox="-1 -88 80 122" width="51.2" height="78.1" role="img" aria-label="क" style="vertical-align:middle"><g fill="#16130F"><path d="M77.7 -55.1L45.2 -55.1L45.2 -34.9Q50 -39.9 56.9 -39.9Q63.4 -39.9 67.5 -35.7Q71.6 -31.6 71.6 -23.9Q71.6 -19.3 70.1 -14.1Q68.6 -8.9 65.1 -3.9L57.9 -8Q60.4 -11.2 62 -15.4Q63.6 -19.6 63.6 -23.7Q63.6 -28.4 61.7 -30.7Q59.7 -33 56.2 -33Q50.8 -33 45.2 -25.8L45.2 0L37.1 0L37.1 -17.4Q34.7 -15.4 31.2 -13.6Q27.6 -11.8 22.6 -11.8Q17.9 -11.8 13.8 -13.7Q9.6 -15.6 7.1 -19.5Q4.6 -23.3 4.6 -29Q4.6 -37 10.1 -41.7Q15.6 -46.4 24.4 -46.4Q26.7 -46.4 29.6 -46.1Q32.4 -45.7 33.9 -45.4L33.3 -38.1Q31.7 -38.5 29.3 -38.8Q26.8 -39.1 24.9 -39.1Q19.1 -39.1 15.9 -36.5Q12.7 -33.9 12.7 -29.2Q12.7 -23.9 15.8 -21.3Q18.8 -18.8 22.8 -18.8Q27.2 -18.8 30.7 -20.9Q34.1 -23 37.1 -26L37.1 -55.1L0 -55.1L0 -62.2L77.7 -62.2L77.7 -55.1Z"/></g></svg><br><span class="ln" style="min-width:.9in"></span></div></div>
+    <div style="grid-template-columns:1fr"><span class="tasknum">6.</span><div style="text-align:center"><svg viewBox="-1 -88 63 122" width="40.3" height="78.1" role="img" aria-label="घ" style="vertical-align:middle"><g fill="#16130F"><path d="M60.5 -55.1L50.2 -55.1L50.2 0L42.1 0L42.1 -16.6Q39 -14.6 35.2 -13.2Q31.4 -11.8 25.9 -11.8Q18.2 -11.8 13.4 -15.8Q8.6 -19.9 8.6 -26.6Q8.6 -29.4 9.6 -32Q10.6 -34.6 12.8 -36.6Q8.8 -38.5 6.5 -42Q4.2 -45.5 4.2 -49.7Q4.2 -52.8 5.2 -55.1L0 -55.1L0 -62.2L60.5 -62.2L60.5 -55.1ZM16.7 -26.9Q16.7 -22.7 19.5 -20.7Q22.3 -18.8 26.7 -18.8Q31.9 -18.8 35.8 -21Q39.6 -23.1 42.1 -26L42.1 -55.1L14.5 -55.1Q12.3 -52.7 12.3 -49.4Q12.3 -45.7 14.5 -43.7Q16.6 -41.7 20 -41.2Q22.8 -41.9 26.3 -41.9Q29 -41.9 30.8 -41.7L30.2 -34.7Q29.5 -34.8 28.7 -34.8Q27.9 -34.8 27.3 -34.8Q22.4 -34.8 19.6 -32.8Q16.7 -30.8 16.7 -26.9Z"/></g></svg><br><span class="ln" style="min-width:.9in"></span></div></div>
+    <div style="grid-template-columns:1fr"><span class="tasknum">7.</span><div style="text-align:center"><svg viewBox="-1 -88 60 122" width="38.4" height="78.1" role="img" aria-label="ग" style="vertical-align:middle"><g fill="#16130F"><path d="M20.8 -55.1L20.8 -23.4Q20.8 -20.8 19.6 -19.3Q18.3 -17.8 16 -17.8Q13.4 -17.8 10.7 -19.9Q7.9 -22 6 -25Q4.1 -28 4.1 -30.8Q4.1 -33.1 5.5 -34.5Q6.8 -35.9 10.2 -35.9L12.7 -35.9L12.7 -55.1L0 -55.1L0 -62.2L57.8 -62.2L57.8 -55.1L47.4 -55.1L47.4 0L39.3 0L39.3 -55.1L20.8 -55.1Z"/></g></svg><br><span class="ln" style="min-width:.9in"></span></div></div>
+    <div style="grid-template-columns:1fr"><span class="tasknum">8.</span><div style="text-align:center"><svg viewBox="-1 -88 86 122" width="55.0" height="78.1" role="img" aria-label="ख" style="vertical-align:middle"><g fill="#16130F"><path d="M72.9 -55.1L72.9 0L64.8 0L64.8 -4.5Q61.3 -2.6 57.2 -1.6Q53 -0.7 48.8 -0.7Q38 -0.7 28.2 -6.1Q18.3 -11.4 8.5 -23.9Q5.8 -27.4 4.9 -29.6Q4 -31.9 4 -33.8Q4 -35.9 5.5 -37.6Q7 -39.3 10.4 -39.3Q12.9 -39.3 14.8 -38.1Q16.6 -37 18.1 -35Q20.2 -36.9 21 -39.8Q21.7 -42.8 21.7 -45.8Q21.7 -48.4 21.4 -50.7Q21 -53.1 20.1 -55.1L0 -55.1L0 -62.2L83.3 -62.2L83.3 -55.1L72.9 -55.1ZM53.4 -23.2Q56.9 -23.2 59.8 -24.7Q62.7 -26.1 64.8 -28L64.8 -55.1L28.1 -55.1Q29.8 -51.4 29.8 -45.8Q29.8 -37.6 26.3 -32.8Q22.8 -28 16.6 -25.3Q23.6 -16.9 31.4 -12.4Q39.1 -7.9 49 -7.9Q53.3 -7.9 57.2 -8.9Q61.1 -9.9 64.8 -12.2L64.8 -19.8Q62.5 -18.4 59.3 -17.4Q56.1 -16.4 52.1 -16.4Q47.4 -16.4 43.7 -18.3Q39.9 -20.3 37.8 -23.8Q35.6 -27.3 35.6 -31.9Q35.6 -39.2 40.4 -43.2Q45.2 -47.3 53.1 -47.3Q54.8 -47.3 57.5 -47.1Q60.2 -46.8 61.6 -46.3L61 -39.4Q59.5 -39.8 57.7 -40.1Q55.8 -40.4 54 -40.4Q49.2 -40.4 46.5 -38.2Q43.7 -36 43.7 -31.6Q43.7 -27.3 46.5 -25.2Q49.2 -23.2 53.4 -23.2Z"/></g></svg><br><span class="ln" style="min-width:.9in"></span></div></div>
+  </div>
+
+  <footer>
+    <span>8 answers</span>
+    <span class="brand kt-stamp"><svg class="kt-logo" viewBox="6 26 88 70" aria-hidden="true"><path d="M6 30 L94 30 L94 41 L6 41 Z" fill="currentColor"/><path d="M20 41 L31 41 L28 92 L23 92 Z" fill="currentColor"/><path d="M69 41 L80 41 L77 92 L72 92 Z" fill="currentColor"/><path d="M26 72 L74 72 L74 79 L26 79 Z" fill="currentColor"/><path d="M36 48 L62 48 L62 51.4 L36 51.4 Z" fill="currentColor"/><path d="M36 56 L62 56 L62 59.4 L36 59.4 Z" fill="currentColor"/><path d="M36 64 L52 64 L52 67.4 L36 67.4 Z" fill="currentColor"/></svg>Kitchen Table · ktworksheets.com</span>
+    <span>The Throat Row</span>
+  </footer>
+</div>
+
+</body>
+</html>

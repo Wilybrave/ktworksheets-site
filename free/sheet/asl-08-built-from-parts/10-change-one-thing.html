@@ -320,6 +320,7 @@
   svg { display: inline-block; vertical-align: top; }
   svg.inline { vertical-align: middle; }
 
+  .tasknum { font-weight: bold; }
   .pair { border: 2.4px solid var(--ink); border-radius: 10px; padding: 10px 12px 12px; margin: 12px 0; }
   .pair .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
   .pair .two > div { text-align: center; }
@@ -381,7 +382,7 @@
     <span>Name</span>
     <span class="short">Date</span>
   </div>
-  <div class="directions">
+  <div class="directions" data-kt="instruction" data-kt-q="dir">
     <b>DIRECTIONS:</b> The two signs in each box mean different things, but only <b>one thing</b> about them differs. Write what.
     <div class="tip">You don&rsquo;t need to know any sign language. Just look.</div>
   </div>
@@ -415,7 +416,7 @@
     
   </svg><div class="tag">second sign</div></div>
     </div>
-    <div class="ask"><b>1.</b> What is the one thing that changed?<div class="lines"></div><div class="lines"></div></div>
+    <div class="ask"><span class="tasknum">1.</span> What is the one thing that changed?<div class="lines"></div><div class="lines"></div></div>
   </div>
 
     <div class="pair">
@@ -447,7 +448,7 @@
     
   </svg><div class="tag">second sign</div></div>
     </div>
-    <div class="ask"><b>2.</b> What is the one thing that changed?<div class="lines"></div><div class="lines"></div></div>
+    <div class="ask"><span class="tasknum">2.</span> What is the one thing that changed?<div class="lines"></div><div class="lines"></div></div>
   </div>
 
   <footer>
@@ -464,7 +465,7 @@
     <p class="sub">American Sign Language &middot; Page 2 of 4</p>
   </header>
 
-  <div class="directions">
+  <div class="directions" data-kt="instruction" data-kt-q="dir">
     <b>DIRECTIONS:</b> Same job. The arrows show movement.
   </div>
 
@@ -495,7 +496,7 @@
              stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
   </svg><div class="tag">second sign</div></div>
     </div>
-    <div class="ask"><b>3.</b> What is the one thing that changed?<div class="lines"></div><div class="lines"></div><div class="lines"></div><div class="lines"></div></div>
+    <div class="ask"><span class="tasknum">3.</span> What is the one thing that changed?<div class="lines"></div><div class="lines"></div><div class="lines"></div><div class="lines"></div></div>
   </div>
 
 
@@ -514,7 +515,7 @@
     <p class="sub">American Sign Language &middot; Page 3 of 4</p>
   </header>
 
-  <div class="directions">
+  <div class="directions" data-kt="instruction" data-kt-q="dir">
     <b>DIRECTIONS:</b> Read this. The questions are on the last page.
   </div>
 
@@ -544,7 +545,7 @@
     <p class="sub">American Sign Language &middot; Page 4 of 4</p>
   </header>
 
-  <div class="directions">
+  <div class="directions" data-kt="instruction" data-kt-q="dir">
     <b>DIRECTIONS:</b> Answer in your own words.
   </div>
 

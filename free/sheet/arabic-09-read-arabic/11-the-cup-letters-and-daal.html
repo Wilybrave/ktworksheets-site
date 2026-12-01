@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="sheet-kind" content="worksheet">
+<title>The Cup Letters and Daal — Read Arabic</title>
+<style>
+  :root { --font: Georgia, "Times New Roman", serif; }
+
+  /* Page margins live HERE only — body padding stays 0 for print so the two
+     don't stack and eat the sheet. */
+  @page { size: letter portrait; margin: 0.45in 0.5in; }
+
+  /*
+   * THE PALETTE. The same one the shop wears (kitchen-table/BRAND.md): warm
+   * near-black ink, one accent, pine kept back for the answer key.
+   *
+   * WHY A SHEET HAS COLOR AT ALL. Every sheet was pure grayscale — #000 rules,
+   * #333 subtitles, #f0f0f0 boxes — which is what you get by never deciding.
+   * The paper is the product and it looked like a fax. A printer set to
+   * grayscale, or one that has no color to give, renders all of this as the
+   * greys it already had, so nothing below costs a parent anything they were
+   * not already spending.
+   *
+   * WHAT STAYS BLACK, ON PURPOSE:
+   *   - anything drawn to be written on (rules, name lines, answer boxes)
+   *   - anything drawn to be traced or colored in (line art, letter guides)
+   *   - the confidence rings, which have to survive a mono laser
+   * Color marks the sheet's own furniture — its rule, its numbering, its
+   * boxes — and never the part a child puts a pencil through.
+   */
+  :root {
+    --ink:    #16130F;
+    --muted:  #6B635A;
+    --rule:   #CFC3B2;
+    --guide:  #BCAE9C;
+    --accent: #7B3B5E;
+    --tint:   #F6EBF1;
+    --slate:  #2E5A78;
+    --tintslate: #E9EFF4;
+    --deep:   #2C4A45;
+    --tintdeep: #ECF1EF;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    color: #000; background: #fff;
+    font-size: 12pt; line-height: 1.3;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+
+  /* ORDER MATTERS. This generic rule must come BEFORE the @media screen block:
+     same specificity, so whichever is declared last wins. With it after, the
+     on-screen preview stretches to the viewport instead of 8.5in — print is
+     unaffected, but the proof you check before printing is wrong. */
+  .page { width: 100%; }
+  .page + .page { page-break-before: always; }
+
+  @media screen {
+    body { padding: 0.5in; background: #ddd; }
+    .page {
+      background: #fff; padding: 0.45in 0.5in;
+      width: 8.5in; min-height: 11in;
+      margin: 0 auto 24px; box-shadow: 0 2px 10px rgba(0,0,0,.3);
+    }
+  }
+
+  /* ------------------------------------------------------------- header */
+  header { border-bottom: 3px double var(--accent); padding-bottom: 6px; }
+  header.cont { border-bottom: 1px solid var(--rule); }
+  h1 { font-size: 16pt; margin: 0 0 1px; letter-spacing: .01em; }
+  .sub { font-size: 10pt; font-style: italic; color: var(--muted); margin: 0; }
+
+  .nameline { display: flex; gap: 26px; font-size: 10.5pt; margin: 11px 0 12px; }
+  .nameline span { flex: 1; border-bottom: 1px solid var(--ink); padding-bottom: 1px; }
+  .nameline span.short { flex: 0 0 1.9in; }
+
+  .directions {
+    font-size: 10.5pt; line-height: 1.35;
+    background: var(--tint); border-left: 4px solid var(--accent);
+    padding: 7px 10px; margin: 12px 0 14px;
+  }
+  .directions b { letter-spacing: .03em; }
+  .tip { font-style: italic; margin-top: 3px; }
+
+  /* ------------------------------------------------- problems and grids */
+  .grid { display: grid; gap: 13px 16px; margin-top: 4px; }
+  .prob { page-break-inside: avoid; display: flex; gap: 5px; align-items: flex-start; }
+  .pn { font-weight: bold; font-size: 11pt; min-width: .28in; flex: 0 0 auto; color: var(--accent); }
+  .pbody { flex: 1; min-width: 0; }
+
+  /* Digits need lining figures and even widths whatever the body font is. */
+  .num, .vert, .horiz { font-family: "Trebuchet MS", "Segoe UI", Tahoma, Verdana, sans-serif; font-variant-numeric: lining-nums tabular-nums; }
+
+  /* A stacked column algorithm.
+     Two grid columns — operator, then digits — because a floated or absolutely
+     positioned operator overlaps the digits as soon as the numbers get wide,
+     and "324" with a + sitting on the 3 is unreadable. The grid also lets the
+     rule under the last operand span BOTH columns, which is how it is written
+     by hand. The rule is heavy: it is the line you write the answer beneath. */
+  .vert {
+    display: inline-grid; grid-template-columns: auto auto;
+    font-size: 15pt; line-height: 1.3; text-align: right;
+  }
+  .vert > span { padding: 0 0 1px 0; }
+  .vert .op { text-align: left; padding-right: .16in; }
+  .vert .last { border-bottom: 2.5px solid var(--ink); padding-bottom: 3px; }
+  .vert .ans { height: .4in; }
+  /* Partial-products working, for 2-digit x 1-digit before the short method. */
+  .vert .part { font-size: 11pt; color: var(--muted); }
+  /* A row of worked examples that fade — see lib/formats.js faded(). The
+     caption is what makes the fade legible: without it the third one looks like
+     a question somebody forgot to number. */
+  .egrow { display: flex; gap: .34in; align-items: flex-start; margin: 0 0 4px; }
+  .eg { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
+  .eglab { font-size: 8.5pt; color: var(--slate); letter-spacing: .02em; }
+
+  /* The carried digits. Small and grey so the sum still reads as the sum, and
+     tight to the row below it so a carry sits ON the column it goes into. */
+  .vert .carry { font-size: 9pt; color: var(--slate); line-height: 1; padding: 0 0 1px 0; }
+
+  .horiz { font-size: 14pt; white-space: nowrap; }
+
+  /* Row numbers in a word list. Gray and small: they are there so a list can be
+     dictated ("number seven") and marked without counting down the page, and
+     they must not compete with the word itself. */
+  .wn { color: var(--muted); font-size: 9pt; }
+
+  /* The box an answer goes in. inline-block so it can sit mid-sentence. */
+  .abox {
+    display: inline-block; border: 1.6px solid var(--slate); border-radius: 3px;
+    vertical-align: middle; margin: 0 3px; position: relative; background: #fff;
+  }
+  /* Scoped to the box: as a bare ".alab" it pinned any generator's own .alab
+     to the bottom of the page (life-07-signs-and-forms 40, 2026-09-24). */
+  .abox > .alab {
+    position: absolute; bottom: 1px; left: 0; right: 0;
+    text-align: center; font-size: 7pt; color: var(--muted); font-style: italic;
+  }
+
+  /* Confidence marks. The rings are drawn with a border and a gradient rather
+     than an SVG so they stay inline with the question text at any font size,
+     and print black on a mono laser without relying on a background image. */
+  .conf { float: right; margin: 2px 0 0 8px; white-space: nowrap; }
+  .cring {
+    display: inline-block; width: 11px; height: 11px; margin-left: 4px;
+    border: 1.4px solid var(--slate); border-radius: 50%; vertical-align: middle;
+  }
+  .cring-full { background: var(--accent); }
+  .cring-half { background: linear-gradient(90deg, var(--accent) 50%, #fff 50%); }
+  .cring-none { background: #fff; }
+  /* The rings float right; a clearing ::after holds the float inside its
+     question. (overflow:hidden did the same and also clipped the list
+     number, which sits outside the li — audit 2026-11-10.) */
+  ol.qs.hasconf li::after { content: ''; display: block; clear: both; }
+
+  .conflegend {
+    border: 1.2px solid var(--rule); border-radius: 4px;
+    padding: 3px 8px; margin: 0 0 7px;
+    font-size: 8.5pt; color: var(--muted); display: flex; gap: 14px; align-items: center;
+  }
+  .conftitle { font-weight: 700; color: var(--ink); }
+  .confitem { white-space: nowrap; }
+
+  .work {
+    border: 1.4px dashed var(--rule); border-radius: 4px;
+    margin: 6px 0 2px; position: relative;
+  }
+  /* The label S.work() puts in the box: a DIRECT child only. As ".work span"
+     it also caught every span inside any generator's own .work content and
+     stacked them all at the top-left corner (math-11-grade6 47, 2026-09-23). */
+  .work > span {
+    position: absolute; top: 3px; left: 6px;
+    font-size: 8pt; color: var(--muted); font-style: italic;
+  }
+
+  /* ------------------------------------------------------ writing lines */
+  /* Primary rule: solid top, dashed midline, heavy baseline. Capitals reach
+     the top line, lowercase bodies sit under the dashed one. */
+  .write {
+    position: relative; height: 0.375in;
+    margin: 6px 0 0 .3in;
+    border-top: 1px solid var(--rule); border-bottom: 2px solid var(--ink);
+  }
+  .write.flush { margin-left: 0; }
+  .write + .write { margin-top: .17in; }
+  .write::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%;
+    border-top: 1px dashed var(--guide);
+  }
+
+  /* ------------------------------------------------------- question list */
+  ol.qs { margin: 0; padding: 0 0 0 .34in; }
+  ol.qs li { margin-bottom: 13px; page-break-inside: avoid; }
+  ol.qs li::marker { font-weight: bold; font-size: 11pt; color: var(--accent); }
+  .qt { display: block; }
+
+  .mcq { display: grid; gap: 3px 14px; margin: 5px 0 2px .12in; font-size: 11pt; }
+  .opt { white-space: nowrap; }
+
+  /* -------------------------------------------------------------- tables */
+  /* Not quite 100%: a collapsed border sits half outside the table's box, so
+     a full-width table put half its right-hand rule past the column edge and
+     it printed open-ended (Grade 6 Math, every table; audit 2026-11-10). */
+  .tbl { border-collapse: collapse; margin: 8px 1px; font-size: 11pt; width: calc(100% - 2px); }
+  .tbl th, .tbl td { border: 1.4px solid var(--ink); padding: 5px 8px; text-align: left; }
+  .tbl th { color: var(--slate); }
+  .tbl th { background: var(--tint); font-size: 10pt; letter-spacing: .02em; }
+  .tbl td.blank { height: .34in; }
+  .tbl.narrow { width: auto; }
+  .tbl.center td, .tbl.center th { text-align: center; }
+
+  /* ------------------------------------------------------------ passages */
+  .passage {
+    border: 1.5px solid var(--slate); border-radius: 4px;
+    padding: 11px 14px; margin-bottom: 12px;
+    font-size: 11.5pt; line-height: 1.55;
+  }
+  .passage h2 { font-size: 13pt; margin: 0 0 6px; color: var(--deep); }
+  .passage p { margin: 0 0 8px; }
+  .passage p:last-child { margin-bottom: 0; }
+  .passage .byline { font-size: 9.5pt; font-style: italic; color: var(--muted); margin-bottom: 8px; }
+  /* Numbered paragraphs, so a question can say "in paragraph 2". */
+  .passage p.np { position: relative; padding-left: .3in; }
+  .passage p.np::before {
+    content: attr(data-p); position: absolute; left: 0; top: 0;
+    font-size: 9pt; color: var(--accent); font-weight: bold;
+  }
+
+  .wordbank {
+    border: 1.5px dashed var(--slate); border-radius: 4px;
+    padding: 8px 12px; margin: 10px 0 12px;
+    font-size: 11.5pt; text-align: center;
+  }
+  .wordbank b { display: block; font-size: 9.5pt; letter-spacing: .06em;
+    text-transform: uppercase; margin-bottom: 4px; color: var(--accent); }
+  .wordbank span { display: inline-block; margin: 2px 11px; }
+
+  .note {
+    border-left: 4px solid var(--deep); background: var(--tintdeep);
+    padding: 7px 11px; margin: 10px 0; font-size: 10.5pt;
+  }
+  .note b { letter-spacing: .02em; }
+
+  /* -------------------------------------------------------------- footer */
+  /* THE WORDMARK SITS IN THE FOOTER THAT WAS ALREADY THERE, so it costs no
+     height at all — a sheet that fitted before fits now. Upright where the rest
+     of the line is italic, and a size down: it is a signature, not a message,
+     and it must never compete with "Score: ___ / 10". */
+  .brand { font-style: normal; font-size: 7.5pt; letter-spacing: .04em;
+    color: var(--accent); align-self: center; }
+
+  footer {
+    margin-top: 14px; padding-top: 6px; border-top: 1px solid var(--rule);
+    font-size: 9pt; font-style: italic; color: var(--muted);
+    display: flex; justify-content: space-between;
+  }
+
+  /* ---------------------------------------------------------- answer key */
+  .keybadge {
+    display: inline-block; border: 2px solid var(--deep); color: var(--deep); padding: 2px 9px;
+    font-size: 9.5pt; font-weight: bold; letter-spacing: .08em;
+    text-transform: uppercase; margin-bottom: 6px;
+  }
+  .key .why {
+    display: block; font-size: 9pt; font-style: italic; color: var(--muted); margin-top: 1px;
+  }
+  /* Highlight rather than underline: <u> in a key marks WHAT CHANGED, and an
+     underline under a comma is invisible. */
+  .key u { text-decoration: none; background: var(--tint); padding: 0 2px; font-weight: bold; }
+  .keygrid .pbody { font-family: "Trebuchet MS", "Segoe UI", Tahoma, Verdana, sans-serif; font-size: 12pt; }
+  /* A key's pictures scale to their column: at 1fr a wide drawing pushed a
+     three-column key 92px off the paper (art-04-drawing 10, 2026-09-24). */
+  .keygrid svg { max-width: 100%; height: auto; }
+  .keylist .qt { font-weight: normal; }
+
+  /*
+   * The guide page. Four lines per question, and the ASK line is the one that
+   * gets used at the table, so it is the one with a rule beside it — a parent
+   * scanning this page in ten seconds should land on the follow-up question
+   * and nothing else.
+   */
+  .guide { padding-left: .3in; }
+  .guide li { margin-bottom: 11px; page-break-inside: avoid; }
+  .guide .gq { font-weight: bold; font-size: 11pt; margin-bottom: 3px; }
+  /* 9pt, matching the key's own why line, because the guide page is the
+     binding constraint on every open sheet: four lines per question against a
+     key's one, and at 10pt a sheet with seven questions ran onto a second
+     side. Found by measuring, not chosen. (No backticks in here — this CSS
+     lives inside a template literal and one would close it.) */
+  .guide .glook, .guide .gthin, .guide .gstrong {
+    font-size: 9pt; line-height: 1.3; margin-top: 1px;
+  }
+  .guide .gthin { color: var(--muted); }
+  .guide .gstrong { color: var(--muted); font-style: italic; }
+  .guide .gask {
+    font-size: 9.5pt; line-height: 1.3; margin-top: 3px;
+    border-left: 3px solid var(--slate); padding-left: 7px;
+  }
+  .key .qs li { margin-bottom: 9px; }
+
+  /*
+   * INLINE-BLOCK, NOT BLOCK, AND THIS WAS WRONG FOR A LONG TIME. A block-level
+   * svg ignores text-align: center on its parent and sits flush left — so 117
+   * sheets across 35 packs said "centre this diagram" and got a left-aligned
+   * one. Twenty-five of them were origami and paper-plane fold sequences, where
+   * the whole page is diagrams.
+   *
+   * Nobody spotted it because a left-flush diagram looks deliberate; it only
+   * reads as wrong next to a centered one, and no sheet has both.
+   *
+   * inline-block makes text-align do what every one of those authors meant,
+   * and leaves a diagram in a left-aligned container exactly where it was.
+   * vertical-align: top kills the baseline gap that inline elements otherwise
+   * leave underneath them, which would have pushed long pages over.
+   */
+  svg { display: inline-block; vertical-align: top; }
+  svg.inline { vertical-align: middle; }
+
+  .tasknum { font-weight: bold; }
+  .arow { display: grid; grid-template-columns: 1.45in 1fr; gap: 10px; align-items: center;
+    border: 2.2px solid var(--ink); border-radius: 11px; padding: 4px 10px; margin: 6px 0; }
+  .afirst { text-align: center; }
+  .pcap { font-size: 11pt; color: var(--muted); line-height: 1.2; }
+  .ashapes { display: flex; gap: 8px; align-items: flex-end; margin-bottom: 4px; flex-direction: row-reverse; justify-content: flex-end; }
+  .chip { display: inline-flex; flex-direction: column; align-items: center; border: 1.4px solid var(--rule); border-radius: 6px; padding: 0 6px; }
+  .chip i { font-size: 9pt; color: var(--muted); }
+  .nj { font-size: 9.5pt; font-style: italic; color: #8A2E2E; line-height: 1.15; }
+  .pline { display: flex; gap: 6px; flex-direction: row-reverse; justify-content: flex-end; }
+  .sq { display: inline-flex; align-items: center; justify-content: center; width: 0.9in; height: 1.02in;
+    border: 1.6px solid var(--rule); border-radius: 6px;
+    background-image: linear-gradient(var(--rule), var(--rule)); background-size: 100% 1px; background-position: 0 58%; background-repeat: no-repeat; }
+  .words { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 8px 0; }
+  .words > div { border: 2.2px solid var(--ink); border-radius: 10px; padding: 6px 10px; display: grid;
+    grid-template-columns: 0.3in 1fr; gap: 6px; align-items: center; }
+  .words .wl { font-size: 13pt; margin-top: 2px; }
+  .ln { display: inline-block; border-bottom: 1.6px solid var(--ink); min-width: 1.6in; height: 0.36in; vertical-align: bottom; }
+  .bank { border: 2.2px dashed var(--rule); border-radius: 10px; padding: 7px 11px; margin: 8px 0; font-size: 13pt; line-height: 1.7; }
+  .tbl2 { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  .tbl2 td, .tbl2 th { border: 1.8px solid var(--ink); padding: 3px 8px; text-align: left; font-size: 13pt; vertical-align: middle; }
+  .tbl2 th { background: #F3EEE6; }
+  .rtl { display: flex; flex-direction: row-reverse; justify-content: center; gap: 14px; flex-wrap: wrap; }
+
+</style>
+<style>
+  .brand.kt-stamp { display: inline-flex; align-items: center; gap: .35em; white-space: nowrap; }
+  .kt-logo { width: 1.3em; height: 1.05em; flex: none; }
+</style><link rel="canonical" href="https://ktworksheets.com/free/arabic-09-read-arabic/11-the-cup-letters-and-daal.html">
+</head>
+<body>
+
+<div class="page ">
+  <header>
+    
+    <h1>The Cup Letters and Daal</h1>
+    <p class="sub">Read Arabic</p>
+  </header>
+  <div class="nameline">
+    <span>Name</span>
+    <span class="short">Date</span>
+  </div>
+  <div class="directions" data-kt="instruction" data-kt-q="dir">
+    <b>DIRECTIONS:</b> Arabic is read from right to left. Each letter changes shape a little depending on where it sits in a word. Trace the top line, then the bottom line, then write each shape on your own.
+  </div>
+
+  <div class="arow">
+    <div class="afirst"><svg viewBox="0 -38 63.6 168" width="53.4" height="141.1" role="img" aria-label="ج iso" style="vertical-align:middle"><path fill="#16130F" d="M36 108.7Q23.6 108.7 16.9 102.4Q10.1 96.1 10.1 84.2Q10.1 78 13.2 71.9Q16.2 65.7 21.6 61Q27.1 56.3 33.3 53.9Q32.1 53.4 29.6 52.6Q27 51.7 24.2 51Q21.4 50.3 19.2 50.3Q16.2 50.3 14.1 51.1Q11.9 51.8 8.3 54.1Q7.7 53.6 7.3 52.6Q6.8 51.5 6.8 50.3Q6.8 46.5 10.2 44.2Q13.5 41.9 18.9 41.9Q23.2 41.9 27.4 43Q31.5 44.1 35.7 45.4Q39.9 46.7 44.2 47.8Q48.5 48.9 53.1 48.9L59.7 48.7L56.8 56.4Q55.4 56.6 54 56.7Q52.6 56.8 51.2 56.8Q47.1 57.1 42.4 58.4Q37.7 59.6 33.3 61.6Q28.8 63.6 25.1 66.2Q19.6 70 16.6 74.6Q13.6 79.2 13.6 84.2Q13.6 92.1 19.2 96.3Q24.8 100.5 36.3 100.5Q42.5 100.5 48.6 99.8Q54.7 99 60.7 97.7L61.9 101Q54.6 105 48.3 106.9Q41.9 108.7 36 108.7M37.6 87.5Q35.4 85.8 33.6 84.2Q31.8 82.5 30.4 80.9Q34.9 76.6 37.4 73.6Q40.9 77.3 44 80.2Q41.6 83.5 37.6 87.5"/></svg><div class="pcap"><b>jiim</b><br>j</div></div>
+    <div>
+      <div class="ashapes"><span class="chip"><svg viewBox="0 -38 63.6 168" width="31.8" height="84.0" role="img" aria-label="ج iso" style="vertical-align:middle"><path fill="#16130F" d="M36 108.7Q23.6 108.7 16.9 102.4Q10.1 96.1 10.1 84.2Q10.1 78 13.2 71.9Q16.2 65.7 21.6 61Q27.1 56.3 33.3 53.9Q32.1 53.4 29.6 52.6Q27 51.7 24.2 51Q21.4 50.3 19.2 50.3Q16.2 50.3 14.1 51.1Q11.9 51.8 8.3 54.1Q7.7 53.6 7.3 52.6Q6.8 51.5 6.8 50.3Q6.8 46.5 10.2 44.2Q13.5 41.9 18.9 41.9Q23.2 41.9 27.4 43Q31.5 44.1 35.7 45.4Q39.9 46.7 44.2 47.8Q48.5 48.9 53.1 48.9L59.7 48.7L56.8 56.4Q55.4 56.6 54 56.7Q52.6 56.8 51.2 56.8Q47.1 57.1 42.4 58.4Q37.7 59.6 33.3 61.6Q28.8 63.6 25.1 66.2Q19.6 70 16.6 74.6Q13.6 79.2 13.6 84.2Q13.6 92.1 19.2 96.3Q24.8 100.5 36.3 100.5Q42.5 100.5 48.6 99.8Q54.7 99 60.7 97.7L61.9 101Q54.6 105 48.3 106.9Q41.9 108.7 36 108.7M37.6 87.5Q35.4 85.8 33.6 84.2Q31.8 82.5 30.4 80.9Q34.9 76.6 37.4 73.6Q40.9 77.3 44 80.2Q41.6 83.5 37.6 87.5"/></svg><i>alone</i></span><span class="chip"><svg viewBox="0 -38 63.6 168" width="31.8" height="84.0" role="img" aria-label="ج init" style="vertical-align:middle"><path fill="#16130F" d="M0 80Q-0.8 80 -0.8 79.2L-0.8 73.2Q-0.8 72.4 0 72.4Q7.4 72.4 13.2 71.8Q18.9 71.1 23.1 69.8Q29.8 67.5 33.1 66.5Q36.3 65.4 38.7 65Q34.8 63.1 31 60Q27 56.8 24.5 55.6Q21.9 54.4 19.3 54.4Q16.2 54.4 14.1 55.2Q12 56 8.3 58.3Q6.9 56.7 6.9 54.4Q6.9 50.6 10.2 48.3Q13.5 46 18.9 46Q22.1 46 25.4 47.4Q28.6 48.7 32.9 51.9Q38.2 55.7 41.9 57.7Q45.5 59.6 49.2 60.4Q53 61.3 60.2 61.3L56.3 68.6Q54.7 68.4 52.7 68.3Q50.6 68.1 48.3 68.1Q46 68.1 44 68.5Q41.9 68.9 39.2 70.1Q36.4 71.3 31.9 73.6Q28.2 75.5 25.1 76.8Q21.9 78 18.5 78.7Q15 79.4 10.6 79.7Q6.2 80 0 80M35.5 98.4Q33.3 96.7 31.5 95.1Q29.7 93.4 28.3 91.8Q32.8 87.5 35.3 84.5Q38.8 88.2 41.9 91.1Q39.5 94.4 35.5 98.4"/></svg><i>start</i></span><span class="chip"><svg viewBox="0 -38 66.6 168" width="33.3" height="84.0" role="img" aria-label="ج med" style="vertical-align:middle"><path fill="#16130F" d="M0 80Q-0.8 80 -0.8 79.2L-0.8 73.2Q-0.8 72.4 0 72.4Q9.4 72.4 16.3 71.4Q23.2 70.3 28.7 67.8Q35.2 64.9 38.7 64.2Q36.8 63.3 34.9 62.2Q32.9 61 31 59.6Q27.1 56.7 24.5 55.6Q21.9 54.4 19.3 54.4Q16.2 54.4 14.1 55.2Q12 56 8.3 58.3Q6.9 56.7 6.9 54.4Q6.9 50.6 10.2 48.3Q13.5 46 18.9 46Q22.1 46 25.4 47.3Q28.6 48.5 32.9 51.5Q38.1 55 41.8 56.9Q45.4 58.7 49.1 59.5Q52.9 60.4 60.2 60.4L56.3 67.8Q55.5 67.7 53.8 67.6Q52 67.5 50.2 67.3Q48.4 67.1 47.2 67Q48.3 68.8 49.6 69.9Q50.8 71 52.8 71.5Q56.4 72.4 67.4 72.4Q68.3 72.4 68.3 73.2L68.3 79.2Q68.3 80 67.4 80Q60 79.9 55.5 78.9Q50.9 77.8 48 75.5Q46.6 74.3 45.3 72.5Q43.9 70.6 42.7 68.1Q40 69.1 37.3 70.7Q34.6 72.2 31.9 73.6Q28.2 75.5 25.1 76.8Q21.9 78 18.5 78.7Q15 79.4 10.6 79.7Q6.2 80 0 80M35.5 98.4Q33.3 96.7 31.5 95.1Q29.7 93.4 28.3 91.8Q32.8 87.5 35.3 84.5Q38.8 88.2 41.9 91.1Q39.5 94.4 35.5 98.4"/></svg><i>middle</i></span><span class="chip"><svg viewBox="0 -38 66.6 168" width="33.3" height="84.0" role="img" aria-label="ج fin" style="vertical-align:middle"><path fill="#16130F" d="M32.1 108.6Q25.4 108.6 20.5 105.9Q15.5 103.2 12.8 98.4Q10 93.5 10 87.1Q10 81.5 12.6 76.4Q15.1 71.2 19.7 67Q22.8 64.2 26.8 61.9Q30.7 59.6 35.3 58Q31.1 56.1 28.6 55.1Q26 54 24.3 53.4Q21.6 52.4 19.2 52.4Q16.1 52.4 14 53.2Q11.9 54 8.3 56.3Q6.8 54.8 6.8 52.4Q6.8 48.6 10.2 46.4Q13.5 44.1 18.9 44.1Q21.8 44.1 25.2 45.2Q28.6 46.2 34.5 48.8Q44.9 53.6 53.1 53.6L59.7 53.4L56.8 61.1Q55.4 61.2 53.9 61.3Q52.4 61.4 50.9 61.5Q49.6 61.5 48.4 61.6Q47.1 61.7 45.7 61.9Q47.3 65.4 48.4 67.3Q49.5 69.2 51.1 70.1Q52.6 71 55.2 71.6Q57.4 72 60.4 72.2Q63.4 72.4 67.5 72.4Q68.3 72.4 68.3 73.2L68.3 79.2Q68.3 80 67.5 80Q58.6 80 54 78.4Q49.4 76.7 46.5 73Q43.5 69.3 41.7 62.6Q32.6 64.7 26.1 68.5Q19.5 72.3 16.3 77.3Q15 79.3 14.3 81.5Q13.6 83.7 13.6 86Q13.6 93 19.1 96.8Q24.6 100.6 34.6 100.6Q43.2 100.6 55.8 97L57.2 100.3Q43.8 108.6 32.1 108.6M33.6 90.5Q31.4 88.8 29.6 87.2Q27.8 85.5 26.4 83.9Q30.9 79.6 33.4 76.6Q36.9 80.3 40 83.2Q37.6 86.5 33.6 90.5"/></svg><i>end</i></span></div>
+      <div class="pline"><span class="sq"><svg viewBox="0 -38 63.6 168" width="34.3" height="90.7" role="img" aria-label="ج iso" style="vertical-align:middle"><path fill="#CFC3B2" d="M36 108.7Q23.6 108.7 16.9 102.4Q10.1 96.1 10.1 84.2Q10.1 78 13.2 71.9Q16.2 65.7 21.6 61Q27.1 56.3 33.3 53.9Q32.1 53.4 29.6 52.6Q27 51.7 24.2 51Q21.4 50.3 19.2 50.3Q16.2 50.3 14.1 51.1Q11.9 51.8 8.3 54.1Q7.7 53.6 7.3 52.6Q6.8 51.5 6.8 50.3Q6.8 46.5 10.2 44.2Q13.5 41.9 18.9 41.9Q23.2 41.9 27.4 43Q31.5 44.1 35.7 45.4Q39.9 46.7 44.2 47.8Q48.5 48.9 53.1 48.9L59.7 48.7L56.8 56.4Q55.4 56.6 54 56.7Q52.6 56.8 51.2 56.8Q47.1 57.1 42.4 58.4Q37.7 59.6 33.3 61.6Q28.8 63.6 25.1 66.2Q19.6 70 16.6 74.6Q13.6 79.2 13.6 84.2Q13.6 92.1 19.2 96.3Q24.8 100.5 36.3 100.5Q42.5 100.5 48.6 99.8Q54.7 99 60.7 97.7L61.9 101Q54.6 105 48.3 106.9Q41.9 108.7 36 108.7M37.6 87.5Q35.4 85.8 33.6 84.2Q31.8 82.5 30.4 80.9Q34.9 76.6 37.4 73.6Q40.9 77.3 44 80.2Q41.6 83.5 37.6 87.5"/></svg></span><span class="sq"><svg viewBox="0 -38 63.6 168" width="34.3" height="90.7" role="img" aria-label="ج iso" style="vertical-align:middle"><path fill="#CFC3B2" d="M36 108.7Q23.6 108.7 16.9 102.4Q10.1 96.1 10.1 84.2Q10.1 78 13.2 71.9Q16.2 65.7 21.6 61Q27.1 56.3 33.3 53.9Q32.1 53.4 29.6 52.6Q27 51.7 24.2 51Q21.4 50.3 19.2 50.3Q16.2 50.3 14.1 51.1Q11.9 51.8 8.3 54.1Q7.7 53.6 7.3 52.6Q6.8 51.5 6.8 50.3Q6.8 46.5 10.2 44.2Q13.5 41.9 18.9 41.9Q23.2 41.9 27.4 43Q31.5 44.1 35.7 45.4Q39.9 46.7 44.2 47.8Q48.5 48.9 53.1 48.9L59.7 48.7L56.8 56.4Q55.4 56.6 54 56.7Q52.6 56.8 51.2 56.8Q47.1 57.1 42.4 58.4Q37.7 59.6 33.3 61.6Q28.8 63.6 25.1 66.2Q19.6 70 16.6 74.6Q13.6 79.2 13.6 84.2Q13.6 92.1 19.2 96.3Q24.8 100.5 36.3 100.5Q42.5 100.5 48.6 99.8Q54.7 99 60.7 97.7L61.9 101Q54.6 105 48.3 106.9Q41.9 108.7 36 108.7M37.6 87.5Q35.4 85.8 33.6 84.2Q31.8 82.5 30.4 80.9Q34.9 76.6 37.4 73.6Q40.9 77.3 44 80.2Q41.6 83.5 37.6 87.5"/></svg></span><span class="sq"><svg viewBox="0 -38 63.6 168" width="34.3" height="90.7" role="img" aria-label="ج iso" style="vertical-align:middle"><path fill="#CFC3B2" d="M36 108.7Q23.6 108.7 16.9 102.4Q10.1 96.1 10.1 84.2Q10.1 78 13.2 71.9Q16.2 65.7 21.6 61Q27.1 56.3 33.3 53.9Q32.1 53.4 29.6 52.6Q27 51.7 24.2 51Q21.4 50.3 19.2 50.3Q16.2 50.3 14.1 51.1Q11.9 51.8 8.3 54.1Q7.7 53.6 7.3 52.6Q6.8 51.5 6.8 50.3Q6.8 46.5 10.2 44.2Q13.5 41.9 18.9 41.9Q23.2 41.9 27.4 43Q31.5 44.1 35.7 45.4Q39.9 46.7 44.2 47.8Q48.5 48.9 53.1 48.9L59.7 48.7L56.8 56.4Q55.4 56.6 54 56.7Q52.6 56.8 51.2 56.8Q47.1 57.1 42.4 58.4Q37.7 59.6 33.3 61.6Q28.8 63.6 25.1 66.2Q19.6 70 16.6 74.6Q13.6 79.2 13.6 84.2Q13.6 92.1 19.2 96.3Q24.8 100.5 36.3 100.5Q42.5 100.5 48.6 99.8Q54.7 99 60.7 97.7L61.9 101Q54.6 105 48.3 106.9Q41.9 108.7 36 108.7M37.6 87.5Q35.4 85.8 33.6 84.2Q31.8 82.5 30.4 80.9Q34.9 76.6 37.4 73.6Q40.9 77.3 44 80.2Q41.6 83.5 37.6 87.5"/></svg></span><span class="sq"></span><span class="sq"></span></div>
+      <div class="pline" style="margin-top:5px"><span class="sq"><svg viewBox="0 -38 63.6 168" width="34.3" height="90.7" role="img" aria-label="ج init" style="vertical-align:middle"><path fill="#CFC3B2" d="M0 80Q-0.8 80 -0.8 79.2L-0.8 73.2Q-0.8 72.4 0 72.4Q7.4 72.4 13.2 71.8Q18.9 71.1 23.1 69.8Q29.8 67.5 33.1 66.5Q36.3 65.4 38.7 65Q34.8 63.1 31 60Q27 56.8 24.5 55.6Q21.9 54.4 19.3 54.4Q16.2 54.4 14.1 55.2Q12 56 8.3 58.3Q6.9 56.7 6.9 54.4Q6.9 50.6 10.2 48.3Q13.5 46 18.9 46Q22.1 46 25.4 47.4Q28.6 48.7 32.9 51.9Q38.2 55.7 41.9 57.7Q45.5 59.6 49.2 60.4Q53 61.3 60.2 61.3L56.3 68.6Q54.7 68.4 52.7 68.3Q50.6 68.1 48.3 68.1Q46 68.1 44 68.5Q41.9 68.9 39.2 70.1Q36.4 71.3 31.9 73.6Q28.2 75.5 25.1 76.8Q21.9 78 18.5 78.7Q15 79.4 10.6 79.7Q6.2 80 0 80M35.5 98.4Q33.3 96.7 31.5 95.1Q29.7 93.4 28.3 91.8Q32.8 87.5 35.3 84.5Q38.8 88.2 41.9 91.1Q39.5 94.4 35.5 98.4"/></svg></span><span class="sq"><svg viewBox="0 -38 66.6 168" width="36.0" height="90.7" role="img" aria-label="ج med" style="vertical-align:middle"><path fill="#CFC3B2" d="M0 80Q-0.8 80 -0.8 79.2L-0.8 73.2Q-0.8 72.4 0 72.4Q9.4 72.4 16.3 71.4Q23.2 70.3 28.7 67.8Q35.2 64.9 38.7 64.2Q36.8 63.3 34.9 62.2Q32.9 61 31 59.6Q27.1 56.7 24.5 55.6Q21.9 54.4 19.3 54.4Q16.2 54.4 14.1 55.2Q12 56 8.3 58.3Q6.9 56.7 6.9 54.4Q6.9 50.6 10.2 48.3Q13.5 46 18.9 46Q22.1 46 25.4 47.3Q28.6 48.5 32.9 51.5Q38.1 55 41.8 56.9Q45.4 58.7 49.1 59.5Q52.9 60.4 60.2 60.4L56.3 67.8Q55.5 67.7 53.8 67.6Q52 67.5 50.2 67.3Q48.4 67.1 47.2 67Q48.3 68.8 49.6 69.9Q50.8 71 52.8 71.5Q56.4 72.4 67.4 72.4Q68.3 72.4 68.3 73.2L68.3 79.2Q68.3 80 67.4 80Q60 79.9 55.5 78.9Q50.9 77.8 48 75.5Q46.6 74.3 45.3 72.5Q43.9 70.6 42.7 68.1Q40 69.1 37.3 70.7Q34.6 72.2 31.9 73.6Q28.2 75.5 25.1 76.8Q21.9 78 18.5 78.7Q15 79.4 10.6 79.7Q6.2 80 0 80M35.5 98.4Q33.3 96.7 31.5 95.1Q29.7 93.4 28.3 91.8Q32.8 87.5 35.3 84.5Q38.8 88.2 41.9 91.1Q39.5 94.4 35.5 98.4"/></svg></span><span class="sq"><svg viewBox="0 -38 66.6 168" width="36.0" height="90.7" role="img" aria-label="ج fin" style="vertical-align:middle"><path fill="#CFC3B2" d="M32.1 108.6Q25.4 108.6 20.5 105.9Q15.5 103.2 12.8 98.4Q10 93.5 10 87.1Q10 81.5 12.6 76.4Q15.1 71.2 19.7 67Q22.8 64.2 26.8 61.9Q30.7 59.6 35.3 58Q31.1 56.1 28.6 55.1Q26 54 24.3 53.4Q21.6 52.4 19.2 52.4Q16.1 52.4 14 53.2Q11.9 54 8.3 56.3Q6.8 54.8 6.8 52.4Q6.8 48.6 10.2 46.4Q13.5 44.1 18.9 44.1Q21.8 44.1 25.2 45.2Q28.6 46.2 34.5 48.8Q44.9 53.6 53.1 53.6L59.7 53.4L56.8 61.1Q55.4 61.2 53.9 61.3Q52.4 61.4 50.9 61.5Q49.6 61.5 48.4 61.6Q47.1 61.7 45.7 61.9Q47.3 65.4 48.4 67.3Q49.5 69.2 51.1 70.1Q52.6 71 55.2 71.6Q57.4 72 60.4 72.2Q63.4 72.4 67.5 72.4Q68.3 72.4 68.3 73.2L68.3 79.2Q68.3 80 67.5 80Q58.6 80 54 78.4Q49.4 76.7 46.5 73Q43.5 69.3 41.7 62.6Q32.6 64.7 26.1 68.5Q19.5 72.3 16.3 77.3Q15 79.3 14.3 81.5Q13.6 83.7 13.6 86Q13.6 93 19.1 96.8Q24.6 100.6 34.6 100.6Q43.2 100.6 55.8 97L57.2 100.3Q43.8 108.6 32.1 108.6M33.6 90.5Q31.4 88.8 29.6 87.2Q27.8 85.5 26.4 83.9Q30.9 79.6 33.4 76.6Q36.9 80.3 40 83.2Q37.6 86.5 33.6 90.5"/></svg></span><span class="sq"></span><span class="sq"></span><span class="sq"></span></div>
+    </div>
+  </div>
+  <div class="arow">
+    <div class="afirst"><svg viewBox="0 -38 63.6 168" width="53.4" height="141.1" role="img" aria-label="ح iso" style="vertical-align:middle"><path fill="#16130F" d="M36 108.7Q23.6 108.7 16.9 102.4Q10.1 96.1 10.1 84.2Q10.1 78 13.2 71.9Q16.2 65.7 21.6 61Q27.1 56.3 33.3 53.9Q32.1 53.4 29.6 52.6Q27 51.7 24.2 51Q21.4 50.3 19.2 50.3Q16.2 50.3 14.1 51.1Q11.9 51.8 8.3 54.1Q7.7 53.6 7.3 52.6Q6.8 51.5 6.8 50.3Q6.8 46.5 10.2 44.2Q13.5 41.9 18.9 41.9Q23.2 41.9 27.4 43Q31.5 44.1 35.7 45.4Q39.9 46.7 44.2 47.8Q48.5 48.9 53.1 48.9L59.7 48.7L56.8 56.4Q55.4 56.6 54 56.7Q52.6 56.8 51.2 56.8Q47.1 57.1 42.4 58.4Q37.7 59.6 33.3 61.6Q28.8 63.6 25.1 66.2Q19.6 70 16.6 74.6Q13.6 79.2 13.6 84.2Q13.6 92.1 19.2 96.3Q24.8 100.5 36.3 100.5Q42.5 100.5 48.6 99.8Q54.7 99 60.7 97.7L61.9 101Q54.6 105 48.3 106.9Q41.9 108.7 36 108.7"/></svg><div class="pcap"><b>Haa</b><br>a breathy h, deep in the throat</div></div>
+    <div>
+      <div class="ashapes"><span class="chip"><svg viewBox="0 -38 63.6 168" width="31.8" height="84.0" role="img" aria-label="ح iso" style="vertical-align:middle"><path fill="#16130F" d="M36 108.7Q23.6 108.7 16.9 102.4Q10.1 96.1 10.1 84.2Q10.1 78 13.2 71.9Q16.2 65.7 21.6 61Q27.1 56.3 33.3 53.9Q32.1 53.4 29.6 52.6Q27 51.7 24.2 51Q21.4 50.3 19.2 50.3Q16.2 50.3 14.1 51.1Q11.9 51.8 8.3 54.1Q7.7 53.6 7.3 52.6Q6.8 51.5 6.8 50.3Q6.8 46.5 10.2 44.2Q13.5 41.9 18.9 41.9Q23.2 41.9 27.4 43Q31.5 44.1 35.7 45.4Q39.9 46.7 44.2 47.8Q48.5 48.9 53.1 48.9L59.7 48.7L56.8 56.4Q55.4 56.6 54 56.7Q52.6 56.8 51.2 56.8Q47.1 57.1 42.4 58.4Q37.7 59.6 33.3 61.6Q28.8 63.6 25.1 66.2Q19.6 70 16.6 74.6Q13.6 79.2 13.6 84.2Q13.6 92.1 19.2 96.3Q24.8 100.5 36.3 100.5Q42.5 100.5 48.6 99.8Q54.7 99 60.7 97.7L61.9 101Q54.6 105 48.3 106.9Q41.9 108.7 36 108.7"/></svg><i>alone</i></span><span class="chip"><svg viewBox="0 -38 63.6 168" width="31.8" height="84.0" role="img" aria-label="ح init" style="vertical-align:middle"><path fill="#16130F" d="M0 80Q-0.8 80 -0.8 79.2L-0.8 73.2Q-0.8 72.4 0 72.4Q7.4 72.4 13.2 71.8Q18.9 71.1 23.1 69.8Q29.8 67.5 33.1 66.5Q36.3 65.4 38.7 65Q34.8 63.1 31 60Q27 56.8 24.5 55.6Q21.9 54.4 19.3 54.4Q16.2 54.4 14.1 55.2Q12 56 8.3 58.3Q6.9 56.7 6.9 54.4Q6.9 50.6 10.2 48.3Q13.5 46 18.9 46Q22.1 46 25.4 47.4Q28.6 48.7 32.9 51.9Q38.2 55.7 41.9 57.7Q45.5 59.6 49.2 60.4Q53 61.3 60.2 61.3L56.3 68.6Q54.7 68.4 52.7 68.3Q50.6 68.1 48.3 68.1Q46 68.1 44 68.5Q41.9 68.9 39.2 70.1Q36.4 71.3 31.9 73.6Q28.2 75.5 25.1 76.8Q21.9 78 18.5 78.7Q15 79.4 10.6 79.7Q6.2 80 0 80"/></svg><i>start</i></span><span class="chip"><svg viewBox="0 -38 66.6 168" width="33.3" height="84.0" role="img" aria-label="ح med" style="vertical-align:middle"><path fill="#16130F" d="M0 80Q-0.8 80 -0.8 79.2L-0.8 73.2Q-0.8 72.4 0 72.4Q9.4 72.4 16.3 71.4Q23.2 70.3 28.7 67.8Q35.2 64.9 38.7 64.2Q36.8 63.3 34.9 62.2Q32.9 61 31 59.6Q27.1 56.7 24.5 55.6Q21.9 54.4 19.3 54.4Q16.2 54.4 14.1 55.2Q12 56 8.3 58.3Q6.9 56.7 6.9 54.4Q6.9 50.6 10.2 48.3Q13.5 46 18.9 46Q22.1 46 25.4 47.3Q28.6 48.5 32.9 51.5Q38.1 55 41.8 56.9Q45.4 58.7 49.1 59.5Q52.9 60.4 60.2 60.4L56.3 67.8Q55.5 67.7 53.8 67.6Q52 67.5 50.2 67.3Q48.4 67.1 47.2 67Q48.3 68.8 49.6 69.9Q50.8 71 52.8 71.5Q56.4 72.4 67.4 72.4Q68.3 72.4 68.3 73.2L68.3 79.2Q68.3 80 67.4 80Q60 79.9 55.5 78.9Q50.9 77.8 48 75.5Q46.6 74.3 45.3 72.5Q43.9 70.6 42.7 68.1Q40 69.1 37.3 70.7Q34.6 72.2 31.9 73.6Q28.2 75.5 25.1 76.8Q21.9 78 18.5 78.7Q15 79.4 10.6 79.7Q6.2 80 0 80"/></svg><i>middle</i></span><span class="chip"><svg viewBox="0 -38 66.6 168" width="33.3" height="84.0" role="img" aria-label="ح fin" style="vertical-align:middle"><path fill="#16130F" d="M32.1 108.6Q25.4 108.6 20.5 105.9Q15.5 103.2 12.8 98.4Q10 93.5 10 87.1Q10 81.5 12.6 76.4Q15.1 71.2 19.7 67Q22.8 64.2 26.8 61.9Q30.7 59.6 35.3 58Q31.1 56.1 28.6 55.1Q26 54 24.3 53.4Q21.6 52.4 19.2 52.4Q16.1 52.4 14 53.2Q11.9 54 8.3 56.3Q6.8 54.8 6.8 52.4Q6.8 48.6 10.2 46.4Q13.5 44.1 18.9 44.1Q21.8 44.1 25.2 45.2Q28.6 46.2 34.5 48.8Q44.9 53.6 53.1 53.6L59.7 53.4L56.8 61.1Q55.4 61.2 53.9 61.3Q52.4 61.4 50.9 61.5Q49.6 61.5 48.4 61.6Q47.1 61.7 45.7 61.9Q47.3 65.4 48.4 67.3Q49.5 69.2 51.1 70.1Q52.6 71 55.2 71.6Q57.4 72 60.4 72.2Q63.4 72.4 67.5 72.4Q68.3 72.4 68.3 73.2L68.3 79.2Q68.3 80 67.5 80Q58.6 80 54 78.4Q49.4 76.7 46.5 73Q43.5 69.3 41.7 62.6Q32.6 64.7 26.1 68.5Q19.5 72.3 16.3 77.3Q15 79.3 14.3 81.5Q13.6 83.7 13.6 86Q13.6 93 19.1 96.8Q24.6 100.6 34.6 100.6Q43.2 100.6 55.8 97L57.2 100.3Q43.8 108.6 32.1 108.6"/></svg><i>end</i></span></div>
+      <div class="pline"><span class="sq"><svg viewBox="0 -38 63.6 168" width="34.3" height="90.7" role="img" aria-label="ح iso" style="vertical-align:middle"><path fill="#CFC3B2" d="M36 108.7Q23.6 108.7 16.9 102.4Q10.1 96.1 10.1 84.2Q10.1 78 13.2 71.9Q16.2 65.7 21.6 61Q27.1 56.3 33.3 53.9Q32.1 53.4 29.6 52.6Q27 51.7 24.2 51Q21.4 50.3 19.2 50.3Q16.2 50.3 14.1 51.1Q11.9 51.8 8.3 54.1Q7.7 53.6 7.3 52.6Q6.8 51.5 6.8 50.3Q6.8 46.5 10.2 44.2Q13.5 41.9 18.9 41.9Q23.2 41.9 27.4 43Q31.5 44.1 35.7 45.4Q39.9 46.7 44.2 47.8Q48.5 48.9 53.1 48.9L59.7 48.7L56.8 56.4Q55.4 56.6 54 56.7Q52.6 56.8 51.2 56.8Q47.1 57.1 42.4 58.4Q37.7 59.6 33.3 61.6Q28.8 63.6 25.1 66.2Q19.6 70 16.6 74.6Q13.6 79.2 13.6 84.2Q13.6 92.1 19.2 96.3Q24.8 100.5 36.3 100.5Q42.5 100.5 48.6 99.8Q54.7 99 60.7 97.7L61.9 101Q54.6 105 48.3 106.9Q41.9 108.7 36 108.7"/></svg></span><span class="sq"><svg viewBox="0 -38 63.6 168" width="34.3" height="90.7" role="img" aria-label="ح iso" style="vertical-align:middle"><path fill="#CFC3B2" d="M36 108.7Q23.6 108.7 16.9 102.4Q10.1 96.1 10.1 84.2Q10.1 78 13.2 71.9Q16.2 65.7 21.6 61Q27.1 56.3 33.3 53.9Q32.1 53.4 29.6 52.6Q27 51.7 24.2 51Q21.4 50.3 19.2 50.3Q16.2 50.3 14.1 51.1Q11.9 51.8 8.3 54.1Q7.7 53.6 7.3 52.6Q6.8 51.5 6.8 50.3Q6.8 46.5 10.2 44.2Q13.5 41.9 18.9 41.9Q23.2 41.9 27.4 43Q31.5 44.1 35.7 45.4Q39.9 46.7 44.2 47.8Q48.5 48.9 53.1 48.9L59.7 48.7L56.8 56.4Q55.4 56.6 54 56.7Q52.6 56.8 51.2 56.8Q47.1 57.1 42.4 58.4Q37.7 59.6 33.3 61.6Q28.8 63.6 25.1 66.2Q19.6 70 16.6 74.6Q13.6 79.2 13.6 84.2Q13.6 92.1 19.2 96.3Q24.8 100.5 36.3 100.5Q42.5 100.5 48.6 99.8Q54.7 99 60.7 97.7L61.9 101Q54.6 105 48.3 106.9Q41.9 108.7 36 108.7"/></svg></span><span class="sq"><svg viewBox="0 -38 63.6 168" width="34.3" height="90.7" role="img" aria-label="ح iso" style="vertical-align:middle"><path fill="#CFC3B2" d="M36 108.7Q23.6 108.7 16.9 102.4Q10.1 96.1 10.1 84.2Q10.1 78 13.2 71.9Q16.2 65.7 21.6 61Q27.1 56.3 33.3 53.9Q32.1 53.4 29.6 52.6Q27 51.7 24.2 51Q21.4 50.3 19.2 50.3Q16.2 50.3 14.1 51.1Q11.9 51.8 8.3 54.1Q7.7 53.6 7.3 52.6Q6.8 51.5 6.8 50.3Q6.8 46.5 10.2 44.2Q13.5 41.9 18.9 41.9Q23.2 41.9 27.4 43Q31.5 44.1 35.7 45.4Q39.9 46.7 44.2 47.8Q48.5 48.9 53.1 48.9L59.7 48.7L56.8 56.4Q55.4 56.6 54 56.7Q52.6 56.8 51.2 56.8Q47.1 57.1 42.4 58.4Q37.7 59.6 33.3 61.6Q28.8 63.6 25.1 66.2Q19.6 70 16.6 74.6Q13.6 79.2 13.6 84.2Q13.6 92.1 19.2 96.3Q24.8 100.5 36.3 100.5Q42.5 100.5 48.6 99.8Q54.7 99 60.7 97.7L61.9 101Q54.6 105 48.3 106.9Q41.9 108.7 36 108.7"/></svg></span><span class="sq"></span><span class="sq"></span></div>
+      <div class="pline" style="margin-top:5px"><span class="sq"><svg viewBox="0 -38 63.6 168" width="34.3" height="90.7" role="img" aria-label="ح init" style="vertical-align:middle"><path fill="#CFC3B2" d="M0 80Q-0.8 80 -0.8 79.2L-0.8 73.2Q-0.8 72.4 0 72.4Q7.4 72.4 13.2 71.8Q18.9 71.1 23.1 69.8Q29.8 67.5 33.1 66.5Q36.3 65.4 38.7 65Q34.8 63.1 31 60Q27 56.8 24.5 55.6Q21.9 54.4 19.3 54.4Q16.2 54.4 14.1 55.2Q12 56 8.3 58.3Q6.9 56.7 6.9 54.4Q6.9 50.6 10.2 48.3Q13.5 46 18.9 46Q22.1 46 25.4 47.4Q28.6 48.7 32.9 51.9Q38.2 55.7 41.9 57.7Q45.5 59.6 49.2 60.4Q53 61.3 60.2 61.3L56.3 68.6Q54.7 68.4 52.7 68.3Q50.6 68.1 48.3 68.1Q46 68.1 44 68.5Q41.9 68.9 39.2 70.1Q36.4 71.3 31.9 73.6Q28.2 75.5 25.1 76.8Q21.9 78 18.5 78.7Q15 79.4 10.6 79.7Q6.2 80 0 80"/></svg></span><span class="sq"><svg viewBox="0 -38 66.6 168" width="36.0" height="90.7" role="img" aria-label="ح med" style="vertical-align:middle"><path fill="#CFC3B2" d="M0 80Q-0.8 80 -0.8 79.2L-0.8 73.2Q-0.8 72.4 0 72.4Q9.4 72.4 16.3 71.4Q23.2 70.3 28.7 67.8Q35.2 64.9 38.7 64.2Q36.8 63.3 34.9 62.2Q32.9 61 31 59.6Q27.1 56.7 24.5 55.6Q21.9 54.4 19.3 54.4Q16.2 54.4 14.1 55.2Q12 56 8.3 58.3Q6.9 56.7 6.9 54.4Q6.9 50.6 10.2 48.3Q13.5 46 18.9 46Q22.1 46 25.4 47.3Q28.6 48.5 32.9 51.5Q38.1 55 41.8 56.9Q45.4 58.7 49.1 59.5Q52.9 60.4 60.2 60.4L56.3 67.8Q55.5 67.7 53.8 67.6Q52 67.5 50.2 67.3Q48.4 67.1 47.2 67Q48.3 68.8 49.6 69.9Q50.8 71 52.8 71.5Q56.4 72.4 67.4 72.4Q68.3 72.4 68.3 73.2L68.3 79.2Q68.3 80 67.4 80Q60 79.9 55.5 78.9Q50.9 77.8 48 75.5Q46.6 74.3 45.3 72.5Q43.9 70.6 42.7 68.1Q40 69.1 37.3 70.7Q34.6 72.2 31.9 73.6Q28.2 75.5 25.1 76.8Q21.9 78 18.5 78.7Q15 79.4 10.6 79.7Q6.2 80 0 80"/></svg></span><span class="sq"><svg viewBox="0 -38 66.6 168" width="36.0" height="90.7" role="img" aria-label="ح fin" style="vertical-align:middle"><path fill="#CFC3B2" d="M32.1 108.6Q25.4 108.6 20.5 105.9Q15.5 103.2 12.8 98.4Q10 93.5 10 87.1Q10 81.5 12.6 76.4Q15.1 71.2 19.7 67Q22.8 64.2 26.8 61.9Q30.7 59.6 35.3 58Q31.1 56.1 28.6 55.1Q26 54 24.3 53.4Q21.6 52.4 19.2 52.4Q16.1 52.4 14 53.2Q11.9 54 8.3 56.3Q6.8 54.8 6.8 52.4Q6.8 48.6 10.2 46.4Q13.5 44.1 18.9 44.1Q21.8 44.1 25.2 45.2Q28.6 46.2 34.5 48.8Q44.9 53.6 53.1 53.6L59.7 53.4L56.8 61.1Q55.4 61.2 53.9 61.3Q52.4 61.4 50.9 61.5Q49.6 61.5 48.4 61.6Q47.1 61.7 45.7 61.9Q47.3 65.4 48.4 67.3Q49.5 69.2 51.1 70.1Q52.6 71 55.2 71.6Q57.4 72 60.4 72.2Q63.4 72.4 67.5 72.4Q68.3 72.4 68.3 73.2L68.3 79.2Q68.3 80 67.5 80Q58.6 80 54 78.4Q49.4 76.7 46.5 73Q43.5 69.3 41.7 62.6Q32.6 64.7 26.1 68.5Q19.5 72.3 16.3 77.3Q15 79.3 14.3 81.5Q13.6 83.7 13.6 86Q13.6 93 19.1 96.8Q24.6 100.6 34.6 100.6Q43.2 100.6 55.8 97L57.2 100.3Q43.8 108.6 32.1 108.6"/></svg></span><span class="sq"></span><span class="sq"></span><span class="sq"></span></div>
+    </div>
+  </div>
+
+  <footer>
+    <span>Over the leaf &rarr;</span>
+    <span class="brand kt-stamp"><svg class="kt-logo" viewBox="6 26 88 70" aria-hidden="true"><path d="M6 30 L94 30 L94 41 L6 41 Z" fill="currentColor"/><path d="M20 41 L31 41 L28 92 L23 92 Z" fill="currentColor"/><path d="M69 41 L80 41 L77 92 L72 92 Z" fill="currentColor"/><path d="M26 72 L74 72 L74 79 L26 79 Z" fill="currentColor"/><path d="M36 48 L62 48 L62 51.4 L36 51.4 Z" fill="currentColor"/><path d="M36 56 L62 56 L62 59.4 L36 59.4 Z" fill="currentColor"/><path d="M36 64 L52 64 L52 67.4 L36 67.4 Z" fill="currentColor"/></svg>Kitchen Table · ktworksheets.com</span>
+    <span>The Cup Letters and Daal</span>
+  </footer>
+</div>
+
+<div class="page ">
+  <header class="cont">
+    
+    <h1>The Cup Letters and Daal, Continued</h1>
+    <p class="sub">Read Arabic</p>
+  </header>
+
+  <div class="directions" data-kt="instruction" data-kt-q="dir">
+    <b>DIRECTIONS:</b> Same again.
+  </div>
+
+  <div class="arow">
+    <div class="afirst"><svg viewBox="0 -38 63.6 168" width="53.4" height="141.1" role="img" aria-label="خ iso" style="vertical-align:middle"><path fill="#16130F" d="M36 108.7Q23.6 108.7 16.9 102.4Q10.1 96.1 10.1 84.2Q10.1 78 13.2 71.9Q16.2 65.7 21.6 61Q27.1 56.3 33.3 53.9Q32.1 53.4 29.6 52.6Q27 51.7 24.2 51Q21.4 50.3 19.2 50.3Q16.2 50.3 14.1 51.1Q11.9 51.8 8.3 54.1Q7.7 53.6 7.3 52.6Q6.8 51.5 6.8 50.3Q6.8 46.5 10.2 44.2Q13.5 41.9 18.9 41.9Q23.2 41.9 27.4 43Q31.5 44.1 35.7 45.4Q39.9 46.7 44.2 47.8Q48.5 48.9 53.1 48.9L59.7 48.7L56.8 56.4Q55.4 56.6 54 56.7Q52.6 56.8 51.2 56.8Q47.1 57.1 42.4 58.4Q37.7 59.6 33.3 61.6Q28.8 63.6 25.1 66.2Q19.6 70 16.6 74.6Q13.6 79.2 13.6 84.2Q13.6 92.1 19.2 96.3Q24.8 100.5 36.3 100.5Q42.5 100.5 48.6 99.8Q54.7 99 60.7 97.7L61.9 101Q54.6 105 48.3 106.9Q41.9 108.7 36 108.7M34 35.5Q29.6 32.2 26.8 29Q31.9 23.9 33.8 21.7Q35.4 23.4 37.1 25.1Q38.7 26.7 40.4 28.2Q38.1 31.5 34 35.5"/></svg><div class="pcap"><b>khaa</b><br>kh, a rough h</div></div>
+    <div>
+      <div class="ashapes"><span class="chip"><svg viewBox="0 -38 63.6 168" width="31.8" height="84.0" role="img" aria-label="خ iso" style="vertical-align:middle"><path fill="#16130F" d="M36 108.7Q23.6 108.7 16.9 102.4Q10.1 96.1 10.1 84.2Q10.1 78 13.2 71.9Q16.2 65.7 21.6 61Q27.1 56.3 33.3 53.9Q32.1 53.4 29.6 52.6Q27 51.7 24.2 51Q21.4 50.3 19.2 50.3Q16.2 50.3 14.1 51.1Q11.9 51.8 8.3 54.1Q7.7 53.6 7.3 52.6Q6.8 51.5 6.8 50.3Q6.8 46.5 10.2 44.2Q13.5 41.9 18.9 41.9Q23.2 41.9 27.4 43Q31.5 44.1 35.7 45.4Q39.9 46.7 44.2 47.8Q48.5 48.9 53.1 48.9L59.7 48.7L56.8 56.4Q55.4 56.6 54 56.7Q52.6 56.8 51.2 56.8Q47.1 57.1 42.4 58.4Q37.7 59.6 33.3 61.6Q28.8 63.6 25.1 66.2Q19.6 70 16.6 74.6Q13.6 79.2 13.6 84.2Q13.6 92.1 19.2 96.3Q24.8 100.5 36.3 100.5Q42.5 100.5 48.6 99.8Q54.7 99 60.7 97.7L61.9 101Q54.6 105 48.3 106.9Q41.9 108.7 36 108.7M34 35.5Q29.6 32.2 26.8 29Q31.9 23.9 33.8 21.7Q35.4 23.4 37.1 25.1Q38.7 26.7 40.4 28.2Q38.1 31.5 34 35.5"/></svg><i>alone</i></span><span class="chip"><svg viewBox="0 -38 63.6 168" width="31.8" height="84.0" role="img" aria-label="خ init" style="vertical-align:middle"><path fill="#16130F" d="M0 80Q-0.8 80 -0.8 79.2L-0.8 73.2Q-0.8 72.4 0 72.4Q7.4 72.4 13.2 71.8Q18.9 71.1 23.1 69.8Q29.8 67.5 33.1 66.5Q36.3 65.4 38.7 65Q34.8 63.1 31 60Q27 56.8 24.5 55.6Q21.9 54.4 19.3 54.4Q16.2 54.4 14.1 55.2Q12 56 8.3 58.3Q6.9 56.7 6.9 54.4Q6.9 50.6 10.2 48.3Q13.5 46 18.9 46Q22.1 46 25.4 47.4Q28.6 48.7 32.9 51.9Q38.2 55.7 41.9 57.7Q45.5 59.6 49.2 60.4Q53 61.3 60.2 61.3L56.3 68.6Q54.7 68.4 52.7 68.3Q50.6 68.1 48.3 68.1Q46 68.1 44 68.5Q41.9 68.9 39.2 70.1Q36.4 71.3 31.9 73.6Q28.2 75.5 25.1 76.8Q21.9 78 18.5 78.7Q15 79.4 10.6 79.7Q6.2 80 0 80M29.6 38Q25.2 34.7 22.4 31.5Q27.5 26.4 29.4 24.2Q31 25.9 32.7 27.6Q34.3 29.2 36 30.7Q33.7 34 29.6 38"/></svg><i>start</i></span><span class="chip"><svg viewBox="0 -38 66.6 168" width="33.3" height="84.0" role="img" aria-label="خ med" style="vertical-align:middle"><path fill="#16130F" d="M0 80Q-0.8 80 -0.8 79.2L-0.8 73.2Q-0.8 72.4 0 72.4Q9.4 72.4 16.3 71.4Q23.2 70.3 28.7 67.8Q35.2 64.9 38.7 64.2Q36.8 63.3 34.9 62.2Q32.9 61 31 59.6Q27.1 56.7 24.5 55.6Q21.9 54.4 19.3 54.4Q16.2 54.4 14.1 55.2Q12 56 8.3 58.3Q6.9 56.7 6.9 54.4Q6.9 50.6 10.2 48.3Q13.5 46 18.9 46Q22.1 46 25.4 47.3Q28.6 48.5 32.9 51.5Q38.1 55 41.8 56.9Q45.4 58.7 49.1 59.5Q52.9 60.4 60.2 60.4L56.3 67.8Q55.5 67.7 53.8 67.6Q52 67.5 50.2 67.3Q48.4 67.1 47.2 67Q48.3 68.8 49.6 69.9Q50.8 71 52.8 71.5Q56.4 72.4 67.4 72.4Q68.3 72.4 68.3 73.2L68.3 79.2Q68.3 80 67.4 80Q60 79.9 55.5 78.9Q50.9 77.8 48 75.5Q46.6 74.3 45.3 72.5Q43.9 70.6 42.7 68.1Q40 69.1 37.3 70.7Q34.6 72.2 31.9 73.6Q28.2 75.5 25.1 76.8Q21.9 78 18.5 78.7Q15 79.4 10.6 79.7Q6.2 80 0 80M29.6 38Q25.2 34.7 22.4 31.5Q27.5 26.4 29.4 24.2Q31 25.9 32.7 27.6Q34.3 29.2 36 30.7Q33.7 34 29.6 38"/></svg><i>middle</i></span><span class="chip"><svg viewBox="0 -38 66.6 168" width="33.3" height="84.0" role="img" aria-label="خ fin" style="vertical-align:middle"><path fill="#16130F" d="M32.1 108.6Q25.4 108.6 20.5 105.9Q15.5 103.2 12.8 98.4Q10 93.5 10 87.1Q10 81.5 12.6 76.4Q15.1 71.2 19.7 67Q22.8 64.2 26.8 61.9Q30.7 59.6 35.3 58Q31.1 56.1 28.6 55.1Q26 54 24.3 53.4Q21.6 52.4 19.2 52.4Q16.1 52.4 14 53.2Q11.9 54 8.3 56.3Q6.8 54.8 6.8 52.4Q6.8 48.6 10.2 46.4Q13.5 44.1 18.9 44.1Q21.8 44.1 25.2 45.2Q28.6 46.2 34.5 48.8Q44.9 53.6 53.1 53.6L59.7 53.4L56.8 61.1Q55.4 61.2 53.9 61.3Q52.4 61.4 50.9 61.5Q49.6 61.5 48.4 61.6Q47.1 61.7 45.7 61.9Q47.3 65.4 48.4 67.3Q49.5 69.2 51.1 70.1Q52.6 71 55.2 71.6Q57.4 72 60.4 72.2Q63.4 72.4 67.5 72.4Q68.3 72.4 68.3 73.2L68.3 79.2Q68.3 80 67.5 80Q58.6 80 54 78.4Q49.4 76.7 46.5 73Q43.5 69.3 41.7 62.6Q32.6 64.7 26.1 68.5Q19.5 72.3 16.3 77.3Q15 79.3 14.3 81.5Q13.6 83.7 13.6 86Q13.6 93 19.1 96.8Q24.6 100.6 34.6 100.6Q43.2 100.6 55.8 97L57.2 100.3Q43.8 108.6 32.1 108.6M34 38.5Q29.6 35.2 26.8 32Q31.9 26.9 33.8 24.7Q35.4 26.4 37.1 28.1Q38.7 29.7 40.4 31.2Q38.1 34.5 34 38.5"/></svg><i>end</i></span></div>
+      <div class="pline"><span class="sq"><svg viewBox="0 -38 63.6 168" width="34.3" height="90.7" role="img" aria-label="خ iso" style="vertical-align:middle"><path fill="#CFC3B2" d="M36 108.7Q23.6 108.7 16.9 102.4Q10.1 96.1 10.1 84.2Q10.1 78 13.2 71.9Q16.2 65.7 21.6 61Q27.1 56.3 33.3 53.9Q32.1 53.4 29.6 52.6Q27 51.7 24.2 51Q21.4 50.3 19.2 50.3Q16.2 50.3 14.1 51.1Q11.9 51.8 8.3 54.1Q7.7 53.6 7.3 52.6Q6.8 51.5 6.8 50.3Q6.8 46.5 10.2 44.2Q13.5 41.9 18.9 41.9Q23.2 41.9 27.4 43Q31.5 44.1 35.7 45.4Q39.9 46.7 44.2 47.8Q48.5 48.9 53.1 48.9L59.7 48.7L56.8 56.4Q55.4 56.6 54 56.7Q52.6 56.8 51.2 56.8Q47.1 57.1 42.4 58.4Q37.7 59.6 33.3 61.6Q28.8 63.6 25.1 66.2Q19.6 70 16.6 74.6Q13.6 79.2 13.6 84.2Q13.6 92.1 19.2 96.3Q24.8 100.5 36.3 100.5Q42.5 100.5 48.6 99.8Q54.7 99 60.7 97.7L61.9 101Q54.6 105 48.3 106.9Q41.9 108.7 36 108.7M34 35.5Q29.6 32.2 26.8 29Q31.9 23.9 33.8 21.7Q35.4 23.4 37.1 25.1Q38.7 26.7 40.4 28.2Q38.1 31.5 34 35.5"/></svg></span><span class="sq"><svg viewBox="0 -38 63.6 168" width="34.3" height="90.7" role="img" aria-label="خ iso" style="vertical-align:middle"><path fill="#CFC3B2" d="M36 108.7Q23.6 108.7 16.9 102.4Q10.1 96.1 10.1 84.2Q10.1 78 13.2 71.9Q16.2 65.7 21.6 61Q27.1 56.3 33.3 53.9Q32.1 53.4 29.6 52.6Q27 51.7 24.2 51Q21.4 50.3 19.2 50.3Q16.2 50.3 14.1 51.1Q11.9 51.8 8.3 54.1Q7.7 53.6 7.3 52.6Q6.8 51.5 6.8 50.3Q6.8 46.5 10.2 44.2Q13.5 41.9 18.9 41.9Q23.2 41.9 27.4 43Q31.5 44.1 35.7 45.4Q39.9 46.7 44.2 47.8Q48.5 48.9 53.1 48.9L59.7 48.7L56.8 56.4Q55.4 56.6 54 56.7Q52.6 56.8 51.2 56.8Q47.1 57.1 42.4 58.4Q37.7 59.6 33.3 61.6Q28.8 63.6 25.1 66.2Q19.6 70 16.6 74.6Q13.6 79.2 13.6 84.2Q13.6 92.1 19.2 96.3Q24.8 100.5 36.3 100.5Q42.5 100.5 48.6 99.8Q54.7 99 60.7 97.7L61.9 101Q54.6 105 48.3 106.9Q41.9 108.7 36 108.7M34 35.5Q29.6 32.2 26.8 29Q31.9 23.9 33.8 21.7Q35.4 23.4 37.1 25.1Q38.7 26.7 40.4 28.2Q38.1 31.5 34 35.5"/></svg></span><span class="sq"><svg viewBox="0 -38 63.6 168" width="34.3" height="90.7" role="img" aria-label="خ iso" style="vertical-align:middle"><path fill="#CFC3B2" d="M36 108.7Q23.6 108.7 16.9 102.4Q10.1 96.1 10.1 84.2Q10.1 78 13.2 71.9Q16.2 65.7 21.6 61Q27.1 56.3 33.3 53.9Q32.1 53.4 29.6 52.6Q27 51.7 24.2 51Q21.4 50.3 19.2 50.3Q16.2 50.3 14.1 51.1Q11.9 51.8 8.3 54.1Q7.7 53.6 7.3 52.6Q6.8 51.5 6.8 50.3Q6.8 46.5 10.2 44.2Q13.5 41.9 18.9 41.9Q23.2 41.9 27.4 43Q31.5 44.1 35.7 45.4Q39.9 46.7 44.2 47.8Q48.5 48.9 53.1 48.9L59.7 48.7L56.8 56.4Q55.4 56.6 54 56.7Q52.6 56.8 51.2 56.8Q47.1 57.1 42.4 58.4Q37.7 59.6 33.3 61.6Q28.8 63.6 25.1 66.2Q19.6 70 16.6 74.6Q13.6 79.2 13.6 84.2Q13.6 92.1 19.2 96.3Q24.8 100.5 36.3 100.5Q42.5 100.5 48.6 99.8Q54.7 99 60.7 97.7L61.9 101Q54.6 105 48.3 106.9Q41.9 108.7 36 108.7M34 35.5Q29.6 32.2 26.8 29Q31.9 23.9 33.8 21.7Q35.4 23.4 37.1 25.1Q38.7 26.7 40.4 28.2Q38.1 31.5 34 35.5"/></svg></span><span class="sq"></span><span class="sq"></span></div>
+      <div class="pline" style="margin-top:5px"><span class="sq"><svg viewBox="0 -38 63.6 168" width="34.3" height="90.7" role="img" aria-label="خ init" style="vertical-align:middle"><path fill="#CFC3B2" d="M0 80Q-0.8 80 -0.8 79.2L-0.8 73.2Q-0.8 72.4 0 72.4Q7.4 72.4 13.2 71.8Q18.9 71.1 23.1 69.8Q29.8 67.5 33.1 66.5Q36.3 65.4 38.7 65Q34.8 63.1 31 60Q27 56.8 24.5 55.6Q21.9 54.4 19.3 54.4Q16.2 54.4 14.1 55.2Q12 56 8.3 58.3Q6.9 56.7 6.9 54.4Q6.9 50.6 10.2 48.3Q13.5 46 18.9 46Q22.1 46 25.4 47.4Q28.6 48.7 32.9 51.9Q38.2 55.7 41.9 57.7Q45.5 59.6 49.2 60.4Q53 61.3 60.2 61.3L56.3 68.6Q54.7 68.4 52.7 68.3Q50.6 68.1 48.3 68.1Q46 68.1 44 68.5Q41.9 68.9 39.2 70.1Q36.4 71.3 31.9 73.6Q28.2 75.5 25.1 76.8Q21.9 78 18.5 78.7Q15 79.4 10.6 79.7Q6.2 80 0 80M29.6 38Q25.2 34.7 22.4 31.5Q27.5 26.4 29.4 24.2Q31 25.9 32.7 27.6Q34.3 29.2 36 30.7Q33.7 34 29.6 38"/></svg></span><span class="sq"><svg viewBox="0 -38 66.6 168" width="36.0" height="90.7" role="img" aria-label="خ med" style="vertical-align:middle"><path fill="#CFC3B2" d="M0 80Q-0.8 80 -0.8 79.2L-0.8 73.2Q-0.8 72.4 0 72.4Q9.4 72.4 16.3 71.4Q23.2 70.3 28.7 67.8Q35.2 64.9 38.7 64.2Q36.8 63.3 34.9 62.2Q32.9 61 31 59.6Q27.1 56.7 24.5 55.6Q21.9 54.4 19.3 54.4Q16.2 54.4 14.1 55.2Q12 56 8.3 58.3Q6.9 56.7 6.9 54.4Q6.9 50.6 10.2 48.3Q13.5 46 18.9 46Q22.1 46 25.4 47.3Q28.6 48.5 32.9 51.5Q38.1 55 41.8 56.9Q45.4 58.7 49.1 59.5Q52.9 60.4 60.2 60.4L56.3 67.8Q55.5 67.7 53.8 67.6Q52 67.5 50.2 67.3Q48.4 67.1 47.2 67Q48.3 68.8 49.6 69.9Q50.8 71 52.8 71.5Q56.4 72.4 67.4 72.4Q68.3 72.4 68.3 73.2L68.3 79.2Q68.3 80 67.4 80Q60 79.9 55.5 78.9Q50.9 77.8 48 75.5Q46.6 74.3 45.3 72.5Q43.9 70.6 42.7 68.1Q40 69.1 37.3 70.7Q34.6 72.2 31.9 73.6Q28.2 75.5 25.1 76.8Q21.9 78 18.5 78.7Q15 79.4 10.6 79.7Q6.2 80 0 80M29.6 38Q25.2 34.7 22.4 31.5Q27.5 26.4 29.4 24.2Q31 25.9 32.7 27.6Q34.3 29.2 36 30.7Q33.7 34 29.6 38"/></svg></span><span class="sq"><svg viewBox="0 -38 66.6 168" width="36.0" height="90.7" role="img" aria-label="خ fin" style="vertical-align:middle"><path fill="#CFC3B2" d="M32.1 108.6Q25.4 108.6 20.5 105.9Q15.5 103.2 12.8 98.4Q10 93.5 10 87.1Q10 81.5 12.6 76.4Q15.1 71.2 19.7 67Q22.8 64.2 26.8 61.9Q30.7 59.6 35.3 58Q31.1 56.1 28.6 55.1Q26 54 24.3 53.4Q21.6 52.4 19.2 52.4Q16.1 52.4 14 53.2Q11.9 54 8.3 56.3Q6.8 54.8 6.8 52.4Q6.8 48.6 10.2 46.4Q13.5 44.1 18.9 44.1Q21.8 44.1 25.2 45.2Q28.6 46.2 34.5 48.8Q44.9 53.6 53.1 53.6L59.7 53.4L56.8 61.1Q55.4 61.2 53.9 61.3Q52.4 61.4 50.9 61.5Q49.6 61.5 48.4 61.6Q47.1 61.7 45.7 61.9Q47.3 65.4 48.4 67.3Q49.5 69.2 51.1 70.1Q52.6 71 55.2 71.6Q57.4 72 60.4 72.2Q63.4 72.4 67.5 72.4Q68.3 72.4 68.3 73.2L68.3 79.2Q68.3 80 67.5 80Q58.6 80 54 78.4Q49.4 76.7 46.5 73Q43.5 69.3 41.7 62.6Q32.6 64.7 26.1 68.5Q19.5 72.3 16.3 77.3Q15 79.3 14.3 81.5Q13.6 83.7 13.6 86Q13.6 93 19.1 96.8Q24.6 100.6 34.6 100.6Q43.2 100.6 55.8 97L57.2 100.3Q43.8 108.6 32.1 108.6M34 38.5Q29.6 35.2 26.8 32Q31.9 26.9 33.8 24.7Q35.4 26.4 37.1 28.1Q38.7 29.7 40.4 31.2Q38.1 34.5 34 38.5"/></svg></span><span class="sq"></span><span class="sq"></span><span class="sq"></span></div>
+    </div>
+  </div>
+  <div class="arow">
+    <div class="afirst"><svg viewBox="0 -38 41.4 168" width="34.8" height="141.1" role="img" aria-label="د iso" style="vertical-align:middle"><path fill="#16130F" d="M15.6 80Q3.4 80 3.4 73.7Q3.4 70.3 5.2 68.4Q7.7 70.4 10.9 71.4Q14.1 72.4 18.8 72.4Q25.5 72.4 32.4 70.3Q31.6 68.1 30.6 65.8Q29.5 63.5 28.2 61.2Q25.5 56.4 24.2 53.9Q22.9 51.4 22.5 49.9Q22.1 48.4 22.1 46.8Q22.1 41.8 27.3 40.2Q28.2 42.4 29.4 45.1Q30.5 47.8 31.7 50.4Q32.9 53 33.7 54.9Q35.2 58.1 36.2 60.9Q37.2 63.6 37.2 65.9Q37.2 67.4 36.3 70.2Q35.3 72.9 33.6 76.1Q26.4 80 15.6 80"/></svg><div class="pcap"><b>daal</b><br>d</div></div>
+    <div>
+      <div class="ashapes"><span class="chip"><svg viewBox="0 -38 41.4 168" width="20.7" height="84.0" role="img" aria-label="د iso" style="vertical-align:middle"><path fill="#16130F" d="M15.6 80Q3.4 80 3.4 73.7Q3.4 70.3 5.2 68.4Q7.7 70.4 10.9 71.4Q14.1 72.4 18.8 72.4Q25.5 72.4 32.4 70.3Q31.6 68.1 30.6 65.8Q29.5 63.5 28.2 61.2Q25.5 56.4 24.2 53.9Q22.9 51.4 22.5 49.9Q22.1 48.4 22.1 46.8Q22.1 41.8 27.3 40.2Q28.2 42.4 29.4 45.1Q30.5 47.8 31.7 50.4Q32.9 53 33.7 54.9Q35.2 58.1 36.2 60.9Q37.2 63.6 37.2 65.9Q37.2 67.4 36.3 70.2Q35.3 72.9 33.6 76.1Q26.4 80 15.6 80"/></svg><i>alone</i></span><span class="chip"><svg viewBox="0 -38 47.4 168" width="23.7" height="84.0" role="img" aria-label="د fin" style="vertical-align:middle"><path fill="#16130F" d="M15.6 80Q3.4 80 3.4 73.7Q3.4 70.3 5.2 68.4Q7.7 70.4 10.9 71.4Q14.1 72.4 18.8 72.4Q25.1 72.4 32.6 70.3Q30.1 65.8 28.1 61.1Q26 56.4 24.8 52.5Q23.6 48.6 23.6 46.8Q23.6 41.8 28.9 40.2Q31.2 48.7 33.5 55.6Q35.8 62.4 39.2 67.2Q41.2 70.1 43.3 71.3Q45.4 72.4 48.2 72.4Q49.1 72.4 49.1 73.2L49.1 79.2Q49.1 80 48.2 80Q44.2 80 41.2 78.7Q38.1 77.3 35.8 74.8Q26.7 80 15.6 80"/></svg><i>end</i></span><span class="nj">never joins<br>to the next letter</span></div>
+      <div class="pline"><span class="sq"><svg viewBox="0 -38 41.4 168" width="22.4" height="90.7" role="img" aria-label="د iso" style="vertical-align:middle"><path fill="#CFC3B2" d="M15.6 80Q3.4 80 3.4 73.7Q3.4 70.3 5.2 68.4Q7.7 70.4 10.9 71.4Q14.1 72.4 18.8 72.4Q25.5 72.4 32.4 70.3Q31.6 68.1 30.6 65.8Q29.5 63.5 28.2 61.2Q25.5 56.4 24.2 53.9Q22.9 51.4 22.5 49.9Q22.1 48.4 22.1 46.8Q22.1 41.8 27.3 40.2Q28.2 42.4 29.4 45.1Q30.5 47.8 31.7 50.4Q32.9 53 33.7 54.9Q35.2 58.1 36.2 60.9Q37.2 63.6 37.2 65.9Q37.2 67.4 36.3 70.2Q35.3 72.9 33.6 76.1Q26.4 80 15.6 80"/></svg></span><span class="sq"><svg viewBox="0 -38 41.4 168" width="22.4" height="90.7" role="img" aria-label="د iso" style="vertical-align:middle"><path fill="#CFC3B2" d="M15.6 80Q3.4 80 3.4 73.7Q3.4 70.3 5.2 68.4Q7.7 70.4 10.9 71.4Q14.1 72.4 18.8 72.4Q25.5 72.4 32.4 70.3Q31.6 68.1 30.6 65.8Q29.5 63.5 28.2 61.2Q25.5 56.4 24.2 53.9Q22.9 51.4 22.5 49.9Q22.1 48.4 22.1 46.8Q22.1 41.8 27.3 40.2Q28.2 42.4 29.4 45.1Q30.5 47.8 31.7 50.4Q32.9 53 33.7 54.9Q35.2 58.1 36.2 60.9Q37.2 63.6 37.2 65.9Q37.2 67.4 36.3 70.2Q35.3 72.9 33.6 76.1Q26.4 80 15.6 80"/></svg></span><span class="sq"><svg viewBox="0 -38 41.4 168" width="22.4" height="90.7" role="img" aria-label="د iso" style="vertical-align:middle"><path fill="#CFC3B2" d="M15.6 80Q3.4 80 3.4 73.7Q3.4 70.3 5.2 68.4Q7.7 70.4 10.9 71.4Q14.1 72.4 18.8 72.4Q25.5 72.4 32.4 70.3Q31.6 68.1 30.6 65.8Q29.5 63.5 28.2 61.2Q25.5 56.4 24.2 53.9Q22.9 51.4 22.5 49.9Q22.1 48.4 22.1 46.8Q22.1 41.8 27.3 40.2Q28.2 42.4 29.4 45.1Q30.5 47.8 31.7 50.4Q32.9 53 33.7 54.9Q35.2 58.1 36.2 60.9Q37.2 63.6 37.2 65.9Q37.2 67.4 36.3 70.2Q35.3 72.9 33.6 76.1Q26.4 80 15.6 80"/></svg></span><span class="sq"></span><span class="sq"></span></div>
+      <div class="pline" style="margin-top:5px"><span class="sq"><svg viewBox="0 -38 47.4 168" width="25.6" height="90.7" role="img" aria-label="د fin" style="vertical-align:middle"><path fill="#CFC3B2" d="M15.6 80Q3.4 80 3.4 73.7Q3.4 70.3 5.2 68.4Q7.7 70.4 10.9 71.4Q14.1 72.4 18.8 72.4Q25.1 72.4 32.6 70.3Q30.1 65.8 28.1 61.1Q26 56.4 24.8 52.5Q23.6 48.6 23.6 46.8Q23.6 41.8 28.9 40.2Q31.2 48.7 33.5 55.6Q35.8 62.4 39.2 67.2Q41.2 70.1 43.3 71.3Q45.4 72.4 48.2 72.4Q49.1 72.4 49.1 73.2L49.1 79.2Q49.1 80 48.2 80Q44.2 80 41.2 78.7Q38.1 77.3 35.8 74.8Q26.7 80 15.6 80"/></svg></span><span class="sq"><svg viewBox="0 -38 47.4 168" width="25.6" height="90.7" role="img" aria-label="د fin" style="vertical-align:middle"><path fill="#CFC3B2" d="M15.6 80Q3.4 80 3.4 73.7Q3.4 70.3 5.2 68.4Q7.7 70.4 10.9 71.4Q14.1 72.4 18.8 72.4Q25.1 72.4 32.6 70.3Q30.1 65.8 28.1 61.1Q26 56.4 24.8 52.5Q23.6 48.6 23.6 46.8Q23.6 41.8 28.9 40.2Q31.2 48.7 33.5 55.6Q35.8 62.4 39.2 67.2Q41.2 70.1 43.3 71.3Q45.4 72.4 48.2 72.4Q49.1 72.4 49.1 73.2L49.1 79.2Q49.1 80 48.2 80Q44.2 80 41.2 78.7Q38.1 77.3 35.8 74.8Q26.7 80 15.6 80"/></svg></span><span class="sq"></span><span class="sq"></span></div>
+    </div>
+  </div>
+
+  <footer>
+    <span>Over the leaf &rarr;</span>
+    <span class="brand kt-stamp"><svg class="kt-logo" viewBox="6 26 88 70" aria-hidden="true"><path d="M6 30 L94 30 L94 41 L6 41 Z" fill="currentColor"/><path d="M20 41 L31 41 L28 92 L23 92 Z" fill="currentColor"/><path d="M69 41 L80 41 L77 92 L72 92 Z" fill="currentColor"/><path d="M26 72 L74 72 L74 79 L26 79 Z" fill="currentColor"/><path d="M36 48 L62 48 L62 51.4 L36 51.4 Z" fill="currentColor"/><path d="M36 56 L62 56 L62 59.4 L36 59.4 Z" fill="currentColor"/><path d="M36 64 L52 64 L52 67.4 L36 67.4 Z" fill="currentColor"/></svg>Kitchen Table · ktworksheets.com</span>
+    <span>The Cup Letters and Daal</span>
+  </footer>
+</div>
+
+<div class="page ">
+  <header class="cont">
+    
+    <h1>The Cup Letters and Daal, Continued</h1>
+    <p class="sub">Read Arabic</p>
+  </header>
+
+  <div class="directions" data-kt="instruction" data-kt-q="dir">
+    <b>DIRECTIONS:</b> Same again.
+  </div>
+
+  <div class="arow">
+    <div class="afirst"><svg viewBox="0 -38 41.4 168" width="34.8" height="141.1" role="img" aria-label="ذ iso" style="vertical-align:middle"><path fill="#16130F" d="M15.6 80Q3.4 80 3.4 73.7Q3.4 70.3 5.2 68.4Q7.7 70.4 10.9 71.4Q14.1 72.4 18.8 72.4Q25.5 72.4 32.4 70.3Q31.6 68.1 30.6 65.8Q29.5 63.5 28.2 61.2Q25.5 56.4 24.2 53.9Q22.9 51.4 22.5 49.9Q22.1 48.4 22.1 46.8Q22.1 41.8 27.3 40.2Q28.2 42.4 29.4 45.1Q30.5 47.8 31.7 50.4Q32.9 53 33.7 54.9Q35.2 58.1 36.2 60.9Q37.2 63.6 37.2 65.9Q37.2 67.4 36.3 70.2Q35.3 72.9 33.6 76.1Q26.4 80 15.6 80M21.8 33.9Q17.4 30.6 14.6 27.4Q19.7 22.3 21.6 20.1Q23.2 21.8 24.9 23.5Q26.5 25.1 28.2 26.6Q25.9 29.9 21.8 33.9"/></svg><div class="pcap"><b>dhaal</b><br>th, as in this</div></div>
+    <div>
+      <div class="ashapes"><span class="chip"><svg viewBox="0 -38 41.4 168" width="20.7" height="84.0" role="img" aria-label="ذ iso" style="vertical-align:middle"><path fill="#16130F" d="M15.6 80Q3.4 80 3.4 73.7Q3.4 70.3 5.2 68.4Q7.7 70.4 10.9 71.4Q14.1 72.4 18.8 72.4Q25.5 72.4 32.4 70.3Q31.6 68.1 30.6 65.8Q29.5 63.5 28.2 61.2Q25.5 56.4 24.2 53.9Q22.9 51.4 22.5 49.9Q22.1 48.4 22.1 46.8Q22.1 41.8 27.3 40.2Q28.2 42.4 29.4 45.1Q30.5 47.8 31.7 50.4Q32.9 53 33.7 54.9Q35.2 58.1 36.2 60.9Q37.2 63.6 37.2 65.9Q37.2 67.4 36.3 70.2Q35.3 72.9 33.6 76.1Q26.4 80 15.6 80M21.8 33.9Q17.4 30.6 14.6 27.4Q19.7 22.3 21.6 20.1Q23.2 21.8 24.9 23.5Q26.5 25.1 28.2 26.6Q25.9 29.9 21.8 33.9"/></svg><i>alone</i></span><span class="chip"><svg viewBox="0 -38 47.4 168" width="23.7" height="84.0" role="img" aria-label="ذ fin" style="vertical-align:middle"><path fill="#16130F" d="M15.6 80Q3.4 80 3.4 73.7Q3.4 70.3 5.2 68.4Q7.7 70.4 10.9 71.4Q14.1 72.4 18.8 72.4Q25.1 72.4 32.6 70.3Q30.1 65.8 28.1 61.1Q26 56.4 24.8 52.5Q23.6 48.6 23.6 46.8Q23.6 41.8 28.9 40.2Q31.2 48.7 33.5 55.6Q35.8 62.4 39.2 67.2Q41.2 70.1 43.3 71.3Q45.4 72.4 48.2 72.4Q49.1 72.4 49.1 73.2L49.1 79.2Q49.1 80 48.2 80Q44.2 80 41.2 78.7Q38.1 77.3 35.8 74.8Q26.7 80 15.6 80M22.5 33.9Q18.1 30.6 15.3 27.4Q20.4 22.3 22.3 20.1Q23.9 21.8 25.6 23.5Q27.2 25.1 28.9 26.6Q26.6 29.9 22.5 33.9"/></svg><i>end</i></span><span class="nj">never joins<br>to the next letter</span></div>
+      <div class="pline"><span class="sq"><svg viewBox="0 -38 41.4 168" width="22.4" height="90.7" role="img" aria-label="ذ iso" style="vertical-align:middle"><path fill="#CFC3B2" d="M15.6 80Q3.4 80 3.4 73.7Q3.4 70.3 5.2 68.4Q7.7 70.4 10.9 71.4Q14.1 72.4 18.8 72.4Q25.5 72.4 32.4 70.3Q31.6 68.1 30.6 65.8Q29.5 63.5 28.2 61.2Q25.5 56.4 24.2 53.9Q22.9 51.4 22.5 49.9Q22.1 48.4 22.1 46.8Q22.1 41.8 27.3 40.2Q28.2 42.4 29.4 45.1Q30.5 47.8 31.7 50.4Q32.9 53 33.7 54.9Q35.2 58.1 36.2 60.9Q37.2 63.6 37.2 65.9Q37.2 67.4 36.3 70.2Q35.3 72.9 33.6 76.1Q26.4 80 15.6 80M21.8 33.9Q17.4 30.6 14.6 27.4Q19.7 22.3 21.6 20.1Q23.2 21.8 24.9 23.5Q26.5 25.1 28.2 26.6Q25.9 29.9 21.8 33.9"/></svg></span><span class="sq"><svg viewBox="0 -38 41.4 168" width="22.4" height="90.7" role="img" aria-label="ذ iso" style="vertical-align:middle"><path fill="#CFC3B2" d="M15.6 80Q3.4 80 3.4 73.7Q3.4 70.3 5.2 68.4Q7.7 70.4 10.9 71.4Q14.1 72.4 18.8 72.4Q25.5 72.4 32.4 70.3Q31.6 68.1 30.6 65.8Q29.5 63.5 28.2 61.2Q25.5 56.4 24.2 53.9Q22.9 51.4 22.5 49.9Q22.1 48.4 22.1 46.8Q22.1 41.8 27.3 40.2Q28.2 42.4 29.4 45.1Q30.5 47.8 31.7 50.4Q32.9 53 33.7 54.9Q35.2 58.1 36.2 60.9Q37.2 63.6 37.2 65.9Q37.2 67.4 36.3 70.2Q35.3 72.9 33.6 76.1Q26.4 80 15.6 80M21.8 33.9Q17.4 30.6 14.6 27.4Q19.7 22.3 21.6 20.1Q23.2 21.8 24.9 23.5Q26.5 25.1 28.2 26.6Q25.9 29.9 21.8 33.9"/></svg></span><span class="sq"><svg viewBox="0 -38 41.4 168" width="22.4" height="90.7" role="img" aria-label="ذ iso" style="vertical-align:middle"><path fill="#CFC3B2" d="M15.6 80Q3.4 80 3.4 73.7Q3.4 70.3 5.2 68.4Q7.7 70.4 10.9 71.4Q14.1 72.4 18.8 72.4Q25.5 72.4 32.4 70.3Q31.6 68.1 30.6 65.8Q29.5 63.5 28.2 61.2Q25.5 56.4 24.2 53.9Q22.9 51.4 22.5 49.9Q22.1 48.4 22.1 46.8Q22.1 41.8 27.3 40.2Q28.2 42.4 29.4 45.1Q30.5 47.8 31.7 50.4Q32.9 53 33.7 54.9Q35.2 58.1 36.2 60.9Q37.2 63.6 37.2 65.9Q37.2 67.4 36.3 70.2Q35.3 72.9 33.6 76.1Q26.4 80 15.6 80M21.8 33.9Q17.4 30.6 14.6 27.4Q19.7 22.3 21.6 20.1Q23.2 21.8 24.9 23.5Q26.5 25.1 28.2 26.6Q25.9 29.9 21.8 33.9"/></svg></span><span class="sq"></span><span class="sq"></span></div>
+      <div class="pline" style="margin-top:5px"><span class="sq"><svg viewBox="0 -38 47.4 168" width="25.6" height="90.7" role="img" aria-label="ذ fin" style="vertical-align:middle"><path fill="#CFC3B2" d="M15.6 80Q3.4 80 3.4 73.7Q3.4 70.3 5.2 68.4Q7.7 70.4 10.9 71.4Q14.1 72.4 18.8 72.4Q25.1 72.4 32.6 70.3Q30.1 65.8 28.1 61.1Q26 56.4 24.8 52.5Q23.6 48.6 23.6 46.8Q23.6 41.8 28.9 40.2Q31.2 48.7 33.5 55.6Q35.8 62.4 39.2 67.2Q41.2 70.1 43.3 71.3Q45.4 72.4 48.2 72.4Q49.1 72.4 49.1 73.2L49.1 79.2Q49.1 80 48.2 80Q44.2 80 41.2 78.7Q38.1 77.3 35.8 74.8Q26.7 80 15.6 80M22.5 33.9Q18.1 30.6 15.3 27.4Q20.4 22.3 22.3 20.1Q23.9 21.8 25.6 23.5Q27.2 25.1 28.9 26.6Q26.6 29.9 22.5 33.9"/></svg></span><span class="sq"><svg viewBox="0 -38 47.4 168" width="25.6" height="90.7" role="img" aria-label="ذ fin" style="vertical-align:middle"><path fill="#CFC3B2" d="M15.6 80Q3.4 80 3.4 73.7Q3.4 70.3 5.2 68.4Q7.7 70.4 10.9 71.4Q14.1 72.4 18.8 72.4Q25.1 72.4 32.6 70.3Q30.1 65.8 28.1 61.1Q26 56.4 24.8 52.5Q23.6 48.6 23.6 46.8Q23.6 41.8 28.9 40.2Q31.2 48.7 33.5 55.6Q35.8 62.4 39.2 67.2Q41.2 70.1 43.3 71.3Q45.4 72.4 48.2 72.4Q49.1 72.4 49.1 73.2L49.1 79.2Q49.1 80 48.2 80Q44.2 80 41.2 78.7Q38.1 77.3 35.8 74.8Q26.7 80 15.6 80M22.5 33.9Q18.1 30.6 15.3 27.4Q20.4 22.3 22.3 20.1Q23.9 21.8 25.6 23.5Q27.2 25.1 28.9 26.6Q26.6 29.9 22.5 33.9"/></svg></span><span class="sq"></span><span class="sq"></span></div>
+    </div>
+  </div>
+
+  <footer>
+    <span>Over the leaf &rarr;</span>
+    <span class="brand kt-stamp"><svg class="kt-logo" viewBox="6 26 88 70" aria-hidden="true"><path d="M6 30 L94 30 L94 41 L6 41 Z" fill="currentColor"/><path d="M20 41 L31 41 L28 92 L23 92 Z" fill="currentColor"/><path d="M69 41 L80 41 L77 92 L72 92 Z" fill="currentColor"/><path d="M26 72 L74 72 L74 79 L26 79 Z" fill="currentColor"/><path d="M36 48 L62 48 L62 51.4 L36 51.4 Z" fill="currentColor"/><path d="M36 56 L62 56 L62 59.4 L36 59.4 Z" fill="currentColor"/><path d="M36 64 L52 64 L52 67.4 L36 67.4 Z" fill="currentColor"/></svg>Kitchen Table · ktworksheets.com</span>
+    <span>The Cup Letters and Daal</span>
+  </footer>
+</div>
+
+<div class="page ">
+  <header class="cont">
+    
+    <h1>Which Letter Is It?</h1>
+    <p class="sub">Read Arabic</p>
+  </header>
+
+  <div class="directions" data-kt="instruction" data-kt-q="dir">
+    <b>DIRECTIONS:</b> Each letter is shown the way it looks inside a word. Write its name and the sound it makes.
+  </div>
+
+  <div class="words">
+    <div><span class="tasknum">1.</span><div style="display:flex;align-items:center;gap:14px"><svg viewBox="0 -38 63.6 168" width="33.1" height="87.4" role="img" aria-label="ح init" style="vertical-align:middle"><path fill="#16130F" d="M0 80Q-0.8 80 -0.8 79.2L-0.8 73.2Q-0.8 72.4 0 72.4Q7.4 72.4 13.2 71.8Q18.9 71.1 23.1 69.8Q29.8 67.5 33.1 66.5Q36.3 65.4 38.7 65Q34.8 63.1 31 60Q27 56.8 24.5 55.6Q21.9 54.4 19.3 54.4Q16.2 54.4 14.1 55.2Q12 56 8.3 58.3Q6.9 56.7 6.9 54.4Q6.9 50.6 10.2 48.3Q13.5 46 18.9 46Q22.1 46 25.4 47.4Q28.6 48.7 32.9 51.9Q38.2 55.7 41.9 57.7Q45.5 59.6 49.2 60.4Q53 61.3 60.2 61.3L56.3 68.6Q54.7 68.4 52.7 68.3Q50.6 68.1 48.3 68.1Q46 68.1 44 68.5Q41.9 68.9 39.2 70.1Q36.4 71.3 31.9 73.6Q28.2 75.5 25.1 76.8Q21.9 78 18.5 78.7Q15 79.4 10.6 79.7Q6.2 80 0 80"/></svg><div><div class="wl">name <span class="ln" style="min-width:1in"></span></div><div class="wl">sound <span class="ln" style="min-width:.9in"></span></div></div></div></div>
+    <div><span class="tasknum">2.</span><div style="display:flex;align-items:center;gap:14px"><svg viewBox="0 -38 47.4 168" width="24.6" height="87.4" role="img" aria-label="ذ fin" style="vertical-align:middle"><path fill="#16130F" d="M15.6 80Q3.4 80 3.4 73.7Q3.4 70.3 5.2 68.4Q7.7 70.4 10.9 71.4Q14.1 72.4 18.8 72.4Q25.1 72.4 32.6 70.3Q30.1 65.8 28.1 61.1Q26 56.4 24.8 52.5Q23.6 48.6 23.6 46.8Q23.6 41.8 28.9 40.2Q31.2 48.7 33.5 55.6Q35.8 62.4 39.2 67.2Q41.2 70.1 43.3 71.3Q45.4 72.4 48.2 72.4Q49.1 72.4 49.1 73.2L49.1 79.2Q49.1 80 48.2 80Q44.2 80 41.2 78.7Q38.1 77.3 35.8 74.8Q26.7 80 15.6 80M22.5 33.9Q18.1 30.6 15.3 27.4Q20.4 22.3 22.3 20.1Q23.9 21.8 25.6 23.5Q27.2 25.1 28.9 26.6Q26.6 29.9 22.5 33.9"/></svg><div><div class="wl">name <span class="ln" style="min-width:1in"></span></div><div class="wl">sound <span class="ln" style="min-width:.9in"></span></div></div></div></div>
+    <div><span class="tasknum">3.</span><div style="display:flex;align-items:center;gap:14px"><svg viewBox="0 -38 63.6 168" width="33.1" height="87.4" role="img" aria-label="خ iso" style="vertical-align:middle"><path fill="#16130F" d="M36 108.7Q23.6 108.7 16.9 102.4Q10.1 96.1 10.1 84.2Q10.1 78 13.2 71.9Q16.2 65.7 21.6 61Q27.1 56.3 33.3 53.9Q32.1 53.4 29.6 52.6Q27 51.7 24.2 51Q21.4 50.3 19.2 50.3Q16.2 50.3 14.1 51.1Q11.9 51.8 8.3 54.1Q7.7 53.6 7.3 52.6Q6.8 51.5 6.8 50.3Q6.8 46.5 10.2 44.2Q13.5 41.9 18.9 41.9Q23.2 41.9 27.4 43Q31.5 44.1 35.7 45.4Q39.9 46.7 44.2 47.8Q48.5 48.9 53.1 48.9L59.7 48.7L56.8 56.4Q55.4 56.6 54 56.7Q52.6 56.8 51.2 56.8Q47.1 57.1 42.4 58.4Q37.7 59.6 33.3 61.6Q28.8 63.6 25.1 66.2Q19.6 70 16.6 74.6Q13.6 79.2 13.6 84.2Q13.6 92.1 19.2 96.3Q24.8 100.5 36.3 100.5Q42.5 100.5 48.6 99.8Q54.7 99 60.7 97.7L61.9 101Q54.6 105 48.3 106.9Q41.9 108.7 36 108.7M34 35.5Q29.6 32.2 26.8 29Q31.9 23.9 33.8 21.7Q35.4 23.4 37.1 25.1Q38.7 26.7 40.4 28.2Q38.1 31.5 34 35.5"/></svg><div><div class="wl">name <span class="ln" style="min-width:1in"></span></div><div class="wl">sound <span class="ln" style="min-width:.9in"></span></div></div></div></div>
+    <div><span class="tasknum">4.</span><div style="display:flex;align-items:center;gap:14px"><svg viewBox="0 -38 66.6 168" width="34.6" height="87.4" role="img" aria-label="ج med" style="vertical-align:middle"><path fill="#16130F" d="M0 80Q-0.8 80 -0.8 79.2L-0.8 73.2Q-0.8 72.4 0 72.4Q9.4 72.4 16.3 71.4Q23.2 70.3 28.7 67.8Q35.2 64.9 38.7 64.2Q36.8 63.3 34.9 62.2Q32.9 61 31 59.6Q27.1 56.7 24.5 55.6Q21.9 54.4 19.3 54.4Q16.2 54.4 14.1 55.2Q12 56 8.3 58.3Q6.9 56.7 6.9 54.4Q6.9 50.6 10.2 48.3Q13.5 46 18.9 46Q22.1 46 25.4 47.3Q28.6 48.5 32.9 51.5Q38.1 55 41.8 56.9Q45.4 58.7 49.1 59.5Q52.9 60.4 60.2 60.4L56.3 67.8Q55.5 67.7 53.8 67.6Q52 67.5 50.2 67.3Q48.4 67.1 47.2 67Q48.3 68.8 49.6 69.9Q50.8 71 52.8 71.5Q56.4 72.4 67.4 72.4Q68.3 72.4 68.3 73.2L68.3 79.2Q68.3 80 67.4 80Q60 79.9 55.5 78.9Q50.9 77.8 48 75.5Q46.6 74.3 45.3 72.5Q43.9 70.6 42.7 68.1Q40 69.1 37.3 70.7Q34.6 72.2 31.9 73.6Q28.2 75.5 25.1 76.8Q21.9 78 18.5 78.7Q15 79.4 10.6 79.7Q6.2 80 0 80M35.5 98.4Q33.3 96.7 31.5 95.1Q29.7 93.4 28.3 91.8Q32.8 87.5 35.3 84.5Q38.8 88.2 41.9 91.1Q39.5 94.4 35.5 98.4"/></svg><div><div class="wl">name <span class="ln" style="min-width:1in"></span></div><div class="wl">sound <span class="ln" style="min-width:.9in"></span></div></div></div></div>
+    <div><span class="tasknum">5.</span><div style="display:flex;align-items:center;gap:14px"><svg viewBox="0 -38 41.4 168" width="21.5" height="87.4" role="img" aria-label="د iso" style="vertical-align:middle"><path fill="#16130F" d="M15.6 80Q3.4 80 3.4 73.7Q3.4 70.3 5.2 68.4Q7.7 70.4 10.9 71.4Q14.1 72.4 18.8 72.4Q25.5 72.4 32.4 70.3Q31.6 68.1 30.6 65.8Q29.5 63.5 28.2 61.2Q25.5 56.4 24.2 53.9Q22.9 51.4 22.5 49.9Q22.1 48.4 22.1 46.8Q22.1 41.8 27.3 40.2Q28.2 42.4 29.4 45.1Q30.5 47.8 31.7 50.4Q32.9 53 33.7 54.9Q35.2 58.1 36.2 60.9Q37.2 63.6 37.2 65.9Q37.2 67.4 36.3 70.2Q35.3 72.9 33.6 76.1Q26.4 80 15.6 80"/></svg><div><div class="wl">name <span class="ln" style="min-width:1in"></span></div><div class="wl">sound <span class="ln" style="min-width:.9in"></span></div></div></div></div>
+    <div><span class="tasknum">6.</span><div style="display:flex;align-items:center;gap:14px"><svg viewBox="0 -38 66.6 168" width="34.6" height="87.4" role="img" aria-label="ح fin" style="vertical-align:middle"><path fill="#16130F" d="M32.1 108.6Q25.4 108.6 20.5 105.9Q15.5 103.2 12.8 98.4Q10 93.5 10 87.1Q10 81.5 12.6 76.4Q15.1 71.2 19.7 67Q22.8 64.2 26.8 61.9Q30.7 59.6 35.3 58Q31.1 56.1 28.6 55.1Q26 54 24.3 53.4Q21.6 52.4 19.2 52.4Q16.1 52.4 14 53.2Q11.9 54 8.3 56.3Q6.8 54.8 6.8 52.4Q6.8 48.6 10.2 46.4Q13.5 44.1 18.9 44.1Q21.8 44.1 25.2 45.2Q28.6 46.2 34.5 48.8Q44.9 53.6 53.1 53.6L59.7 53.4L56.8 61.1Q55.4 61.2 53.9 61.3Q52.4 61.4 50.9 61.5Q49.6 61.5 48.4 61.6Q47.1 61.7 45.7 61.9Q47.3 65.4 48.4 67.3Q49.5 69.2 51.1 70.1Q52.6 71 55.2 71.6Q57.4 72 60.4 72.2Q63.4 72.4 67.5 72.4Q68.3 72.4 68.3 73.2L68.3 79.2Q68.3 80 67.5 80Q58.6 80 54 78.4Q49.4 76.7 46.5 73Q43.5 69.3 41.7 62.6Q32.6 64.7 26.1 68.5Q19.5 72.3 16.3 77.3Q15 79.3 14.3 81.5Q13.6 83.7 13.6 86Q13.6 93 19.1 96.8Q24.6 100.6 34.6 100.6Q43.2 100.6 55.8 97L57.2 100.3Q43.8 108.6 32.1 108.6"/></svg><div><div class="wl">name <span class="ln" style="min-width:1in"></span></div><div class="wl">sound <span class="ln" style="min-width:.9in"></span></div></div></div></div>
+  </div>
+
+  <footer>
+    <span>Six answers</span>
+    <span class="brand kt-stamp"><svg class="kt-logo" viewBox="6 26 88 70" aria-hidden="true"><path d="M6 30 L94 30 L94 41 L6 41 Z" fill="currentColor"/><path d="M20 41 L31 41 L28 92 L23 92 Z" fill="currentColor"/><path d="M69 41 L80 41 L77 92 L72 92 Z" fill="currentColor"/><path d="M26 72 L74 72 L74 79 L26 79 Z" fill="currentColor"/><path d="M36 48 L62 48 L62 51.4 L36 51.4 Z" fill="currentColor"/><path d="M36 56 L62 56 L62 59.4 L36 59.4 Z" fill="currentColor"/><path d="M36 64 L52 64 L52 67.4 L36 67.4 Z" fill="currentColor"/></svg>Kitchen Table · ktworksheets.com</span>
+    <span>The Cup Letters and Daal</span>
+  </footer>
+</div>
+
+</body>
+</html>

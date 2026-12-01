@@ -577,8 +577,8 @@ html.dusk .close h2 em{color:#fff}
   var SHOP='https://www.etsy.com/shop/KitchenTableWorkbook';
   /* [slug, title, Etsy listing id, Amazon paperback ASIN] — paperbacks LIVE 2026-11-12: Grade 3 Math + Language Arts */
   /* all ten Etsy listings by id (batch 2 live 2026-11-13: Grade 1 + 2 language arts, Grade 4 math + reading) */
-  var BOOKS=[['math-04-05','Pre-K & K Math','4613251307',''],['math-06-grade1','Grade 1 Math','4613690493',''],['math-07-grade2','Grade 2 Math','4613691149',''],['math-08-grade3','Grade 3 Math','4613259612','B0HRB1PJZ4'],['math-09-grade4','Grade 4 Math','4616159779',''],
-    ['english-04-prek','Pre-K Handwriting','4613249667',''],['english-06','Grade 1 Language Arts','4616168326',''],['english-07','Grade 2 Language Arts','4616159589',''],['english-08-grade3-reading','Grade 3 Language Arts','4613266828','B0HR9X66H6'],['english-09-grade4-reading','Grade 4 Reading & Writing','4616161123','']];
+  var BOOKS=[['math-04-05','Pre-K & K Math','4613251307','B0HS2K23YC'],['math-06-grade1','Grade 1 Math','4613690493','B0HT563BTS'],['math-07-grade2','Grade 2 Math','4613691149','B0HT6JM66Z'],['math-08-grade3','Grade 3 Math','4613259612','B0HRB1PJZ4'],['math-09-grade4','Grade 4 Math','4616159779',''],
+    ['english-04-prek','Pre-K Handwriting','4613249667','B0HS2K3W49'],['english-06','Grade 1 Language Arts','4616168326',''],['english-07','Grade 2 Language Arts','4616159589',''],['english-08-grade3-reading','Grade 3 Language Arts','4613266828','B0HR9X66H6'],['english-09-grade4-reading','Grade 4 Reading & Writing','4616161123','']];
   $('#books').innerHTML=BOOKS.map(function(b){var etsy=b[2]?'https://www.etsy.com/listing/'+b[2]:SHOP,amz=b[3]?'https://www.amazon.com/dp/'+b[3]:'',x=' target="_blank" rel="noopener"';
     return '<div class="tile rv"><a'+x+' href="'+(amz||etsy)+'"><img src="/home/etsy-'+b[0]+'.jpg" alt="'+b[1]+' workbook'+(amz?', paperback and printable PDF':', printable PDF')+'" loading="lazy"></a><b>'+b[1]+'</b><span class="buy">'+(amz?'<a'+x+' href="'+amz+'">Paperback · Amazon</a>':'')+'<a'+x+' href="'+etsy+'">'+(amz?'PDF · Etsy':'Printable PDF · Etsy')+'</a></span></div>'}).join('');
 

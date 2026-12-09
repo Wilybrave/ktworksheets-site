@@ -160,7 +160,7 @@
      here from a different design. */
   .form { display:flex; gap:1rem; flex-wrap:wrap; align-items:center; margin-top:1rem; }
   .form label { display:flex; gap:.45rem; align-items:center; font-weight:700; font-size:.92rem; }
-  .form input[type=text], .form input[type=number] {
+  .form input[type=text], .form input[type=number], .form select {
     font:inherit; font-weight:400; padding:.45rem .5rem; border:2px solid var(--ink);
     background:var(--paper); color:var(--ink); border-radius:0; }
   .form input[type=text] { width:16rem; }

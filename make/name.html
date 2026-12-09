@@ -50,13 +50,25 @@
   <div class="panel js-only">
     <span class="tab">The name</span>
     <div class="form">
-      <label>Name <input id="nm" type="text" maxlength="24" value="Milo" autocomplete="off"
+      <label>Name <input id="nm" type="text" maxlength="30" value="Milo" autocomplete="off"
         spellcheck="false"></label>
       <label>Lines <input id="rw" type="number" min="2" max="10" value="6"></label>
       <span class="radios">
         <label><input type="radio" name="st" value="print" checked> Print</label>
         <label><input type="radio" name="st" value="cursive"> Cursive</label>
       </span>
+    </div>
+    <div class="form">
+      <label>Which name <select id="wh">
+        <option value="all">As typed</option>
+        <option value="first">First only</option>
+        <option value="split">First, then last</option>
+      </select></label>
+      <label id="prl">Practice <select id="pr">
+        <option value="fade" selected>Fade out to writing alone</option>
+        <option value="trace">Trace every row</option>
+      </select></label>
+      <label><input id="cs" type="checkbox"> ALL CAPITALS</label>
     </div>
     <p class="muted" id="nmsg" hidden></p>
     <p style="margin-top:1.1rem">
@@ -73,8 +85,8 @@
 
   <div class="panel">
     <span class="tab">In the app</span>
-    <p style="margin-top:0">The app does this too, plus the whole ladder around it — first name
-    and full name, at pre-K ruling and at school ruling.</p>
+    <p style="margin-top:0">The app makes this same sheet, plus the whole ladder around it, at
+    pre-K ruling and at school ruling.</p>
     <div class="more"><a href="/make/">All 12 makers</a><a href="/free/">Free worksheets</a></div>
   </div>
 

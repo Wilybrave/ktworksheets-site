@@ -349,6 +349,170 @@ function startPoint(ch) {
 module.exports = { GLYPHS, UPPER, LOWER, DIGITS, PUNCT, startPoint };
 
 },
+"src/gen/lib/prek/nametrace.js": function(module, exports, require){
+/*
+ * nametrace.js — the print name-tracing sheet, and the only copy of it.
+ *
+ * WHY ITS OWN FILE. The app's Name tracing maker (src/gen/makers.ts) and the
+ * website's type-your-name page (scripts/make-namer.js, which runs in the
+ * browser) both draw this sheet. They used to each have their own copy, and the
+ * site's had already drifted: a different row height, two rules instead of
+ * three. One file now, plain CommonJS with one relative require, so the app's
+ * bundler and the site's twenty-line loader can both take it as it is.
+ *
+ * WHAT THE SHEET DOES (Wil, 2026-12-09: "a small character limit and it only
+ * does full name full line"):
+ *
+ *   · WHICH NAME: as typed, the first name only, or first then last, each on its
+ *     own rows, so "Alexander Montgomery" is two names at a size a child can
+ *     trace, not one line squashed to fit.
+ *   · PRACTICE THAT FADES, the default. Handwriting is taught "I do, we do, you
+ *     do": the solid model, dotted rows, a fainter row, then only the first
+ *     letter with a dot where each of the others starts, then empty rows to
+ *     write it alone. "Trace every row" is the old sheet, kept.
+ *   · CAPITALS, because many preschools teach them first.
+ *   · THREE WRITING LINES: top, dashed middle, base. Descenders (g j p q y)
+ *     drop below the base into the space every row already leaves.
+ *
+ * Rows share the page (2026-09-25), so fewer rows means bigger letters and no
+ * row count can spill onto a second sheet.
+ */
+const Trace = require('./trace');
+
+/* Printable width, and the page left under the header and directions, in points. */
+const W = 7.6 * 72;
+const H = 8.1 * 72;
+const MAX_CHARS = 30;
+
+/* iOS smart punctuation types a curly ’ where the alphabet has a straight '. */
+function tidy(s) {
+  return String(s || '')
+    .replace(/[‘’ʼ′]/g, "'")
+    .replace(/[–—−]/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** The rows for one name: every row traced, or fading out to writing it alone. */
+function nameRows(n, fade) {
+  if (n <= 0) return [];
+  const out = ['model'];
+  if (!fade) {
+    for (let i = 1; i < n; i++) out.push('trace');
+    return out;
+  }
+  if (n === 2) return ['model', 'trace'];
+  if (n === 3) return ['model', 'trace', 'blank'];
+  const blank = Math.max(1, Math.floor(n / 4));
+  const first = n >= 5 ? 1 : 0;
+  const faint = n >= 6 ? 1 : 0;
+  const trace = n - 1 - blank - first - faint;
+  for (let i = 0; i < trace; i++) out.push('trace');
+  for (let i = 0; i < faint; i++) out.push('faint');
+  for (let i = 0; i < first; i++) out.push('first');
+  for (let i = 0; i < blank; i++) out.push('blank');
+  return out;
+}
+
+/** Which name goes on the page: as typed, the first name, or first and last as two names. */
+function nameParts(typed, which, caps) {
+  const t = caps ? typed.toUpperCase() : typed;
+  const words = t.split(' ').filter(Boolean);
+  if (which === 'first') return words.slice(0, 1);
+  if (which === 'split' && words.length > 1) return [words[0], words.slice(1).join(' ')];
+  return [words.join(' ')];
+}
+
+/** Characters the tracing alphabet has no shape for, each once. */
+function unsupported(text) {
+  const bad = [];
+  for (const ch of text) if (ch !== ' ' && !Trace.GLYPHS[ch] && bad.indexOf(ch) < 0) bad.push(ch);
+  return bad;
+}
+
+/* Where each letter after the first starts, as small dots: the "you do" row keeps
+ * the spacing without giving the letters away. Same arithmetic as drawWord. */
+function startDots(text, x, y, s) {
+  const f = Math.max(0.65, Math.min(1, s / (0.65 * 96)));
+  let cx = x;
+  const dots = [];
+  [...text].forEach((ch, i) => {
+    if (i) cx += Trace.LETTER_GAP * s;
+    if (ch === ' ') {
+      cx += Trace.SPACE_W * s;
+      return;
+    }
+    const g = Trace.GLYPHS[ch];
+    const m = i > 0 && g && g.d[0] ? /^M\s*(-?[\d.]+)[\s,]+(-?[\d.]+)/.exec(g.d[0]) : null;
+    if (m)
+      dots.push(
+        `<circle cx="${(cx + parseFloat(m[1]) * s).toFixed(2)}" cy="${(y + parseFloat(m[2]) * s).toFixed(2)}" r="${(3.4 * f).toFixed(2)}" fill="#B09A88"/>`
+      );
+    cx += ((g && g.w) || Trace.SPACE_W) * s;
+  });
+  return dots.join('');
+}
+
+/*
+ * The sheet's drawing. opts: { which: 'all'|'first'|'split', caps, fade, rows }.
+ * Returns { shown, svg } or { shown, bad } when a letter has no shape, so a
+ * caller that must not throw (the website) does not have to.
+ */
+function nameSheet(typed, opts) {
+  const o = opts || {};
+  const parts = nameParts(tidy(typed), o.which || 'all', !!o.caps);
+  const shown = parts.join(' ');
+  const bad = unsupported(shown);
+  if (bad.length || !shown) return { shown, bad };
+
+  const fade = o.fade !== false;
+  const rows = Math.max(2, Math.min(10, Math.round(o.rows || 6)));
+  const slot = H / rows;
+  /* One size for every name on the page, fitted to the widest; the scale IS the
+   * row height. Two names: the first gets the extra row of an odd count. */
+  const width = Math.max(...parts.map((p) => Trace.wordWidth(p)));
+  const scale = Math.min(slot * 0.74, 110, (W - 24) / Math.max(width, 0.001));
+  const plan = [];
+  parts.forEach((p, k) => {
+    const n = parts.length === 1 ? rows : k === 0 ? Math.ceil(rows / 2) : Math.floor(rows / 2);
+    for (const kind of nameRows(n, fade)) plan.push({ text: p, kind });
+  });
+
+  const out = [];
+  plan.forEach(({ text, kind }, i) => {
+    const top = i * slot + (slot - scale) * 0.55;
+    out.push(
+      `<line x1="0" y1="${top}" x2="${W}" y2="${top}" stroke="#CFC3B2" stroke-width="1"/>`,
+      `<line x1="0" y1="${top + scale * 0.5}" x2="${W}" y2="${top + scale * 0.5}" stroke="#E6DCCF" stroke-width="1" stroke-dasharray="4 4"/>`,
+      `<line x1="0" y1="${top + scale}" x2="${W}" y2="${top + scale}" stroke="#CFC3B2" stroke-width="1"/>`
+    );
+    /* model: solid to copy from; trace: dotted; faint: the same dots, lighter;
+     * first: one letter and the starting dots; blank: the lines alone. */
+    if (kind === 'model') out.push(Trace.drawWord(text, 12, top, scale, { trace: false, showStart: true }));
+    else if (kind === 'trace') out.push(Trace.drawWord(text, 12, top, scale, { trace: true, showStart: true }));
+    else if (kind === 'faint')
+      out.push(`<g opacity="0.45">${Trace.drawWord(text, 12, top, scale, { trace: true, showStart: false })}</g>`);
+    else if (kind === 'first')
+      out.push(Trace.drawWord(text[0], 12, top, scale, { trace: true, showStart: true }), startDots(text, 12, top, scale));
+  });
+
+  const label = String(shown).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  return {
+    shown,
+    bad: [],
+    rows,
+    svg: `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="rows to trace the name ${label}">${out.join('')}</svg>`,
+  };
+}
+
+const DIRECTIONS = {
+  fade: 'Trace the grey letters, starting at each dot. Then write it on your own.',
+  trace: 'Trace the grey letters. Start at each dot and follow the arrow.',
+};
+
+module.exports = { nameSheet, nameRows, nameParts, unsupported, tidy, DIRECTIONS, MAX_CHARS };
+
+},
 "src/gen/sheet.ts": function(module, exports, require){
 "use strict";
 /*
@@ -4006,19 +4170,17 @@ window.KTN = { require: function(rel){ return make('x/' + rel)('./' + rel.split(
 (function(){
 var K=window.KTN;
 var T=K.load('src/gen/lib/prek/trace.js');
+var NT=K.load('src/gen/lib/prek/nametrace.js');
 var S=K.load('src/gen/sheet.ts');
 var CT=K.load('src/gen/packs/lib/prek/cursivetype.js').forFont('playwrite');
 var el=function(id){return document.getElementById(id);};
 
 /*
- * TWENTY-FOUR, NOT TWELVE. The app's maker caps at 12 because it is a phone
- * keyboard and a phone-width field. Here there is room, and both drawings
- * scale to the page rather than running off it — "Alexander Maximilian" still
- * comes out at 44pt in print and 48 in cursive, which is a bigger letter than
- * most handwriting sheets use. Twenty-four is where the letters get small
- * enough to argue about, so that is where it stops.
+ * THIRTY, the same as the app (2026-12-09). The page shares its print drawing
+ * with the app now (nametrace.js), and with "First, then last" a long full name
+ * goes on two sets of rows rather than one squashed line.
  */
-function clean(s){return (s||'').replace(/[‘’]/g,"'").replace(/s+/g,' ').trim().slice(0,24);}
+function clean(s){return NT.tidy(s).slice(0,NT.MAX_CHARS);}
 
 /*
  * WHICH LETTERS EXIST. The print alphabet is glyphs.js — 68 shapes, A-Z a-z
@@ -4042,47 +4204,9 @@ function unsupported(name){
 }
 
 /*
- * PRINT — the app's own nameTracing maker, line for line. Same page width,
- * same row height, same fit-to-the-page scale, same rules, and the same first
- * row solid to copy from with the rest dotted to trace. A name sheet from here
- * and one from the app are the same sheet.
+ * PRINT is nametrace.js, the app's own sheet: rows share the page, so any row
+ * count fits on one side (the old fixed-height rows spilled past seven).
  */
-/*
- * HOW MANY ROWS ACTUALLY FIT, measured rather than assumed.
- *
- * kitchen-table/PLAN.md killed a builder UI on the site partly because
- * "client-side generation ships sheets fits.js never verified — the worst
- * possible failure mode under this brand". It was right about this page: run
- * through the same headless-Chrome count fits.js uses, "Milo" at ten rows came
- * out on THREE printed sides. Seven was the last that held; eight spilled.
- *
- * So the row count is clamped to what the page has room for, computed from the
- * same scale the drawing uses — a long name draws smaller and therefore fits
- * more rows, which a fixed cap of seven would get wrong in the other
- * direction. 580pt is the measured budget: 7 rows at full size is 556pt and
- * held, 8 is 634pt and did not.
- *
- * CURSIVE IS NOT CLAMPED because it does not need to be — ten rows was
- * verified on one side, its rows being shorter than print's.
- */
-function printRows(name,want){
-  var W=7.6*72, scale=Math.min(62,(W-24)/Math.max(T.wordWidth(name),0.001));
-  return Math.max(2,Math.min(want,Math.floor((580-10)/(scale+16))));
-}
-
-function printSheet(name,rows){
-  var W=7.6*72, rowH=62, width=T.wordWidth(name);
-  var scale=Math.min(rowH,(W-24)/Math.max(width,0.001));
-  var lines=[];
-  for(var i=0;i<rows;i++){
-    var top=10+i*(scale+16);
-    lines.push('<line x1="0" y1="'+(top+scale)+'" x2="'+W+'" y2="'+(top+scale)+'" stroke="#CFC3B2" stroke-width="1"/>');
-    lines.push('<line x1="0" y1="'+(top+scale*0.5)+'" x2="'+W+'" y2="'+(top+scale*0.5)+'" stroke="#E6DCCF" stroke-width="1" stroke-dasharray="4 4"/>');
-    lines.push(T.drawWord(name,12,top,scale,{trace:i>0,showStart:true}));
-  }
-  return '<svg viewBox="0 0 '+W+' '+(10+rows*(scale+16))+'" width="100%" role="img" aria-label="rows to trace the name '+S.esc(name)+'">'+lines.join('')+'</svg>';
-}
-
 /*
  * CURSIVE — lib/prek/cursivetype.js, which is what english-06-cursive is set
  * with. Not a lookalike: the same Playwrite US Trad face, the same three rules
@@ -4099,10 +4223,16 @@ function printSheet(name,rows){
  * rules with nothing on them. That is the pack's own arrangement: go over it
  * once, then write it from nothing.
  */
-function cursiveSheet(name,rows){
-  var rowH=CT.fitRowH(name);
-  var out=[CT.fullRow(name,{rowH:rowH,trace:true})];
-  for(var i=1;i<rows;i++) out.push(CT.blankRow(rowH,'a line to write '+name+' on'));
+function cursiveSheet(parts,rows){
+  /* One row height for every name on the page, fitted to the longest. Two
+   * names (first, then last): each gets its own traced row and blank lines. */
+  var longest=parts.reduce(function(a,b){return b.length>a.length?b:a;},'');
+  var rowH=CT.fitRowH(longest), out=[];
+  parts.forEach(function(p,k){
+    var n=parts.length===1?rows:(k===0?Math.ceil(rows/2):Math.floor(rows/2));
+    out.push(CT.fullRow(p,{rowH:rowH,trace:true}));
+    for(var i=1;i<n;i++) out.push(CT.blankRow(rowH,'a line to write '+p+' on'));
+  });
   return '<style>'+CT.CSS+'</style><div class="cwrap">'+out.join('')+'</div>';
 }
 
@@ -4116,30 +4246,31 @@ function say(msg){var n=el('nmsg'); if(n){n.textContent=msg||''; n.hidden=!msg;}
  */
 function build(){
   try{
-  var name=clean(el('nm').value)||'Milo';
+  var typed=clean(el('nm').value)||'Milo';
   var rows=Math.max(2,Math.min(10,parseInt(el('rw').value,10)||6));
   var cursive=document.querySelector('input[name=st]:checked').value==='cursive';
-  var asked=rows;
-  if(!cursive) rows=printRows(name,rows);
-  var bad=unsupported(name);
+  var which=el('wh').value, caps=el('cs').checked, fade=el('pr').value!=='trace';
+  el('prl').hidden=cursive;
+  var parts=NT.nameParts(typed,which,caps), shown=parts.join(' ');
+  var bad=unsupported(shown);
   if(bad.length){
     say('There is no letter shape for '+bad.map(function(c){return '"'+c+'"';}).join(' or ')
       +'. The alphabet these are drawn from is A-Z, a-z, 0-9, and the apostrophe and hyphen.');
     return;
   }
-  say(rows<asked
-    ? 'Printed at this size, '+rows+' lines is what fits on one page. Cursive fits more, and '
-      +'a longer name draws smaller so it fits more too.'
-    : '');
+  say('');
+  var body;
+  if(cursive) body=cursiveSheet(parts,rows);
+  else{ var r=NT.nameSheet(typed,{which:which,caps:caps,fade:fade,rows:rows}); body=r.svg; }
   el('f-namer').srcdoc=S.sheet({
-    big:name.charAt(0).toUpperCase(),
-    title:name,
+    big:shown.charAt(0).toUpperCase(),
+    title:shown,
     sub:cursive?'Cursive name tracing':'Name tracing',
     dir:cursive
       ? 'Go over the grey name, then write it yourself on the lines below.'
-      : 'Trace the grey letters. Start at each dot and follow the arrow.',
+      : NT.DIRECTIONS[fade?'fade':'trace'],
     footL:rows+' rows',
-    body:cursive?cursiveSheet(name,rows):printSheet(name,rows)
+    body:body
   });
   }catch(e){ say('That name could not be drawn: '+(e&&e.message?e.message:e)); }
 }
@@ -4148,7 +4279,7 @@ window.ktNamerPrint=function(){var f=el('f-namer');
   if(f&&f.contentWindow){f.contentWindow.focus();f.contentWindow.print();}
   return false;};
 
-['nm','rw'].forEach(function(id){el(id).addEventListener('input',build);});
+['nm','rw','wh','pr','cs'].forEach(function(id){el(id).addEventListener('input',build);el(id).addEventListener('change',build);});
 Array.prototype.forEach.call(document.querySelectorAll('input[name=st]'),function(r){r.addEventListener('change',build);});
 build();
 })();

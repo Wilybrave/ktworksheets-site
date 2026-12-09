@@ -353,6 +353,9 @@ module.exports = { GLYPHS, UPPER, LOWER, DIGITS, PUNCT, startPoint };
 /*
  * nametrace.js — the print name-tracing sheet, and the only copy of it.
  *
+ * Lives on the shelf next to trace.js; the app pulls it in with pull-libs.js
+ * (into src/gen/lib/prek/) like the rest of lib/.
+ *
  * WHY ITS OWN FILE. The app's Name tracing maker (src/gen/makers.ts) and the
  * website's type-your-name page (scripts/make-namer.js, which runs in the
  * browser) both draw this sheet. They used to each have their own copy, and the
@@ -383,6 +386,10 @@ const Trace = require('./trace');
 const W = 7.6 * 72;
 const H = 8.1 * 72;
 const MAX_CHARS = 30;
+/* The height cursive rows may take, in CSS px: the 8.1in under the header,
+ * less room for the space the cursive styles put between rows. Checked by
+ * printing: ten rows and three rows both stay on one side. */
+const CURSIVE_BUDGET = 8.1 * 96 * 0.9;
 
 /* iOS smart punctuation types a curly ’ where the alphabet has a straight '. */
 function tidy(s) {
@@ -505,12 +512,62 @@ function nameSheet(typed, opts) {
   };
 }
 
+/*
+ * CURSIVE (2026-12-09, Wil: "add the cursive option to the app name sheet").
+ * The letters are lib/prek/cursivetype.js setting the real Playwrite US Trad
+ * face, the same as the cursive pack. It is passed IN as `CT` (forFont('playwrite'))
+ * rather than required, because the app keeps it under packs/ and the website's
+ * loader under another path; this file stays a pure lib either way.
+ *
+ * Same rows as print: model, traced, a lighter one, the first letter alone,
+ * then blank lines. Cursive has no start dots, so the first-letter row is just
+ * that letter to trace. Rows fill the page the way print's do.
+ */
+function cursiveSheet(CT, typed, opts) {
+  const o = opts || {};
+  const parts = nameParts(tidy(typed), o.which || 'all', !!o.caps);
+  const shown = parts.join(' ');
+  const bad = unsupported(shown);
+  if (bad.length || !shown) return { shown, bad };
+  const fade = o.fade !== false;
+  const rows = Math.max(2, Math.min(10, Math.round(o.rows || 6)));
+  const longest = parts.reduce((a, b) => (b.length > a.length ? b : a), '');
+  /* As big as the page allows, like print: the widest name decides how big a
+   * letter can be across, the rows decide how big it can be down. Every row's
+   * height grows in a straight line with its letters (measured at two sizes),
+   * and a row with no descender is shorter than one with, so the rows are added
+   * up as they will be drawn and the largest size that fits is solved for. */
+  const plan = [];
+  parts.forEach((p, k) => {
+    const n = parts.length === 1 ? rows : k === 0 ? Math.ceil(rows / 2) : Math.floor(rows / 2);
+    for (const kind of nameRows(n, fade)) plan.push({ p, kind, text: kind === 'blank' ? null : kind === 'first' ? p[0] : p });
+  });
+  let fixed = 0, per = 0;
+  for (const { text } of plan) {
+    const h1 = CT.geom(50, text).height, h2 = CT.geom(100, text).height;
+    per += (h2 - h1) / 50;
+    fixed += h1 - ((h2 - h1) / 50) * 50;
+  }
+  const downMax = (CURSIVE_BUDGET - fixed) / per;
+  const rowH = Math.max(12, Math.min(CT.fitRowH(longest, { max: 1.6 * 96 }), downMax));
+  const out = plan.map(({ p, kind }) => {
+    if (kind === 'model') return CT.row([{ text: p }], { rowH, full: true });
+    if (kind === 'trace') return CT.row([{ text: p, trace: true }], { rowH, full: true });
+    if (kind === 'faint') return '<div style="opacity:.45">' + CT.row([{ text: p, trace: true }], { rowH, full: true }) + '</div>';
+    if (kind === 'first') return CT.row([{ text: p[0], trace: true }], { rowH, full: true });
+    return CT.blankRow(rowH, 'a line to write ' + p + ' on');
+  });
+  return { shown, bad: [], rows, html: '<style>' + CT.CSS + '</style><div class="cwrap">' + out.join('') + '</div>' };
+}
+
 const DIRECTIONS = {
   fade: 'Trace the grey letters, starting at each dot. Then write it on your own.',
   trace: 'Trace the grey letters. Start at each dot and follow the arrow.',
+  cursiveFade: 'Trace the grey name, then write it on your own on the lines below.',
+  cursiveTrace: 'Trace the grey name on every line.',
 };
 
-module.exports = { nameSheet, nameRows, nameParts, unsupported, tidy, DIRECTIONS, MAX_CHARS };
+module.exports = { nameSheet, cursiveSheet, nameRows, nameParts, unsupported, tidy, DIRECTIONS, MAX_CHARS };
 
 },
 "src/gen/sheet.ts": function(module, exports, require){
@@ -4208,34 +4265,10 @@ function unsupported(name){
  * count fits on one side (the old fixed-height rows spilled past seven).
  */
 /*
- * CURSIVE — lib/prek/cursivetype.js, which is what english-06-cursive is set
- * with. Not a lookalike: the same Playwrite US Trad face, the same three rules
- * at the weights and colours that file chose, the same traceable outline, and
- * the same fitRowH that makes a long name fit the page.
- *
- * I DREW THIS BY HAND FIRST AND EVERY PART OF IT WAS WRONG — four rules where
- * the pack draws three, wrong weights, a grey filled word where a traceable
- * one is an outline, and no fit-to-page, so ten rows ran 842pt down a 700pt
- * page. The renderer already existed. Bundling eleven modules to reach it is
- * cheaper than being subtly wrong on a handwriting sheet.
- *
- * fullRow is the model AND its trace on one set of rules; blankRow is the same
- * rules with nothing on them. That is the pack's own arrangement: go over it
- * once, then write it from nothing.
+ * CURSIVE is nametrace.js too (cursiveSheet), handed lib/prek/cursivetype.js:
+ * the real Playwrite US Trad face english-06-cursive is set in, the same rows
+ * as print (model, traced, lighter, first letter, blank), sized to fill the page.
  */
-function cursiveSheet(parts,rows){
-  /* One row height for every name on the page, fitted to the longest. Two
-   * names (first, then last): each gets its own traced row and blank lines. */
-  var longest=parts.reduce(function(a,b){return b.length>a.length?b:a;},'');
-  var rowH=CT.fitRowH(longest), out=[];
-  parts.forEach(function(p,k){
-    var n=parts.length===1?rows:(k===0?Math.ceil(rows/2):Math.floor(rows/2));
-    out.push(CT.fullRow(p,{rowH:rowH,trace:true}));
-    for(var i=1;i<n;i++) out.push(CT.blankRow(rowH,'a line to write '+p+' on'));
-  });
-  return '<style>'+CT.CSS+'</style><div class="cwrap">'+out.join('')+'</div>';
-}
-
 function say(msg){var n=el('nmsg'); if(n){n.textContent=msg||''; n.hidden=!msg;}}
 
 /*
@@ -4250,7 +4283,6 @@ function build(){
   var rows=Math.max(2,Math.min(10,parseInt(el('rw').value,10)||6));
   var cursive=document.querySelector('input[name=st]:checked').value==='cursive';
   var which=el('wh').value, caps=el('cs').checked, fade=el('pr').value!=='trace';
-  el('prl').hidden=cursive;
   var parts=NT.nameParts(typed,which,caps), shown=parts.join(' ');
   var bad=unsupported(shown);
   if(bad.length){
@@ -4260,15 +4292,13 @@ function build(){
   }
   say('');
   var body;
-  if(cursive) body=cursiveSheet(parts,rows);
+  if(cursive) body=NT.cursiveSheet(CT,typed,{which:which,caps:caps,fade:fade,rows:rows}).html;
   else{ var r=NT.nameSheet(typed,{which:which,caps:caps,fade:fade,rows:rows}); body=r.svg; }
   el('f-namer').srcdoc=S.sheet({
     big:shown.charAt(0).toUpperCase(),
     title:shown,
     sub:cursive?'Cursive name tracing':'Name tracing',
-    dir:cursive
-      ? 'Go over the grey name, then write it yourself on the lines below.'
-      : NT.DIRECTIONS[fade?'fade':'trace'],
+    dir:NT.DIRECTIONS[cursive?(fade?'cursiveFade':'cursiveTrace'):(fade?'fade':'trace')],
     footL:rows+' rows',
     body:body
   });

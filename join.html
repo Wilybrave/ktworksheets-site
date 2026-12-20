@@ -64,14 +64,14 @@
   <div class="panel" id="bad" hidden>
     <h1>This link is missing its code</h1>
     <p class="lede">Ask for a new one: on a grown-up's phone in the family, open Kitchen Table,
-    then Settings, then Family, tap <b>Show a code</b>, then <b>Send the link instead</b>.</p>
+    then Settings, tap <b>Show a code</b>, and scan it with this device's camera.</p>
   </div>
 <script>(function () {
   var h = location.hash.slice(1), m = /^i=([A-Za-z0-9_-]{22})(?:&dev=([^&]+))?$/.exec(h);
   var ok = document.getElementById('ok'), bad = document.getElementById('bad');
   if (!m) { ok.hidden = true; document.getElementById('ok2').hidden = true; bad.hidden = false; return; }
   var key = m[1], dev = m[2] ? decodeURIComponent(m[2]) : '';
-  var base = /^exps?://[^s?#]+$/.test(dev) ? dev : 'worksheetapp://family';
+  var base = /^exps?:\/\/[^\s?#]+$/.test(dev) ? dev : 'worksheetapp://family';
   document.getElementById('open').href = base + '?invite=' + key;
   var code = document.getElementById('code');
   code.textContent = key;

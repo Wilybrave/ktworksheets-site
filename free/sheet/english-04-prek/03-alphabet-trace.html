@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="sheet-kind" content="form">
+<title>The Whole Alphabet — Trace and Write</title>
+<style>
+  @page { size: letter portrait; margin: 0.4in 0.45in; }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  :root {
+    --ink:    #16130F;
+    --muted:  #6B635A;
+    --rule:   #CFC3B2;
+    --guide:  #BCAE9C;
+    --accent: #7B3B5E;
+    --tint:   #F6EBF1;
+    --slate:  #2E5A78;
+    --tintslate: #E9EFF4;
+    --deep:   #2C4A45;
+    --tintdeep: #ECF1EF;
+  }
+
+  body {
+    font-family: Quicksand, 'URW Gothic', 'Century Gothic', sans-serif;
+    color: #000; background: #fff;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+
+  /* ORDER MATTERS. This generic rule must come BEFORE the @media screen block:
+   * both selectors have the same specificity, so whichever is declared last
+   * wins. With it after, it overrode the screen width and the preview stretched
+   * to the viewport — rows scaled up and pages measured 16in tall. Print was
+   * always fine (@media screen doesn't apply), but the on-screen proof lied. */
+  .page { width: 100%; }
+  .page + .page { page-break-before: always; }
+
+  @media screen {
+    body { padding: 0.4in; background: #ddd; }
+    .page {
+      background: #fff; padding: 0.4in 0.45in;
+      width: 8.5in; min-height: 11in;
+      margin: 0 auto 22px; box-shadow: 0 2px 10px rgba(0,0,0,.3);
+    }
+  }
+
+  header {
+    display: flex; align-items: center; gap: 16px;
+    border-bottom: 3px solid var(--slate); padding-bottom: 7px; margin-bottom: 2px;
+  }
+  .bigletter { font-size: 38pt; font-weight: 700; line-height: 1; letter-spacing: .02em; }
+  .htext { flex: 1; }
+  h1 { font-size: 14pt; font-weight: 700; margin: 0 0 2px; }
+  .sub { font-size: 10pt; color: var(--muted); margin: 0; }
+  .nameline {
+    font-size: 9.5pt; color: var(--muted);
+    border-bottom: 1px solid var(--ink); width: 2in;
+    padding-bottom: 1px; align-self: flex-end;
+  }
+
+  .label { font-size: 11.5pt; font-weight: 700; margin: 9px 0 1px; }
+  .label span { font-weight: 400; font-size: 10pt; color: var(--muted); }
+
+  .row { display: block; width: 100%; height: auto; margin-bottom: .06in; }
+  /* Rows that follow the header directly would otherwise jam against its rule. */
+  header + .row { margin-top: .12in; }
+
+  .words {
+    margin-top: 10px; padding-top: 7px; border-top: 1px solid var(--rule);
+    font-size: 12.5pt;
+    display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap;
+  }
+  .words b { font-size: 14pt; }
+  .words em { font-style: normal; color: var(--muted); }
+
+  /* The wordmark rides in the footer line that was already there — see the note
+     in lib/sheet.js. No height, upright, a size down, and never louder than the
+     two slots it sits between. */
+  .brand { font-style: normal; font-size: 7pt; letter-spacing: .04em;
+    color: var(--accent); align-self: center; }
+
+  footer {
+    margin-top: 7px; font-size: 8.5pt; color: var(--muted);
+    display: flex; justify-content: space-between;
+  }
+
+  .chart { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin-top: 14px; }
+  .cell {
+    border: 2px solid var(--slate); border-radius: 8px; height: 1.35in;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .page.key { background: #fcfcfa; }
+  .page.key header { border-bottom-style: double; border-bottom-width: 3px; }
+  .keylist { font-size: 11pt; line-height: 1.7; }
+  .keylist p { margin: .02in 0; }
+  .keynote { border: 1.5px solid var(--deep); border-radius: 8px; padding: .07in .12in;
+    margin: .1in 0 0; font-size: 10pt; line-height: 1.5; }
+
+  .counter { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; }
+  .cdot {
+    width: .62in; height: .62in;
+    border: 3px solid var(--slate); border-radius: 50%;
+  }
+  .zero { font-size: 12pt; color: var(--muted); font-style: italic; }
+</style>
+<style>
+  .brand.kt-stamp { display: inline-flex; align-items: center; gap: .35em; white-space: nowrap; }
+  .kt-logo { width: 1.3em; height: 1.05em; flex: none; }
+</style><link rel="canonical" href="https://ktworksheets.com/free/english-04-prek/03-alphabet-trace.html">
+</head>
+<body>
+
+<div class="page">
+  <header>
+    <div class="bigletter">A&#8202;Z</div>
+    <div class="htext">
+      <h1>The Whole Alphabet &mdash; Big Letters</h1>
+      <p class="sub" data-kt="instruction" data-kt-q="k1gafsix">Trace the dashed row. Then write the same letters on the empty row underneath.</p>
+    </div>
+    <div class="nameline">Name</div>
+  </header>
+
+      <svg class="row" viewBox="0 0 729.6 89.44" width="100%" role="img" aria-label="trace A B C D E F G">
+        <line x1="0" y1="5" x2="729.6" y2="5" stroke="#CFC3B2" stroke-width="1.4"/>
+        <line x1="0" y1="35.72" x2="729.6" y2="35.72" stroke="#BCAE9C" stroke-width="1.4" stroke-dasharray="7 7"/>
+        <line x1="0" y1="66.44" x2="729.6" y2="66.44" stroke="#16130F" stroke-width="2.6"/>
+        <g transform="translate(44.45 5) scale(61.44)"><path d="M.32 0 L0 1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1ffsfn3"/><path d="M.32 0 L.64 1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1ffsfn3"/><path d="M.14 .64 H.5" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1ffsfn3"/><circle cx="0.32" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(147.14 5) scale(61.44)"><path d="M0 0 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr9ed63v"/><path d="M0 0 A.42 .25 0 0 1 0 .5" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr9ed63v"/><path d="M0 .5 A.48 .25 0 0 1 0 1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr9ed63v"/><circle cx="0" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(245.53 5) scale(61.44)"><path d="M.54 .16 A.28 .48 0 1 0 .54 .84" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trcrd59m"/><circle cx="0.54" cy="0.16" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(345.75 5) scale(61.44)"><path d="M0 0 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trzb7cl8"/><path d="M0 0 A.6 .5 0 0 1 0 1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trzb7cl8"/><circle cx="0" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(447.83 5) scale(61.44)"><path d="M0 0 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1efi4r0"/><path d="M0 0 H.54" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1efi4r0"/><path d="M0 .5 H.42" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1efi4r0"/><path d="M0 1 H.54" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1efi4r0"/><circle cx="0" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(548.67 5) scale(61.44)"><path d="M0 0 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1d7f15b"/><path d="M0 0 H.52" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1d7f15b"/><path d="M0 .5 H.4" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1d7f15b"/><circle cx="0" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(645.21 5) scale(61.44)"><path d="M.54 .16 A.28 .48 0 1 0 .54 .84" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trktd2rz"/><path d="M.54 .84 V.52 H.34" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trktd2rz"/><circle cx="0.54" cy="0.16" r="0.05" fill="#7B3B5E"/></g>
+      </svg>
+      <svg class="row" viewBox="0 0 729.6 89.44" width="100%" role="img" aria-label="write A B C D E F G">
+        <line x1="0" y1="5" x2="729.6" y2="5" stroke="#CFC3B2" stroke-width="1.4"/>
+        <line x1="0" y1="35.72" x2="729.6" y2="35.72" stroke="#BCAE9C" stroke-width="1.4" stroke-dasharray="7 7"/>
+        <line x1="0" y1="66.44" x2="729.6" y2="66.44" stroke="#16130F" stroke-width="2.6"/>
+      </svg>
+      <svg class="row" viewBox="0 0 729.6 89.44" width="100%" role="img" aria-label="trace H I J K L M N">
+        <line x1="0" y1="5" x2="729.6" y2="5" stroke="#CFC3B2" stroke-width="1.4"/>
+        <line x1="0" y1="35.72" x2="729.6" y2="35.72" stroke="#BCAE9C" stroke-width="1.4" stroke-dasharray="7 7"/>
+        <line x1="0" y1="66.44" x2="729.6" y2="66.44" stroke="#16130F" stroke-width="2.6"/>
+        <g transform="translate(45.68 5) scale(61.44)"><path d="M0 0 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr16xhb14"/><path d="M.6 0 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr16xhb14"/><path d="M0 .5 H.6" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr16xhb14"/><circle cx="0" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(148.98 5) scale(61.44)"><path d="M.25 0 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trlo9jen"/><path d="M.08 0 H.42" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trlo9jen"/><path d="M.08 1 H.42" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trlo9jen"/><circle cx="0.25" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(249.21 5) scale(61.44)"><path d="M.4 0 V.76 A.18 .22 0 0 1 .04 .76" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trdqxro3"/><circle cx="0.4" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(346.98 5) scale(61.44)"><path d="M0 0 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trzkg1y8"/><path d="M.54 0 L.06 .55" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trzkg1y8"/><path d="M.22 .4 L.58 1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trzkg1y8"/><circle cx="0" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(449.05 5) scale(61.44)"><path d="M0 0 V1 H.5" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1b7stjy"/><circle cx="0" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(544.37 5) scale(61.44)"><path d="M0 0 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr16px3lj"/><path d="M0 0 L.34 .62 L.68 0 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr16px3lj"/><circle cx="0" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(646.44 5) scale(61.44)"><path d="M0 0 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1oo1lff"/><path d="M0 0 L.62 1 V0" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1oo1lff"/><circle cx="0" cy="0" r="0.05" fill="#7B3B5E"/></g>
+      </svg>
+      <svg class="row" viewBox="0 0 729.6 89.44" width="100%" role="img" aria-label="write H I J K L M N">
+        <line x1="0" y1="5" x2="729.6" y2="5" stroke="#CFC3B2" stroke-width="1.4"/>
+        <line x1="0" y1="35.72" x2="729.6" y2="35.72" stroke="#BCAE9C" stroke-width="1.4" stroke-dasharray="7 7"/>
+        <line x1="0" y1="66.44" x2="729.6" y2="66.44" stroke="#16130F" stroke-width="2.6"/>
+      </svg>
+      <svg class="row" viewBox="0 0 729.6 89.44" width="100%" role="img" aria-label="trace O P Q R S T U">
+        <line x1="0" y1="5" x2="729.6" y2="5" stroke="#CFC3B2" stroke-width="1.4"/>
+        <line x1="0" y1="35.72" x2="729.6" y2="35.72" stroke="#BCAE9C" stroke-width="1.4" stroke-dasharray="7 7"/>
+        <line x1="0" y1="66.44" x2="729.6" y2="66.44" stroke="#16130F" stroke-width="2.6"/>
+        <g transform="translate(43.22 5) scale(61.44)"><path d="M.34 0 A.32 .5 0 0 0 .34 1 A.32 .5 0 0 0 .34 0" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr3083wv"/><circle cx="0.34" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(147.14 5) scale(61.44)"><path d="M0 0 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tri928z"/><path d="M0 0 A.46 .27 0 0 1 0 .54" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tri928z"/><circle cx="0" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(243.68 5) scale(61.44)"><path d="M.34 0 A.32 .5 0 0 0 .34 1 A.32 .5 0 0 0 .34 0" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1ce2xw4"/><path d="M.44 .74 L.68 1.06" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1ce2xw4"/><circle cx="0.34" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(346.98 5) scale(61.44)"><path d="M0 0 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1nkb24t"/><path d="M0 0 A.46 .27 0 0 1 0 .54" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1nkb24t"/><path d="M.3 .54 L.58 1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1nkb24t"/><circle cx="0" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(447.83 5) scale(61.44)"><path d="M.52 .18 C.46 .02 .06 0 .06 .28 C.06 .52 .5 .48 .5 .74 C.5 1.02 .1 1 .04 .84" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1ypzwtb"/><circle cx="0.52" cy="0.18" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(547.44 5) scale(61.44)"><path d="M.29 0 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr17kzcni"/><path d="M0 0 H.58" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr17kzcni"/><circle cx="0.29" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(647.05 5) scale(61.44)"><path d="M0 0 V.68 A.3 .3 0 0 0 .6 .68 V0" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trla6p5j"/><circle cx="0" cy="0" r="0.05" fill="#7B3B5E"/></g>
+      </svg>
+      <svg class="row" viewBox="0 0 729.6 89.44" width="100%" role="img" aria-label="write O P Q R S T U">
+        <line x1="0" y1="5" x2="729.6" y2="5" stroke="#CFC3B2" stroke-width="1.4"/>
+        <line x1="0" y1="35.72" x2="729.6" y2="35.72" stroke="#BCAE9C" stroke-width="1.4" stroke-dasharray="7 7"/>
+        <line x1="0" y1="66.44" x2="729.6" y2="66.44" stroke="#16130F" stroke-width="2.6"/>
+      </svg>
+      <svg class="row" viewBox="0 0 729.6 89.44" width="100%" role="img" aria-label="trace V W X Y Z">
+        <line x1="0" y1="5" x2="729.6" y2="5" stroke="#CFC3B2" stroke-width="1.4"/>
+        <line x1="0" y1="35.72" x2="729.6" y2="35.72" stroke="#BCAE9C" stroke-width="1.4" stroke-dasharray="7 7"/>
+        <line x1="0" y1="66.44" x2="729.6" y2="66.44" stroke="#16130F" stroke-width="2.6"/>
+        <g transform="translate(45.68 5) scale(61.44)"><path d="M0 0 L.3 1 L.6 0" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trnff323"/><circle cx="0" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(141 5) scale(61.44)"><path d="M0 0 L.17 1 L.38 .3 L.59 1 L.76 0" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr12rvc7r"/><circle cx="0" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(246.75 5) scale(61.44)"><path d="M0 0 L.58 1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trfii97v"/><path d="M.58 0 L0 1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trfii97v"/><circle cx="0" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(346.98 5) scale(61.44)"><path d="M0 0 L.29 .52 L.58 0" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr230syv"/><path d="M.29 .52 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr230syv"/><circle cx="0" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(447.83 5) scale(61.44)"><path d="M0 0 H.56 L0 1 H.56" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1lcargf"/><circle cx="0" cy="0" r="0.05" fill="#7B3B5E"/></g>
+      </svg>
+      <svg class="row" viewBox="0 0 729.6 89.44" width="100%" role="img" aria-label="write V W X Y Z">
+        <line x1="0" y1="5" x2="729.6" y2="5" stroke="#CFC3B2" stroke-width="1.4"/>
+        <line x1="0" y1="35.72" x2="729.6" y2="35.72" stroke="#BCAE9C" stroke-width="1.4" stroke-dasharray="7 7"/>
+        <line x1="0" y1="66.44" x2="729.6" y2="66.44" stroke="#16130F" stroke-width="2.6"/>
+      </svg>
+
+  <footer>
+    <span>A&ndash;Z &middot; trace and write</span>
+    <span class="brand kt-stamp"><svg class="kt-logo" viewBox="6 26 88 70" aria-hidden="true"><path d="M6 30 L94 30 L94 41 L6 41 Z" fill="currentColor"/><path d="M20 41 L31 41 L28 92 L23 92 Z" fill="currentColor"/><path d="M69 41 L80 41 L77 92 L72 92 Z" fill="currentColor"/><path d="M26 72 L74 72 L74 79 L26 79 Z" fill="currentColor"/><path d="M36 48 L62 48 L62 51.4 L36 51.4 Z" fill="currentColor"/><path d="M36 56 L62 56 L62 59.4 L36 59.4 Z" fill="currentColor"/><path d="M36 64 L52 64 L52 67.4 L36 67.4 Z" fill="currentColor"/></svg>Kitchen Table · ktworksheets.com</span>
+    <span>Whole Alphabet</span>
+  </footer>
+</div>
+
+<div class="page">
+  <header>
+    <div class="bigletter">a&#8202;z</div>
+    <div class="htext">
+      <h1>The Whole Alphabet &mdash; Little Letters</h1>
+      <p class="sub" data-kt="instruction" data-kt-q="k1gafsix">Trace the dashed row. Then write the same letters on the empty row underneath.</p>
+    </div>
+    <div class="nameline">Name</div>
+  </header>
+
+      <svg class="row" viewBox="0 0 729.6 89.44" width="100%" role="img" aria-label="trace a b c d e f g">
+        <line x1="0" y1="5" x2="729.6" y2="5" stroke="#CFC3B2" stroke-width="1.4"/>
+        <line x1="0" y1="35.72" x2="729.6" y2="35.72" stroke="#BCAE9C" stroke-width="1.4" stroke-dasharray="7 7"/>
+        <line x1="0" y1="66.44" x2="729.6" y2="66.44" stroke="#16130F" stroke-width="2.6"/>
+        <g transform="translate(48.75 5) scale(61.44)"><path d="M.25 .5 A.21 .25 0 0 0 .25 1 A.21 .25 0 0 0 .25 .5" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1hjzfg1"/><path d="M.46 .5 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1hjzfg1"/><circle cx="0.25" cy="0.5" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(148.98 5) scale(61.44)"><path d="M.04 0 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr12ovf3i"/><path d="M.25 .5 A.21 .25 0 0 0 .25 1 A.21 .25 0 0 0 .25 .5" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr12ovf3i"/><circle cx="0.04" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(249.83 5) scale(61.44)"><path d="M.39 .57 A.21 .25 0 1 0 .39 .93" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tretu8ts"/><circle cx="0.39" cy="0.57" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(349.44 5) scale(61.44)"><path d="M.25 .5 A.21 .25 0 0 0 .25 1 A.21 .25 0 0 0 .25 .5" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trqw1qjy"/><path d="M.46 0 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trqw1qjy"/><circle cx="0.25" cy="0.5" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(450.28 5) scale(61.44)"><path d="M.04 .75 H.45 A.21 .25 0 1 0 .38 .93" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trntcu3j"/><circle cx="0.04" cy="0.75" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(552.97 5) scale(61.44)"><path d="M.36 .14 A.12 .12 0 0 0 .12 .14 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="triaayyf"/><path d="M0 .5 H.34" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="triaayyf"/><circle cx="0.36" cy="0.14" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(650.13 5) scale(61.44)"><path d="M.25 .5 A.21 .25 0 0 0 .25 1 A.21 .25 0 0 0 .25 .5" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr144p4g"/><path d="M.46 .5 V1.1 C.46 1.32 .12 1.32 .06 1.2" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr144p4g"/><circle cx="0.25" cy="0.5" r="0.05" fill="#7B3B5E"/></g>
+      </svg>
+      <svg class="row" viewBox="0 0 729.6 89.44" width="100%" role="img" aria-label="write a b c d e f g">
+        <line x1="0" y1="5" x2="729.6" y2="5" stroke="#CFC3B2" stroke-width="1.4"/>
+        <line x1="0" y1="35.72" x2="729.6" y2="35.72" stroke="#BCAE9C" stroke-width="1.4" stroke-dasharray="7 7"/>
+        <line x1="0" y1="66.44" x2="729.6" y2="66.44" stroke="#16130F" stroke-width="2.6"/>
+      </svg>
+      <svg class="row" viewBox="0 0 729.6 89.44" width="100%" role="img" aria-label="trace h i j k l m n">
+        <line x1="0" y1="5" x2="729.6" y2="5" stroke="#CFC3B2" stroke-width="1.4"/>
+        <line x1="0" y1="35.72" x2="729.6" y2="35.72" stroke="#BCAE9C" stroke-width="1.4" stroke-dasharray="7 7"/>
+        <line x1="0" y1="66.44" x2="729.6" y2="66.44" stroke="#16130F" stroke-width="2.6"/>
+        <g transform="translate(48.75 5) scale(61.44)"><path d="M.04 0 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr9gksko"/><path d="M.04 .72 A.21 .22 0 0 1 .46 .72 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr9gksko"/><circle cx="0.04" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(156.36 5) scale(61.44)"><path d="M.13 .5 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1me7jfr"/><circle cx="0.13" cy="0.34" r="0.04" fill="#B09A88"/><circle cx="0.13" cy="0.5" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(255.36 5) scale(61.44)"><path d="M.18 .5 V1.08 A.09 .11 0 0 1 0 1.08" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1pvb1w2"/><circle cx="0.18" cy="0.34" r="0.04" fill="#B09A88"/><circle cx="0.18" cy="0.5" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(350.05 5) scale(61.44)"><path d="M.04 0 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trlzosz1"/><path d="M.42 .5 L.08 .78" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trlzosz1"/><path d="M.2 .68 L.46 1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trlzosz1"/><circle cx="0.04" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(457.66 5) scale(61.44)"><path d="M.12 0 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1ie5sfu"/><circle cx="0.12" cy="0" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(542.52 5) scale(61.44)"><path d="M.04 .5 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trav92ja"/><path d="M.04 .72 A.16 .22 0 0 1 .36 .72 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trav92ja"/><path d="M.36 .72 A.16 .22 0 0 1 .68 .72 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trav92ja"/><circle cx="0.04" cy="0.5" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(650.13 5) scale(61.44)"><path d="M.04 .5 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr11pmm3m"/><path d="M.04 .72 A.21 .22 0 0 1 .46 .72 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr11pmm3m"/><circle cx="0.04" cy="0.5" r="0.05" fill="#7B3B5E"/></g>
+      </svg>
+      <svg class="row" viewBox="0 0 729.6 89.44" width="100%" role="img" aria-label="write h i j k l m n">
+        <line x1="0" y1="5" x2="729.6" y2="5" stroke="#CFC3B2" stroke-width="1.4"/>
+        <line x1="0" y1="35.72" x2="729.6" y2="35.72" stroke="#BCAE9C" stroke-width="1.4" stroke-dasharray="7 7"/>
+        <line x1="0" y1="66.44" x2="729.6" y2="66.44" stroke="#16130F" stroke-width="2.6"/>
+      </svg>
+      <svg class="row" viewBox="0 0 729.6 89.44" width="100%" role="img" aria-label="trace o p q r s t u">
+        <line x1="0" y1="5" x2="729.6" y2="5" stroke="#CFC3B2" stroke-width="1.4"/>
+        <line x1="0" y1="35.72" x2="729.6" y2="35.72" stroke="#BCAE9C" stroke-width="1.4" stroke-dasharray="7 7"/>
+        <line x1="0" y1="66.44" x2="729.6" y2="66.44" stroke="#16130F" stroke-width="2.6"/>
+        <g transform="translate(48.75 5) scale(61.44)"><path d="M.25 .5 A.22 .25 0 0 0 .25 1 A.22 .25 0 0 0 .25 .5" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trxakeqs"/><circle cx="0.25" cy="0.5" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(148.98 5) scale(61.44)"><path d="M.04 .5 V1.3" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trrg1e3m"/><path d="M.25 .5 A.21 .25 0 0 0 .25 1 A.21 .25 0 0 0 .25 .5" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trrg1e3m"/><circle cx="0.04" cy="0.5" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(249.21 5) scale(61.44)"><path d="M.25 .5 A.21 .25 0 0 0 .25 1 A.21 .25 0 0 0 .25 .5" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr159i6u4"/><path d="M.46 .5 V1.3" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr159i6u4"/><circle cx="0.25" cy="0.5" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(353.13 5) scale(61.44)"><path d="M.04 .5 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trrzm2fy"/><path d="M.04 .72 A.17 .22 0 0 1 .33 .56" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trrzm2fy"/><circle cx="0.04" cy="0.5" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(452.13 5) scale(61.44)"><path d="M.38 .6 C.32 .48 .04 .48 .04 .66 C.04 .82 .36 .78 .36 .92 C.36 1.06 .08 1.04 .02 .94" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1krl2da"/><circle cx="0.38" cy="0.6" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(553.58 5) scale(61.44)"><path d="M.14 .25 V.88 C.14 1.02 .3 1.02 .36 .96" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr56ofas"/><path d="M.02 .5 H.32" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr56ofas"/><circle cx="0.14" cy="0.25" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(650.13 5) scale(61.44)"><path d="M.04 .5 V.75 A.21 .25 0 0 0 .46 .75" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1aeyy9u"/><path d="M.46 .5 V1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1aeyy9u"/><circle cx="0.04" cy="0.5" r="0.05" fill="#7B3B5E"/></g>
+      </svg>
+      <svg class="row" viewBox="0 0 729.6 89.44" width="100%" role="img" aria-label="write o p q r s t u">
+        <line x1="0" y1="5" x2="729.6" y2="5" stroke="#CFC3B2" stroke-width="1.4"/>
+        <line x1="0" y1="35.72" x2="729.6" y2="35.72" stroke="#BCAE9C" stroke-width="1.4" stroke-dasharray="7 7"/>
+        <line x1="0" y1="66.44" x2="729.6" y2="66.44" stroke="#16130F" stroke-width="2.6"/>
+      </svg>
+      <svg class="row" viewBox="0 0 729.6 89.44" width="100%" role="img" aria-label="trace v w x y z">
+        <line x1="0" y1="5" x2="729.6" y2="5" stroke="#CFC3B2" stroke-width="1.4"/>
+        <line x1="0" y1="35.72" x2="729.6" y2="35.72" stroke="#BCAE9C" stroke-width="1.4" stroke-dasharray="7 7"/>
+        <line x1="0" y1="66.44" x2="729.6" y2="66.44" stroke="#16130F" stroke-width="2.6"/>
+        <g transform="translate(49.98 5) scale(61.44)"><path d="M.02 .5 L.24 1 L.46 .5" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trud1yof"/><circle cx="0.02" cy="0.5" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(144.07 5) scale(61.44)"><path d="M.02 .5 L.16 1 L.33 .62 L.5 1 L.64 .5" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="trg1o4tk"/><circle cx="0.02" cy="0.5" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(251.05 5) scale(61.44)"><path d="M.02 .5 L.42 1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr3qokag"/><path d="M.42 .5 L.02 1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr3qokag"/><circle cx="0.02" cy="0.5" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(350.05 5) scale(61.44)"><path d="M.02 .5 L.25 1" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1me8vs1"/><path d="M.46 .5 L.14 1.3" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1me8vs1"/><circle cx="0.02" cy="0.5" r="0.05" fill="#7B3B5E"/></g>
+        <g transform="translate(451.51 5) scale(61.44)"><path d="M.02 .5 H.42 L.02 1 H.42" fill="none" stroke="#B09A88" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.09 0.07" data-kt="trace" data-kt-q="tr1f12bha"/><circle cx="0.02" cy="0.5" r="0.05" fill="#7B3B5E"/></g>
+      </svg>
+      <svg class="row" viewBox="0 0 729.6 89.44" width="100%" role="img" aria-label="write v w x y z">
+        <line x1="0" y1="5" x2="729.6" y2="5" stroke="#CFC3B2" stroke-width="1.4"/>
+        <line x1="0" y1="35.72" x2="729.6" y2="35.72" stroke="#BCAE9C" stroke-width="1.4" stroke-dasharray="7 7"/>
+        <line x1="0" y1="66.44" x2="729.6" y2="66.44" stroke="#16130F" stroke-width="2.6"/>
+      </svg>
+
+  <footer>
+    <span>a&ndash;z &middot; trace and write</span>
+    <span class="brand kt-stamp"><svg class="kt-logo" viewBox="6 26 88 70" aria-hidden="true"><path d="M6 30 L94 30 L94 41 L6 41 Z" fill="currentColor"/><path d="M20 41 L31 41 L28 92 L23 92 Z" fill="currentColor"/><path d="M69 41 L80 41 L77 92 L72 92 Z" fill="currentColor"/><path d="M26 72 L74 72 L74 79 L26 79 Z" fill="currentColor"/><path d="M36 48 L62 48 L62 51.4 L36 51.4 Z" fill="currentColor"/><path d="M36 56 L62 56 L62 59.4 L36 59.4 Z" fill="currentColor"/><path d="M36 64 L52 64 L52 67.4 L36 67.4 Z" fill="currentColor"/></svg>Kitchen Table · ktworksheets.com</span>
+    <span>Whole Alphabet</span>
+  </footer>
+</div>
+
+</body>
+</html>

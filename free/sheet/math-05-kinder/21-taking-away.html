@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="sheet-kind" content="worksheet">
+<title>Taking Away from 10</title>
+<style>
+  @page { size: letter portrait; margin: 0.4in 0.45in; }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  :root {
+    --ink:    #16130F;
+    --muted:  #6B635A;
+    --rule:   #CFC3B2;
+    --guide:  #BCAE9C;
+    --accent: #C0511D;
+    --tint:   #F7EDE4;
+    --slate:  #2E5A78;
+    --tintslate: #E9EFF4;
+    --deep:   #2C4A45;
+    --tintdeep: #ECF1EF;
+  }
+
+  body {
+    font-family: Quicksand, 'URW Gothic', 'Century Gothic', sans-serif;
+    color: #000; background: #fff;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+
+  /* ORDER MATTERS. This generic rule must come BEFORE the @media screen block:
+   * both selectors have the same specificity, so whichever is declared last
+   * wins. With it after, it overrode the screen width and the preview stretched
+   * to the viewport — rows scaled up and pages measured 16in tall. Print was
+   * always fine (@media screen doesn't apply), but the on-screen proof lied. */
+  .page { width: 100%; }
+  .page + .page { page-break-before: always; }
+
+  @media screen {
+    body { padding: 0.4in; background: #ddd; }
+    .page {
+      background: #fff; padding: 0.4in 0.45in;
+      width: 8.5in; min-height: 11in;
+      margin: 0 auto 22px; box-shadow: 0 2px 10px rgba(0,0,0,.3);
+    }
+  }
+
+  header {
+    display: flex; align-items: center; gap: 16px;
+    border-bottom: 3px solid var(--slate); padding-bottom: 7px; margin-bottom: 2px;
+  }
+  .bigletter { font-size: 38pt; font-weight: 700; line-height: 1; letter-spacing: .02em; }
+  .htext { flex: 1; }
+  h1 { font-size: 14pt; font-weight: 700; margin: 0 0 2px; }
+  .sub { font-size: 10pt; color: var(--muted); margin: 0; }
+  .nameline {
+    font-size: 9.5pt; color: var(--muted);
+    border-bottom: 1px solid var(--ink); width: 2in;
+    padding-bottom: 1px; align-self: flex-end;
+  }
+
+  .label { font-size: 11.5pt; font-weight: 700; margin: 9px 0 1px; }
+  .label span { font-weight: 400; font-size: 10pt; color: var(--muted); }
+
+  .row { display: block; width: 100%; height: auto; margin-bottom: .06in; }
+  /* Rows that follow the header directly would otherwise jam against its rule. */
+  header + .row { margin-top: .12in; }
+
+  .words {
+    margin-top: 10px; padding-top: 7px; border-top: 1px solid var(--rule);
+    font-size: 12.5pt;
+    display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap;
+  }
+  .words b { font-size: 14pt; }
+  .words em { font-style: normal; color: var(--muted); }
+
+  /* The wordmark rides in the footer line that was already there — see the note
+     in lib/sheet.js. No height, upright, a size down, and never louder than the
+     two slots it sits between. */
+  .brand { font-style: normal; font-size: 7pt; letter-spacing: .04em;
+    color: var(--accent); align-self: center; }
+
+  footer {
+    margin-top: 7px; font-size: 8.5pt; color: var(--muted);
+    display: flex; justify-content: space-between;
+  }
+
+  .chart { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin-top: 14px; }
+  .cell {
+    border: 2px solid var(--slate); border-radius: 8px; height: 1.35in;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .page.key { background: #fcfcfa; }
+  .page.key header { border-bottom-style: double; border-bottom-width: 3px; }
+  .keylist { font-size: 11pt; line-height: 1.7; }
+  .keylist p { margin: .02in 0; }
+  .keynote { border: 1.5px solid var(--deep); border-radius: 8px; padding: .07in .12in;
+    margin: .1in 0 0; font-size: 10pt; line-height: 1.5; }
+
+  .note { border: 1.5px solid var(--deep); border-radius: 8px; padding: .07in .12in;
+    margin: .06in 0 .1in; font-size: 10pt; color: var(--ink); }
+  svg { display: block; }
+
+  .frame { display: grid; grid-template-columns: repeat(5, .44in);
+    grid-auto-rows: .44in; flex: 0 0 auto; }
+  .frame span { border: 1.6px solid var(--slate); margin: -1.6px 0 0 -1.6px;
+    display: flex; align-items: center; justify-content: center; }
+  .frame span.on::after { content: ""; width: 62%; height: 62%; border-radius: 50%; background: var(--ink); }
+  .frame span.half::after { content: ""; width: 62%; height: 62%; border-radius: 50%;
+    border: 2px solid var(--slate); }
+  .framespacer { width: 2.2in; }
+  .ten .frame { grid-template-columns: repeat(5, .62in); grid-auto-rows: .62in; }
+  .eqrow.ten { padding: .2in .02in; }
+
+  .eqrow { display: flex; align-items: center; gap: .34in;
+    border-bottom: 1px solid var(--rule); padding: .12in .02in; }
+  .eq { display: flex; align-items: center; gap: .12in; margin-left: auto; }
+  .eq span { font-size: 26pt; font-weight: 700; }
+  .box { width: .95in; height: .95in; border: 2.5px solid var(--slate); border-radius: 8px;
+    background: linear-gradient(#b5b5b5, #b5b5b5) left 50% / 100% 1px no-repeat; }
+
+  .subrow { border-bottom: 1px solid var(--ink); padding: .07in .02in .02in; }
+  .subrow .eq { margin: 0 0 .02in 0; }
+  .subrow:not(.bare) .eq span { font-size: 20pt; }
+  .subrow:not(.bare) .box { width: .72in; height: .72in; }
+  .subrow.bare { padding: .1in .02in; }
+  .subrow.bare .eq { justify-content: center; }
+  .nline svg { width: 100%; height: auto; }
+</style>
+<style>
+  .brand.kt-stamp { display: inline-flex; align-items: center; gap: .35em; white-space: nowrap; }
+  .kt-logo { width: 1.3em; height: 1.05em; flex: none; }
+</style><link rel="canonical" href="https://ktworksheets.com/free/math-05-kinder/21-taking-away.html">
+</head>
+<body>
+
+<div class="page">
+  <header>
+    <div class="bigletter">&minus;</div>
+    <div class="htext">
+      <h1>Taking Away on a Number Path</h1>
+      <p class="sub" data-kt="instruction" data-kt-q="kt1ez5xqq">Put a finger on the first number. Step back one square at a time. Which square are you on?</p>
+    </div>
+    <div class="nameline">Name</div>
+  </header>
+
+  <div class="note">The first one is done for you. Do not count the square you start on.</div>
+
+  <div class="subrow">
+    <div class="eq"><svg viewBox="0 0 28.64 54.24" height="54.24" role="img" aria-label="7"><g transform="translate(6 6) scale(32)"><path d="M.04 .05 H.5 L.22 .97" fill="none" stroke="#C0511D" stroke-width="0.06" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>−</span><svg viewBox="0 0 29.6 54.24" height="54.24" role="img" aria-label="2"><g transform="translate(6 6) scale(32)"><path d="M.06 .26 C.08 .04 .52 .02 .52 .32 C.52 .6 .1 .74 .06 .97 H.54" fill="none" stroke="#C0511D" stroke-width="0.06" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>=</span><div class="box" data-kt="write" data-kt-q="kt1k8ahvw" data-kt-answer="5"></div></div>
+    <div class="nline"><svg class="" viewBox="0 0 530 86" width="530" height="86" role="img" aria-label="a number path from 0 to 10" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(29.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.275 .03 A.225 .47 0 0 0 .275 .97 A.225 .47 0 0 0 .275 .03" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="58" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(77.19 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.05 .26 L.25 .04 V.97" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="104" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(121.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.06 .26 C.08 .04 .52 .02 .52 .32 C.52 .6 .1 .74 .06 .97 H.54" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="150" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(167.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.07 .18 C.14 0 .5 .02 .5 .26 C.5 .45 .3 .5 .22 .5 C.32 .5 .54 .55 .54 .76 C.54 1 .14 1.03 .06 .86" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="196" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(212.86 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.38 .03 L.04 .68 H.56" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/><path d="M.38 .03 V.97" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="242" y="30" width="46" height="46" fill="#F0DCC9" stroke="#16130F" stroke-width="3.4"/><g transform="translate(259.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.5 .05 H.16 L.11 .44 C.22 .34 .54 .4 .54 .7 C.54 .97 .16 1.04 .06 .89" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="288" y="30" width="46" height="46" fill="#F0DCC9" stroke="#16130F" stroke-width="1.6"/><g transform="translate(305.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.45 .06 C.22 .14 .07 .38 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/><path d="M.07 .735 A.22 .235 0 0 0 .51 .735 A.22 .235 0 0 0 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="334" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(351.5 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.04 .05 H.5 L.22 .97" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="380" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(397.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.275 .04 A.195 .23 0 0 0 .275 .5 A.195 .23 0 0 0 .275 .04" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/><path d="M.275 .5 A.225 .235 0 0 0 .275 .97 A.225 .235 0 0 0 .275 .5" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="426" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(442.86 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.3 .04 A.24 .27 0 0 0 .3 .58 A.24 .27 0 0 0 .3 .04" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/><path d="M.54 .31 V.97" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="472" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(483.68 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.05 .26 L.25 .04 V.97" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(11 0) scale(21.16)"><path d="M.275 .03 A.225 .47 0 0 0 .275 .97 A.225 .47 0 0 0 .275 .03" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><line x1="357" y1="6" x2="357" y2="24" stroke="#16130F" stroke-width="2" stroke-linecap="round"/><path d="M357,29 l-5,-8 h10 z" fill="#16130F"/></svg></div>
+  </div>
+  <div class="subrow">
+    <div class="eq"><svg viewBox="0 0 30.56 54.24" height="54.24" role="img" aria-label="9"><g transform="translate(6 6) scale(32)"><path d="M.3 .04 A.24 .27 0 0 0 .3 .58 A.24 .27 0 0 0 .3 .04" fill="none" stroke="#C0511D" stroke-width="0.06" stroke-linecap="round" stroke-linejoin="round"/><path d="M.54 .31 V.97" fill="none" stroke="#C0511D" stroke-width="0.06" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>−</span><svg viewBox="0 0 29.6 54.24" height="54.24" role="img" aria-label="3"><g transform="translate(6 6) scale(32)"><path d="M.07 .18 C.14 0 .5 .02 .5 .26 C.5 .45 .3 .5 .22 .5 C.32 .5 .54 .55 .54 .76 C.54 1 .14 1.03 .06 .86" fill="none" stroke="#C0511D" stroke-width="0.06" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>=</span><div class="box" data-kt="write" data-kt-q="kt19x6hkf" data-kt-answer="6"></div></div>
+    <div class="nline"><svg class="" viewBox="0 0 530 86" width="530" height="86" role="img" aria-label="a number path from 0 to 10" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(29.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.275 .03 A.225 .47 0 0 0 .275 .97 A.225 .47 0 0 0 .275 .03" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="58" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(77.19 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.05 .26 L.25 .04 V.97" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="104" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(121.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.06 .26 C.08 .04 .52 .02 .52 .32 C.52 .6 .1 .74 .06 .97 H.54" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="150" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(167.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.07 .18 C.14 0 .5 .02 .5 .26 C.5 .45 .3 .5 .22 .5 C.32 .5 .54 .55 .54 .76 C.54 1 .14 1.03 .06 .86" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="196" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(212.86 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.38 .03 L.04 .68 H.56" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/><path d="M.38 .03 V.97" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="242" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(259.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.5 .05 H.16 L.11 .44 C.22 .34 .54 .4 .54 .7 C.54 .97 .16 1.04 .06 .89" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="288" y="30" width="46" height="46" fill="#F0DCC9" stroke="#16130F" stroke-width="1.6"/><g transform="translate(305.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.45 .06 C.22 .14 .07 .38 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/><path d="M.07 .735 A.22 .235 0 0 0 .51 .735 A.22 .235 0 0 0 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="334" y="30" width="46" height="46" fill="#F0DCC9" stroke="#16130F" stroke-width="1.6"/><g transform="translate(351.5 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.04 .05 H.5 L.22 .97" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="380" y="30" width="46" height="46" fill="#F0DCC9" stroke="#16130F" stroke-width="1.6"/><g transform="translate(397.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.275 .04 A.195 .23 0 0 0 .275 .5 A.195 .23 0 0 0 .275 .04" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/><path d="M.275 .5 A.225 .235 0 0 0 .275 .97 A.225 .235 0 0 0 .275 .5" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="426" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(442.86 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.3 .04 A.24 .27 0 0 0 .3 .58 A.24 .27 0 0 0 .3 .04" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/><path d="M.54 .31 V.97" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="472" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(483.68 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.05 .26 L.25 .04 V.97" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(11 0) scale(21.16)"><path d="M.275 .03 A.225 .47 0 0 0 .275 .97 A.225 .47 0 0 0 .275 .03" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><line x1="449" y1="6" x2="449" y2="24" stroke="#16130F" stroke-width="2" stroke-linecap="round"/><path d="M449,29 l-5,-8 h10 z" fill="#16130F"/></svg></div>
+  </div>
+  <div class="subrow">
+    <div class="eq"><svg viewBox="0 0 29.6 54.24" height="54.24" role="img" aria-label="6"><g transform="translate(6 6) scale(32)"><path d="M.45 .06 C.22 .14 .07 .38 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.06" stroke-linecap="round" stroke-linejoin="round"/><path d="M.07 .735 A.22 .235 0 0 0 .51 .735 A.22 .235 0 0 0 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.06" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>−</span><svg viewBox="0 0 30.56 54.24" height="54.24" role="img" aria-label="4"><g transform="translate(6 6) scale(32)"><path d="M.38 .03 L.04 .68 H.56" fill="none" stroke="#C0511D" stroke-width="0.06" stroke-linecap="round" stroke-linejoin="round"/><path d="M.38 .03 V.97" fill="none" stroke="#C0511D" stroke-width="0.06" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>=</span><div class="box" data-kt="write" data-kt-q="kt1r03ip9" data-kt-answer="2"></div></div>
+    <div class="nline"><svg class="" viewBox="0 0 530 86" width="530" height="86" role="img" aria-label="a number path from 0 to 10" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(29.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.275 .03 A.225 .47 0 0 0 .275 .97 A.225 .47 0 0 0 .275 .03" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="58" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(77.19 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.05 .26 L.25 .04 V.97" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="104" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(121.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.06 .26 C.08 .04 .52 .02 .52 .32 C.52 .6 .1 .74 .06 .97 H.54" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="150" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(167.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.07 .18 C.14 0 .5 .02 .5 .26 C.5 .45 .3 .5 .22 .5 C.32 .5 .54 .55 .54 .76 C.54 1 .14 1.03 .06 .86" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="196" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(212.86 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.38 .03 L.04 .68 H.56" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/><path d="M.38 .03 V.97" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="242" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(259.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.5 .05 H.16 L.11 .44 C.22 .34 .54 .4 .54 .7 C.54 .97 .16 1.04 .06 .89" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="288" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(305.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.45 .06 C.22 .14 .07 .38 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/><path d="M.07 .735 A.22 .235 0 0 0 .51 .735 A.22 .235 0 0 0 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="334" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(351.5 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.04 .05 H.5 L.22 .97" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="380" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(397.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.275 .04 A.195 .23 0 0 0 .275 .5 A.195 .23 0 0 0 .275 .04" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/><path d="M.275 .5 A.225 .235 0 0 0 .275 .97 A.225 .235 0 0 0 .275 .5" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="426" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(442.86 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.3 .04 A.24 .27 0 0 0 .3 .58 A.24 .27 0 0 0 .3 .04" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/><path d="M.54 .31 V.97" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="472" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(483.68 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.05 .26 L.25 .04 V.97" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(11 0) scale(21.16)"><path d="M.275 .03 A.225 .47 0 0 0 .275 .97 A.225 .47 0 0 0 .275 .03" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><line x1="311" y1="6" x2="311" y2="24" stroke="#16130F" stroke-width="2" stroke-linecap="round"/><path d="M311,29 l-5,-8 h10 z" fill="#16130F"/></svg></div>
+  </div>
+  <div class="subrow">
+    <div class="eq"><svg viewBox="0 0 46.24 54.24" height="54.24" role="img" aria-label="10"><g transform="translate(6 6) scale(32)"><path d="M.05 .26 L.25 .04 V.97" fill="none" stroke="#C0511D" stroke-width="0.06" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(22.64 6) scale(32)"><path d="M.275 .03 A.225 .47 0 0 0 .275 .97 A.225 .47 0 0 0 .275 .03" fill="none" stroke="#C0511D" stroke-width="0.06" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>−</span><svg viewBox="0 0 29.6 54.24" height="54.24" role="img" aria-label="3"><g transform="translate(6 6) scale(32)"><path d="M.07 .18 C.14 0 .5 .02 .5 .26 C.5 .45 .3 .5 .22 .5 C.32 .5 .54 .55 .54 .76 C.54 1 .14 1.03 .06 .86" fill="none" stroke="#C0511D" stroke-width="0.06" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>=</span><div class="box" data-kt="write" data-kt-q="kt1nw7s47" data-kt-answer="7"></div></div>
+    <div class="nline"><svg class="" viewBox="0 0 530 86" width="530" height="86" role="img" aria-label="a number path from 0 to 10" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(29.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.275 .03 A.225 .47 0 0 0 .275 .97 A.225 .47 0 0 0 .275 .03" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="58" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(77.19 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.05 .26 L.25 .04 V.97" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="104" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(121.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.06 .26 C.08 .04 .52 .02 .52 .32 C.52 .6 .1 .74 .06 .97 H.54" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="150" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(167.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.07 .18 C.14 0 .5 .02 .5 .26 C.5 .45 .3 .5 .22 .5 C.32 .5 .54 .55 .54 .76 C.54 1 .14 1.03 .06 .86" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="196" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(212.86 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.38 .03 L.04 .68 H.56" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/><path d="M.38 .03 V.97" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="242" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(259.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.5 .05 H.16 L.11 .44 C.22 .34 .54 .4 .54 .7 C.54 .97 .16 1.04 .06 .89" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="288" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(305.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.45 .06 C.22 .14 .07 .38 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/><path d="M.07 .735 A.22 .235 0 0 0 .51 .735 A.22 .235 0 0 0 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="334" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(351.5 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.04 .05 H.5 L.22 .97" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="380" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(397.18 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.275 .04 A.195 .23 0 0 0 .275 .5 A.195 .23 0 0 0 .275 .04" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/><path d="M.275 .5 A.225 .235 0 0 0 .275 .97 A.225 .235 0 0 0 .275 .5" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="426" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(442.86 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.3 .04 A.24 .27 0 0 0 .3 .58 A.24 .27 0 0 0 .3 .04" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/><path d="M.54 .31 V.97" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="472" y="30" width="46" height="46" fill="#fff" stroke="#16130F" stroke-width="1.6"/><g transform="translate(483.68 39.03)"><g transform="translate(0 0) scale(21.16)"><path d="M.05 .26 L.25 .04 V.97" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(11 0) scale(21.16)"><path d="M.275 .03 A.225 .47 0 0 0 .275 .97 A.225 .47 0 0 0 .275 .03" fill="none" stroke="#C0511D" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g></g><line x1="495" y1="6" x2="495" y2="24" stroke="#16130F" stroke-width="2" stroke-linecap="round"/><path d="M495,29 l-5,-8 h10 z" fill="#16130F"/></svg></div>
+  </div>
+
+  <footer>
+    <span>Set 1 of 2</span>
+    <span class="brand kt-stamp"><svg class="kt-logo" viewBox="6 26 88 70" aria-hidden="true"><path d="M6 30 L94 30 L94 41 L6 41 Z" fill="currentColor"/><path d="M20 41 L31 41 L28 92 L23 92 Z" fill="currentColor"/><path d="M69 41 L80 41 L77 92 L72 92 Z" fill="currentColor"/><path d="M26 72 L74 72 L74 79 L26 79 Z" fill="currentColor"/><path d="M36 48 L62 48 L62 51.4 L36 51.4 Z" fill="currentColor"/><path d="M36 56 L62 56 L62 59.4 L36 59.4 Z" fill="currentColor"/><path d="M36 64 L52 64 L52 67.4 L36 67.4 Z" fill="currentColor"/></svg>Kitchen Table · ktworksheets.com</span>
+    <span>Taking away</span>
+  </footer>
+</div>
+
+<div class="page">
+  <header>
+    <div class="bigletter">&minus;</div>
+    <div class="htext">
+      <h1>Taking Away On Your Own</h1>
+      <p class="sub" data-kt="instruction" data-kt-q="kt1do4py7">No number path this time. Work it out and write the answer.</p>
+    </div>
+    <div class="nameline">Name</div>
+  </header>
+
+  <div class="subrow bare">
+    <div class="eq"><svg viewBox="0 0 38.68 72.72" height="72.72" role="img" aria-label="9"><g transform="translate(6 6) scale(46)"><path d="M.3 .04 A.24 .27 0 0 0 .3 .58 A.24 .27 0 0 0 .3 .04" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.54 .31 V.97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>−</span><svg viewBox="0 0 38.68 72.72" height="72.72" role="img" aria-label="4"><g transform="translate(6 6) scale(46)"><path d="M.38 .03 L.04 .68 H.56" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.38 .03 V.97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>=</span><div class="box" data-kt="write" data-kt-q="kt18u8fwb" data-kt-answer="5"></div></div>
+    
+  </div>
+  <div class="subrow bare">
+    <div class="eq"><svg viewBox="0 0 35.92 72.72" height="72.72" role="img" aria-label="7"><g transform="translate(6 6) scale(46)"><path d="M.04 .05 H.5 L.22 .97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>−</span><svg viewBox="0 0 37.3 72.72" height="72.72" role="img" aria-label="5"><g transform="translate(6 6) scale(46)"><path d="M.5 .05 H.16 L.11 .44 C.22 .34 .54 .4 .54 .7 C.54 .97 .16 1.04 .06 .89" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>=</span><div class="box" data-kt="write" data-kt-q="kt1k1ooq" data-kt-answer="2"></div></div>
+    
+  </div>
+  <div class="subrow bare">
+    <div class="eq"><svg viewBox="0 0 61.22 72.72" height="72.72" role="img" aria-label="10"><g transform="translate(6 6) scale(46)"><path d="M.05 .26 L.25 .04 V.97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(29.92 6) scale(46)"><path d="M.275 .03 A.225 .47 0 0 0 .275 .97 A.225 .47 0 0 0 .275 .03" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>−</span><svg viewBox="0 0 37.3 72.72" height="72.72" role="img" aria-label="6"><g transform="translate(6 6) scale(46)"><path d="M.45 .06 C.22 .14 .07 .38 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.07 .735 A.22 .235 0 0 0 .51 .735 A.22 .235 0 0 0 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>=</span><div class="box" data-kt="write" data-kt-q="kt1fgg0bp" data-kt-answer="4"></div></div>
+    
+  </div>
+  <div class="subrow bare">
+    <div class="eq"><svg viewBox="0 0 37.3 72.72" height="72.72" role="img" aria-label="8"><g transform="translate(6 6) scale(46)"><path d="M.275 .04 A.195 .23 0 0 0 .275 .5 A.195 .23 0 0 0 .275 .04" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.275 .5 A.225 .235 0 0 0 .275 .97 A.225 .235 0 0 0 .275 .5" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>−</span><svg viewBox="0 0 37.3 72.72" height="72.72" role="img" aria-label="2"><g transform="translate(6 6) scale(46)"><path d="M.06 .26 C.08 .04 .52 .02 .52 .32 C.52 .6 .1 .74 .06 .97 H.54" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>=</span><div class="box" data-kt="write" data-kt-q="kt14tzim0" data-kt-answer="6"></div></div>
+    
+  </div>
+  <div class="subrow bare">
+    <div class="eq"><svg viewBox="0 0 37.3 72.72" height="72.72" role="img" aria-label="6"><g transform="translate(6 6) scale(46)"><path d="M.45 .06 C.22 .14 .07 .38 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.07 .735 A.22 .235 0 0 0 .51 .735 A.22 .235 0 0 0 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>−</span><svg viewBox="0 0 37.3 72.72" height="72.72" role="img" aria-label="3"><g transform="translate(6 6) scale(46)"><path d="M.07 .18 C.14 0 .5 .02 .5 .26 C.5 .45 .3 .5 .22 .5 C.32 .5 .54 .55 .54 .76 C.54 1 .14 1.03 .06 .86" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>=</span><div class="box" data-kt="write" data-kt-q="kt1wkwtdj" data-kt-answer="3"></div></div>
+    
+  </div>
+  <div class="subrow bare">
+    <div class="eq"><svg viewBox="0 0 61.22 72.72" height="72.72" role="img" aria-label="10"><g transform="translate(6 6) scale(46)"><path d="M.05 .26 L.25 .04 V.97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(29.92 6) scale(46)"><path d="M.275 .03 A.225 .47 0 0 0 .275 .97 A.225 .47 0 0 0 .275 .03" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>−</span><svg viewBox="0 0 37.3 72.72" height="72.72" role="img" aria-label="8"><g transform="translate(6 6) scale(46)"><path d="M.275 .04 A.195 .23 0 0 0 .275 .5 A.195 .23 0 0 0 .275 .04" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.275 .5 A.225 .235 0 0 0 .275 .97 A.225 .235 0 0 0 .275 .5" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>=</span><div class="box" data-kt="write" data-kt-q="ktn558h3" data-kt-answer="2"></div></div>
+    
+  </div>
+  <div class="subrow bare">
+    <div class="eq"><svg viewBox="0 0 38.68 72.72" height="72.72" role="img" aria-label="9"><g transform="translate(6 6) scale(46)"><path d="M.3 .04 A.24 .27 0 0 0 .3 .58 A.24 .27 0 0 0 .3 .04" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.54 .31 V.97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>−</span><svg viewBox="0 0 35.92 72.72" height="72.72" role="img" aria-label="7"><g transform="translate(6 6) scale(46)"><path d="M.04 .05 H.5 L.22 .97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>=</span><div class="box" data-kt="write" data-kt-q="kt11vub3y" data-kt-answer="2"></div></div>
+    
+  </div>
+
+  <footer>
+    <span>Set 2 of 2</span>
+    <span class="brand kt-stamp"><svg class="kt-logo" viewBox="6 26 88 70" aria-hidden="true"><path d="M6 30 L94 30 L94 41 L6 41 Z" fill="currentColor"/><path d="M20 41 L31 41 L28 92 L23 92 Z" fill="currentColor"/><path d="M69 41 L80 41 L77 92 L72 92 Z" fill="currentColor"/><path d="M26 72 L74 72 L74 79 L26 79 Z" fill="currentColor"/><path d="M36 48 L62 48 L62 51.4 L36 51.4 Z" fill="currentColor"/><path d="M36 56 L62 56 L62 59.4 L36 59.4 Z" fill="currentColor"/><path d="M36 64 L52 64 L52 67.4 L36 67.4 Z" fill="currentColor"/></svg>Kitchen Table · ktworksheets.com</span>
+    <span>Taking away</span>
+  </footer>
+</div>
+
+</body>
+</html>

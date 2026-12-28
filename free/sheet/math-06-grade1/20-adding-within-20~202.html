@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="sheet-kind" content="worksheet">
+<title>Going Through Ten</title>
+<style>
+  @page { size: letter portrait; margin: 0.4in 0.45in; }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  :root {
+    --ink:    #16130F;
+    --muted:  #6B635A;
+    --rule:   #CFC3B2;
+    --guide:  #BCAE9C;
+    --accent: #C0511D;
+    --tint:   #F7EDE4;
+    --slate:  #2E5A78;
+    --tintslate: #E9EFF4;
+    --deep:   #2C4A45;
+    --tintdeep: #ECF1EF;
+  }
+
+  body {
+    font-family: Quicksand, 'URW Gothic', 'Century Gothic', sans-serif;
+    color: #000; background: #fff;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+
+  /* ORDER MATTERS. This generic rule must come BEFORE the @media screen block:
+   * both selectors have the same specificity, so whichever is declared last
+   * wins. With it after, it overrode the screen width and the preview stretched
+   * to the viewport — rows scaled up and pages measured 16in tall. Print was
+   * always fine (@media screen doesn't apply), but the on-screen proof lied. */
+  .page { width: 100%; }
+  .page + .page { page-break-before: always; }
+
+  @media screen {
+    body { padding: 0.4in; background: #ddd; }
+    .page {
+      background: #fff; padding: 0.4in 0.45in;
+      width: 8.5in; min-height: 11in;
+      margin: 0 auto 22px; box-shadow: 0 2px 10px rgba(0,0,0,.3);
+    }
+  }
+
+  header {
+    display: flex; align-items: center; gap: 16px;
+    border-bottom: 3px solid var(--slate); padding-bottom: 7px; margin-bottom: 2px;
+  }
+  .bigletter { font-size: 38pt; font-weight: 700; line-height: 1; letter-spacing: .02em; }
+  .htext { flex: 1; }
+  h1 { font-size: 14pt; font-weight: 700; margin: 0 0 2px; }
+  .sub { font-size: 10pt; color: var(--muted); margin: 0; }
+  .nameline {
+    font-size: 9.5pt; color: var(--muted);
+    border-bottom: 1px solid var(--ink); width: 2in;
+    padding-bottom: 1px; align-self: flex-end;
+  }
+
+  .label { font-size: 11.5pt; font-weight: 700; margin: 9px 0 1px; }
+  .label span { font-weight: 400; font-size: 10pt; color: var(--muted); }
+
+  .row { display: block; width: 100%; height: auto; margin-bottom: .06in; }
+  /* Rows that follow the header directly would otherwise jam against its rule. */
+  header + .row { margin-top: .12in; }
+
+  .words {
+    margin-top: 10px; padding-top: 7px; border-top: 1px solid var(--rule);
+    font-size: 12.5pt;
+    display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap;
+  }
+  .words b { font-size: 14pt; }
+  .words em { font-style: normal; color: var(--muted); }
+
+  /* The wordmark rides in the footer line that was already there — see the note
+     in lib/sheet.js. No height, upright, a size down, and never louder than the
+     two slots it sits between. */
+  .brand { font-style: normal; font-size: 7pt; letter-spacing: .04em;
+    color: var(--accent); align-self: center; }
+
+  footer {
+    margin-top: 7px; font-size: 8.5pt; color: var(--muted);
+    display: flex; justify-content: space-between;
+  }
+
+  .chart { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin-top: 14px; }
+  .cell {
+    border: 2px solid var(--slate); border-radius: 8px; height: 1.35in;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .page.key { background: #fcfcfa; }
+  .page.key header { border-bottom-style: double; border-bottom-width: 3px; }
+  .keylist { font-size: 11pt; line-height: 1.7; }
+  .keylist p { margin: .02in 0; }
+  .keynote { border: 1.5px solid var(--deep); border-radius: 8px; padding: .07in .12in;
+    margin: .1in 0 0; font-size: 10pt; line-height: 1.5; }
+
+  .note { border: 1.5px solid var(--deep); border-radius: 8px; padding: .07in .12in;
+    margin: .06in 0 .1in; font-size: 10pt; color: var(--ink); }
+  .tasknote { border: 1.5px solid var(--deep); border-radius: 8px; padding: .07in .12in;
+    margin: .12in 0 0; font-size: 10.5pt; }
+  svg { display: block; }
+  svg.inline { display: inline-block; vertical-align: middle; }
+
+  .example { border: 2.4px solid var(--slate); border-radius: 9px; padding: .09in .13in;
+    margin-bottom: .12in; }
+  .extitle { font-size: 12pt; font-weight: 700; margin-bottom: .05in; }
+  .exsteps { display: flex; flex-direction: column; gap: .02in; margin-bottom: .06in; }
+  .exstep { font-size: 10.5pt; }
+  .exline { font-size: 13pt; text-align: center; padding-top: .04in;
+    border-top: 1px solid var(--rule); }
+
+  .brow { display: flex; align-items: center; gap: .12in;
+    border-bottom: 1px solid var(--rule); padding: .24in 0; }
+  .beq { display: flex; align-items: center; gap: .07in; flex: 0 0 1.35in; }
+  .beq span, .bans span, .bare span { font-size: 18pt; font-weight: 700; }
+  .bwork { display: flex; align-items: center; gap: .05in; flex-wrap: wrap; }
+  .bar { font-size: 11pt; color: var(--ink); }
+  .bbox { width: .56in; height: .56in; border: 2px solid var(--slate); border-radius: 5px; }
+  .bbox.big { width: .62in; height: .5in; border-width: 2.4px; }
+  .bans { display: flex; align-items: center; gap: .07in; margin-left: auto; }
+
+  .baregrid { display: grid; grid-template-columns: 1fr 1fr; gap: .06in .3in; }
+  .bare { display: flex; align-items: center; gap: .08in;
+    border-bottom: 1px solid var(--rule); padding: .22in 0; }
+  .bare span { font-size: 24pt; }
+  .bare .bbox.big { width: 1in; height: .82in; }
+
+  .nlrow { border-bottom: 1px solid var(--ink); padding: .06in 0; }
+  .nleq { display: flex; align-items: center; gap: .08in; margin-bottom: .02in; }
+  .nleq span { font-size: 18pt; font-weight: 700; }
+
+  .fam { display: flex; align-items: center; gap: .3in;
+    border-bottom: 1px solid var(--rule); padding: .2in 0; }
+  .famtri { flex: 0 0 auto; }
+  .famtri svg { width: 1.9in; height: auto; }
+  .fameqs { display: grid; grid-template-columns: 1fr 1fr; gap: .16in .3in; }
+  .fameq { display: flex; align-items: center; gap: .06in; }
+  .fameq span { font-size: 20pt; font-weight: 700; }
+  .fbox { width: .62in; height: .6in; border: 2px solid var(--slate); border-radius: 5px; }
+
+  .tflist { display: flex; flex-direction: column; }
+  .tfrow { display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--rule); padding: .24in 0; }
+  .tfeq { font-size: 26pt; letter-spacing: .01em; }
+  .tfeq span { font-weight: 700; padding: 0 .04in; }
+  .tfpick { display: flex; gap: .22in; }
+  .tfpick label { display: flex; align-items: center; gap: .1in; font-size: 14pt; }
+  .tfpick i { width: .4in; height: .4in; border: 2px solid var(--slate); border-radius: 4px;
+    display: inline-block; }
+</style>
+<style>
+  .brand.kt-stamp { display: inline-flex; align-items: center; gap: .35em; white-space: nowrap; }
+  .kt-logo { width: 1.3em; height: 1.05em; flex: none; }
+</style><link rel="canonical" href="https://ktworksheets.com/free/math-06-grade1/20-adding-within-20.html">
+</head>
+<body>
+
+<div class="page">
+  <header>
+    <div class="bigletter">9+4</div>
+    <div class="htext">
+      <h1>Going Through Ten</h1>
+      <p class="sub">Fill up to ten first, then add what is left over.</p>
+    </div>
+    <div class="nameline">Name</div>
+  </header>
+
+  <div class="example" data-kt="example" data-kt-q="kt1w9vejy">
+    <div class="extitle">How to bridge: 9 + 4</div>
+    <div class="exsteps">
+      <div class="exstep"><b>1.</b> 9 needs <b>1</b> more to make ten.</div>
+      <div class="exstep"><b>2.</b> Take that 1 from the 4. That leaves <b>3</b>.</div>
+      <div class="exstep"><b>3.</b> So it is 10 and 3 &mdash; and 10 and 3 is <b>13</b>.</div>
+    </div>
+    <div class="exline">9 + 4 &nbsp;&rarr;&nbsp; 9 + <b>1</b> + <b>3</b> &nbsp;&rarr;&nbsp; 10 + 3 &nbsp;=&nbsp; <b>13</b></div>
+  </div>
+  <div class="brow">
+    <div class="beq"><svg viewBox="0 0 34 64.8" height="64.8" role="img" aria-label="6"><g transform="translate(6 6) scale(40)"><path d="M.45 .06 C.22 .14 .07 .38 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.07 .735 A.22 .235 0 0 0 .51 .735 A.22 .235 0 0 0 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>+</span><svg viewBox="0 0 35.2 64.8" height="64.8" role="img" aria-label="9"><g transform="translate(6 6) scale(40)"><path d="M.3 .04 A.24 .27 0 0 0 .3 .58 A.24 .27 0 0 0 .3 .04" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.54 .31 V.97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+    <div class="bwork">
+      <span class="bar">6 needs</span><div class="bbox" data-kt="write" data-kt-q="ktbb7exs" data-kt-answer="4"></div>
+      <span class="bar">to make ten, which leaves</span><div class="bbox" data-kt="write" data-kt-q="ktsc56sk" data-kt-answer="5"></div>
+      <span class="bar">&rarr; 10 +</span><div class="bbox" data-kt="write" data-kt-q="kt1u54tfg" data-kt-answer="5"></div>
+    </div>
+    <div class="bans"><span>=</span><div class="bbox big" data-kt="write" data-kt-q="kt1swzobd" data-kt-answer="15"></div></div>
+  </div>
+  <div class="brow">
+    <div class="beq"><svg viewBox="0 0 35.2 64.8" height="64.8" role="img" aria-label="9"><g transform="translate(6 6) scale(40)"><path d="M.3 .04 A.24 .27 0 0 0 .3 .58 A.24 .27 0 0 0 .3 .04" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.54 .31 V.97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>+</span><svg viewBox="0 0 34 64.8" height="64.8" role="img" aria-label="8"><g transform="translate(6 6) scale(40)"><path d="M.275 .04 A.195 .23 0 0 0 .275 .5 A.195 .23 0 0 0 .275 .04" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.275 .5 A.225 .235 0 0 0 .275 .97 A.225 .235 0 0 0 .275 .5" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+    <div class="bwork">
+      <span class="bar">9 needs</span><div class="bbox" data-kt="write" data-kt-q="kt1t9efs2" data-kt-answer="1"></div>
+      <span class="bar">to make ten, which leaves</span><div class="bbox" data-kt="write" data-kt-q="kt116g946" data-kt-answer="7"></div>
+      <span class="bar">&rarr; 10 +</span><div class="bbox" data-kt="write" data-kt-q="ktyqim0u" data-kt-answer="7"></div>
+    </div>
+    <div class="bans"><span>=</span><div class="bbox big" data-kt="write" data-kt-q="kt1lxw4gr" data-kt-answer="17"></div></div>
+  </div>
+  <div class="brow">
+    <div class="beq"><svg viewBox="0 0 34 64.8" height="64.8" role="img" aria-label="6"><g transform="translate(6 6) scale(40)"><path d="M.45 .06 C.22 .14 .07 .38 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.07 .735 A.22 .235 0 0 0 .51 .735 A.22 .235 0 0 0 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>+</span><svg viewBox="0 0 34 64.8" height="64.8" role="img" aria-label="5"><g transform="translate(6 6) scale(40)"><path d="M.5 .05 H.16 L.11 .44 C.22 .34 .54 .4 .54 .7 C.54 .97 .16 1.04 .06 .89" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+    <div class="bwork">
+      <span class="bar">6 needs</span><div class="bbox" data-kt="write" data-kt-q="kt8q06os" data-kt-answer="4"></div>
+      <span class="bar">to make ten, which leaves</span><div class="bbox" data-kt="write" data-kt-q="kt1e8ytk0" data-kt-answer="1"></div>
+      <span class="bar">&rarr; 10 +</span><div class="bbox" data-kt="write" data-kt-q="kt1pnnxx4" data-kt-answer="1"></div>
+    </div>
+    <div class="bans"><span>=</span><div class="bbox big" data-kt="write" data-kt-q="kt1su602d" data-kt-answer="11"></div></div>
+  </div>
+  <div class="brow">
+    <div class="beq"><svg viewBox="0 0 35.2 64.8" height="64.8" role="img" aria-label="9"><g transform="translate(6 6) scale(40)"><path d="M.3 .04 A.24 .27 0 0 0 .3 .58 A.24 .27 0 0 0 .3 .04" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.54 .31 V.97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>+</span><svg viewBox="0 0 35.2 64.8" height="64.8" role="img" aria-label="9"><g transform="translate(6 6) scale(40)"><path d="M.3 .04 A.24 .27 0 0 0 .3 .58 A.24 .27 0 0 0 .3 .04" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.54 .31 V.97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+    <div class="bwork">
+      <span class="bar">9 needs</span><div class="bbox" data-kt="write" data-kt-q="kt1twp8ub" data-kt-answer="1"></div>
+      <span class="bar">to make ten, which leaves</span><div class="bbox" data-kt="write" data-kt-q="ktvp8ufb" data-kt-answer="8"></div>
+      <span class="bar">&rarr; 10 +</span><div class="bbox" data-kt="write" data-kt-q="ktzuvtwf" data-kt-answer="8"></div>
+    </div>
+    <div class="bans"><span>=</span><div class="bbox big" data-kt="write" data-kt-q="kt1lyljj0" data-kt-answer="18"></div></div>
+  </div>
+  <div class="brow">
+    <div class="beq"><svg viewBox="0 0 34 64.8" height="64.8" role="img" aria-label="8"><g transform="translate(6 6) scale(40)"><path d="M.275 .04 A.195 .23 0 0 0 .275 .5 A.195 .23 0 0 0 .275 .04" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.275 .5 A.225 .235 0 0 0 .275 .97 A.225 .235 0 0 0 .275 .5" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>+</span><svg viewBox="0 0 34 64.8" height="64.8" role="img" aria-label="6"><g transform="translate(6 6) scale(40)"><path d="M.45 .06 C.22 .14 .07 .38 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.07 .735 A.22 .235 0 0 0 .51 .735 A.22 .235 0 0 0 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+    <div class="bwork">
+      <span class="bar">8 needs</span><div class="bbox" data-kt="write" data-kt-q="kt1xg08cf" data-kt-answer="2"></div>
+      <span class="bar">to make ten, which leaves</span><div class="bbox" data-kt="write" data-kt-q="kt1b0humb" data-kt-answer="4"></div>
+      <span class="bar">&rarr; 10 +</span><div class="bbox" data-kt="write" data-kt-q="ktiwttgb" data-kt-answer="4"></div>
+    </div>
+    <div class="bans"><span>=</span><div class="bbox big" data-kt="write" data-kt-q="kt10jkna0" data-kt-answer="14"></div></div>
+  </div>
+  <div class="brow">
+    <div class="beq"><svg viewBox="0 0 34 64.8" height="64.8" role="img" aria-label="8"><g transform="translate(6 6) scale(40)"><path d="M.275 .04 A.195 .23 0 0 0 .275 .5 A.195 .23 0 0 0 .275 .04" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.275 .5 A.225 .235 0 0 0 .275 .97 A.225 .235 0 0 0 .275 .5" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>+</span><svg viewBox="0 0 34 64.8" height="64.8" role="img" aria-label="5"><g transform="translate(6 6) scale(40)"><path d="M.5 .05 H.16 L.11 .44 C.22 .34 .54 .4 .54 .7 C.54 .97 .16 1.04 .06 .89" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+    <div class="bwork">
+      <span class="bar">8 needs</span><div class="bbox" data-kt="write" data-kt-q="kt1wspfa6" data-kt-answer="2"></div>
+      <span class="bar">to make ten, which leaves</span><div class="bbox" data-kt="write" data-kt-q="kt1ghp9b6" data-kt-answer="3"></div>
+      <span class="bar">&rarr; 10 +</span><div class="bbox" data-kt="write" data-kt-q="kthsglkq" data-kt-answer="3"></div>
+    </div>
+    <div class="bans"><span>=</span><div class="bbox big" data-kt="write" data-kt-q="kt10iv87r" data-kt-answer="13"></div></div>
+  </div>
+
+  <footer>
+    <span>6 problems &middot; set 202</span>
+    <span class="brand kt-stamp"><svg class="kt-logo" viewBox="6 26 88 70" aria-hidden="true"><path d="M6 30 L94 30 L94 41 L6 41 Z" fill="currentColor"/><path d="M20 41 L31 41 L28 92 L23 92 Z" fill="currentColor"/><path d="M69 41 L80 41 L77 92 L72 92 Z" fill="currentColor"/><path d="M26 72 L74 72 L74 79 L26 79 Z" fill="currentColor"/><path d="M36 48 L62 48 L62 51.4 L36 51.4 Z" fill="currentColor"/><path d="M36 56 L62 56 L62 59.4 L36 59.4 Z" fill="currentColor"/><path d="M36 64 L52 64 L52 67.4 L36 67.4 Z" fill="currentColor"/></svg>Kitchen Table · ktworksheets.com</span>
+    <span>Within 20</span>
+  </footer>
+</div>
+
+<div class="page">
+  <header>
+    <div class="bigletter">&#9998;</div>
+    <div class="htext">
+      <h1>Going Through Ten &mdash; On Your Own</h1>
+      <p class="sub">Same method, no boxes. Say the ten step out loud if it helps.</p>
+    </div>
+    <div class="nameline">Name</div>
+  </header>
+
+  <div class="baregrid">
+    <div class="bare"><svg viewBox="0 0 35.92 72.72" height="72.72" role="img" aria-label="7"><g transform="translate(6 6) scale(46)"><path d="M.04 .05 H.5 L.22 .97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>+</span><svg viewBox="0 0 37.3 72.72" height="72.72" role="img" aria-label="6"><g transform="translate(6 6) scale(46)"><path d="M.45 .06 C.22 .14 .07 .38 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.07 .735 A.22 .235 0 0 0 .51 .735 A.22 .235 0 0 0 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>=</span><div class="bbox big" data-kt="write" data-kt-q="ktbe0wib" data-kt-answer="13"></div></div>
+    <div class="bare"><svg viewBox="0 0 35.92 72.72" height="72.72" role="img" aria-label="7"><g transform="translate(6 6) scale(46)"><path d="M.04 .05 H.5 L.22 .97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>+</span><svg viewBox="0 0 38.68 72.72" height="72.72" role="img" aria-label="9"><g transform="translate(6 6) scale(46)"><path d="M.3 .04 A.24 .27 0 0 0 .3 .58 A.24 .27 0 0 0 .3 .04" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.54 .31 V.97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>=</span><div class="bbox big" data-kt="write" data-kt-q="ktbe0wie" data-kt-answer="16"></div></div>
+    <div class="bare"><svg viewBox="0 0 37.3 72.72" height="72.72" role="img" aria-label="6"><g transform="translate(6 6) scale(46)"><path d="M.45 .06 C.22 .14 .07 .38 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.07 .735 A.22 .235 0 0 0 .51 .735 A.22 .235 0 0 0 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>+</span><svg viewBox="0 0 35.92 72.72" height="72.72" role="img" aria-label="7"><g transform="translate(6 6) scale(46)"><path d="M.04 .05 H.5 L.22 .97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>=</span><div class="bbox big" data-kt="write" data-kt-q="ktbe0vo3" data-kt-answer="13"></div></div>
+    <div class="bare"><svg viewBox="0 0 38.68 72.72" height="72.72" role="img" aria-label="9"><g transform="translate(6 6) scale(46)"><path d="M.3 .04 A.24 .27 0 0 0 .3 .58 A.24 .27 0 0 0 .3 .04" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.54 .31 V.97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>+</span><svg viewBox="0 0 37.3 72.72" height="72.72" role="img" aria-label="2"><g transform="translate(6 6) scale(46)"><path d="M.06 .26 C.08 .04 .52 .02 .52 .32 C.52 .6 .1 .74 .06 .97 H.54" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>=</span><div class="bbox big" data-kt="write" data-kt-q="ktbe0y6p" data-kt-answer="11"></div></div>
+    <div class="bare"><svg viewBox="0 0 37.3 72.72" height="72.72" role="img" aria-label="6"><g transform="translate(6 6) scale(46)"><path d="M.45 .06 C.22 .14 .07 .38 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.07 .735 A.22 .235 0 0 0 .51 .735 A.22 .235 0 0 0 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>+</span><svg viewBox="0 0 37.3 72.72" height="72.72" role="img" aria-label="6"><g transform="translate(6 6) scale(46)"><path d="M.45 .06 C.22 .14 .07 .38 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.07 .735 A.22 .235 0 0 0 .51 .735 A.22 .235 0 0 0 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>=</span><div class="bbox big" data-kt="write" data-kt-q="ktbe0vo2" data-kt-answer="12"></div></div>
+    <div class="bare"><svg viewBox="0 0 35.92 72.72" height="72.72" role="img" aria-label="7"><g transform="translate(6 6) scale(46)"><path d="M.04 .05 H.5 L.22 .97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>+</span><svg viewBox="0 0 37.3 72.72" height="72.72" role="img" aria-label="5"><g transform="translate(6 6) scale(46)"><path d="M.5 .05 H.16 L.11 .44 C.22 .34 .54 .4 .54 .7 C.54 .97 .16 1.04 .06 .89" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>=</span><div class="bbox big" data-kt="write" data-kt-q="ktbe0wia" data-kt-answer="12"></div></div>
+    <div class="bare"><svg viewBox="0 0 38.68 72.72" height="72.72" role="img" aria-label="9"><g transform="translate(6 6) scale(46)"><path d="M.3 .04 A.24 .27 0 0 0 .3 .58 A.24 .27 0 0 0 .3 .04" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.54 .31 V.97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>+</span><svg viewBox="0 0 37.3 72.72" height="72.72" role="img" aria-label="6"><g transform="translate(6 6) scale(46)"><path d="M.45 .06 C.22 .14 .07 .38 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.07 .735 A.22 .235 0 0 0 .51 .735 A.22 .235 0 0 0 .07 .735" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>=</span><div class="bbox big" data-kt="write" data-kt-q="ktbe0y6t" data-kt-answer="15"></div></div>
+    <div class="bare"><svg viewBox="0 0 38.68 72.72" height="72.72" role="img" aria-label="9"><g transform="translate(6 6) scale(46)"><path d="M.3 .04 A.24 .27 0 0 0 .3 .58 A.24 .27 0 0 0 .3 .04" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.54 .31 V.97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>+</span><svg viewBox="0 0 37.3 72.72" height="72.72" role="img" aria-label="3"><g transform="translate(6 6) scale(46)"><path d="M.07 .18 C.14 0 .5 .02 .5 .26 C.5 .45 .3 .5 .22 .5 C.32 .5 .54 .55 .54 .76 C.54 1 .14 1.03 .06 .86" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>=</span><div class="bbox big" data-kt="write" data-kt-q="ktbe0y6q" data-kt-answer="12"></div></div>
+    <div class="bare"><svg viewBox="0 0 37.3 72.72" height="72.72" role="img" aria-label="8"><g transform="translate(6 6) scale(46)"><path d="M.275 .04 A.195 .23 0 0 0 .275 .5 A.195 .23 0 0 0 .275 .04" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.275 .5 A.225 .235 0 0 0 .275 .97 A.225 .235 0 0 0 .275 .5" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>+</span><svg viewBox="0 0 38.68 72.72" height="72.72" role="img" aria-label="4"><g transform="translate(6 6) scale(46)"><path d="M.38 .03 L.04 .68 H.56" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.38 .03 V.97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>=</span><div class="bbox big" data-kt="write" data-kt-q="ktbe0xci" data-kt-answer="12"></div></div>
+    <div class="bare"><svg viewBox="0 0 35.92 72.72" height="72.72" role="img" aria-label="7"><g transform="translate(6 6) scale(46)"><path d="M.04 .05 H.5 L.22 .97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>+</span><svg viewBox="0 0 37.3 72.72" height="72.72" role="img" aria-label="8"><g transform="translate(6 6) scale(46)"><path d="M.275 .04 A.195 .23 0 0 0 .275 .5 A.195 .23 0 0 0 .275 .04" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.275 .5 A.225 .235 0 0 0 .275 .97 A.225 .235 0 0 0 .275 .5" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>=</span><div class="bbox big" data-kt="write" data-kt-q="ktbe0wid" data-kt-answer="15"></div></div>
+    <div class="bare"><svg viewBox="0 0 35.92 72.72" height="72.72" role="img" aria-label="7"><g transform="translate(6 6) scale(46)"><path d="M.04 .05 H.5 L.22 .97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>+</span><svg viewBox="0 0 38.68 72.72" height="72.72" role="img" aria-label="4"><g transform="translate(6 6) scale(46)"><path d="M.38 .03 L.04 .68 H.56" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M.38 .03 V.97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>=</span><div class="bbox big" data-kt="write" data-kt-q="ktbe0wi9" data-kt-answer="11"></div></div>
+    <div class="bare"><svg viewBox="0 0 35.92 72.72" height="72.72" role="img" aria-label="7"><g transform="translate(6 6) scale(46)"><path d="M.04 .05 H.5 L.22 .97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>+</span><svg viewBox="0 0 35.92 72.72" height="72.72" role="img" aria-label="7"><g transform="translate(6 6) scale(46)"><path d="M.04 .05 H.5 L.22 .97" fill="none" stroke="#C0511D" stroke-width="0.05" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>=</span><div class="bbox big" data-kt="write" data-kt-q="ktbe0wic" data-kt-answer="14"></div></div>
+  </div>
+
+  <footer>
+    <span>12 problems &middot; set 202</span>
+    <span class="brand kt-stamp"><svg class="kt-logo" viewBox="6 26 88 70" aria-hidden="true"><path d="M6 30 L94 30 L94 41 L6 41 Z" fill="currentColor"/><path d="M20 41 L31 41 L28 92 L23 92 Z" fill="currentColor"/><path d="M69 41 L80 41 L77 92 L72 92 Z" fill="currentColor"/><path d="M26 72 L74 72 L74 79 L26 79 Z" fill="currentColor"/><path d="M36 48 L62 48 L62 51.4 L36 51.4 Z" fill="currentColor"/><path d="M36 56 L62 56 L62 59.4 L36 59.4 Z" fill="currentColor"/><path d="M36 64 L52 64 L52 67.4 L36 67.4 Z" fill="currentColor"/></svg>Kitchen Table · ktworksheets.com</span>
+    <span>Within 20</span>
+  </footer>
+</div>
+
+</body>
+</html>

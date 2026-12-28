@@ -179,18 +179,10 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em;line-height:1.02;margin:0}
 /* the app */
 .app{padding:6rem 0}
 .app h2{font-size:clamp(2.2rem,6vw,4.8rem);max-width:15ch;margin:.8rem 0 2.5rem}
-.appgrid{display:grid;grid-template-columns:19rem 1fr;gap:2.5rem;align-items:start}
-.vid{position:relative}
-.vid video{width:100%;aspect-ratio:9/16;object-fit:contain;border:3px solid var(--ink);border-radius:1.6rem;background:var(--ground);display:block;box-shadow:var(--sh) var(--sh) 0 var(--ink)}
-.play{position:absolute;left:50%;bottom:9%;margin-left:-2.4rem;width:4.8rem;height:4.8rem;border-radius:50%;border:3px solid var(--ink);background:var(--paper);cursor:pointer;display:grid;place-items:center;box-shadow:5px 5px 0 var(--ink)}
-.play:after{content:"";border-style:solid;border-width:.9rem 0 .9rem 1.5rem;border-color:transparent transparent transparent var(--ink);margin-left:.35rem}
-.vid.playing .play{display:none}
-/* expanded: the whole portrait video on black, not zoomed to fill a wide screen, and none of the card styling */
-.vid video:fullscreen{object-fit:contain;border:0!important;border-radius:0;box-shadow:none!important;background:#000;aspect-ratio:auto}
-.vid video:-webkit-full-screen{object-fit:contain;border:0!important;border-radius:0;box-shadow:none!important;background:#000;aspect-ratio:auto}
-.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6rem}
 .shots figure{margin:0}
-.shots img{border:3px solid var(--ink);border-radius:1rem;width:100%}
+.shots img{border:3px solid var(--ink);border-radius:1rem;width:100%;height:auto}
+.shots figure{max-width:17rem}
 .shots figcaption{font-size:.84rem;color:var(--muted);margin-top:.5rem;line-height:1.3}
 .shots b{display:block;color:var(--ink);font-size:.95rem}
 .getit{display:flex;gap:1.2rem;align-items:center;margin-top:2rem;padding-top:1.6rem;border-top:3px solid var(--ink)}
@@ -289,8 +281,6 @@ h1 em,h2 em{font-style:italic;font-weight:600;color:var(--teal)}
 .mini{border:1px solid var(--edge);border-radius:.4rem}
 .mini .hd{border-bottom-color:var(--accent)}
 .name{border:2px solid var(--ink);border-radius:.7rem}
-.vid video{border:2px solid var(--ink);box-shadow:var(--soft)}
-.play{border:2px solid var(--ink);box-shadow:var(--soft)}
 .shots img{border:2px solid var(--ink)}
 .getit{border-top:1px solid var(--edge)}
 .getit .qr{border:1px solid var(--edge);border-radius:.5rem}
@@ -310,9 +300,21 @@ html.dusk .points i,html.dusk .st.act .num,html.dusk .ticks i.on,html.dusk .btn.
 html.dusk .btn.on{border-color:#1F6F66}
 html.dusk .shots b{color:inherit}
 html.dusk .sheet,html.dusk .stack a,html.dusk .row a,html.dusk .tile img,html.dusk .lookgrid>a img{border-color:#0000}
-html.dusk .phone,html.dusk .shots img,html.dusk .vid video{border-color:#F3EADB}
+html.dusk .phone,html.dusk .shots img{border-color:#F3EADB}
 html.dusk .pbody{border-color:#22201C}
 html.dusk .close h2 em{color:#fff}
+/* the workbooks, high up: covers you can scroll along */
+.books{padding:4rem 0 6rem}
+.books h2{font-size:clamp(2.2rem,5.6vw,4.4rem);margin:.8rem 0 .8rem}
+.books p{color:var(--muted);max-width:36rem;margin:0}
+.books h2 em,.app h2 em{display:inline-block}
+.app h2{max-width:none}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(8.4rem,13vw,11.5rem);gap:1.3rem;overflow-x:auto;scroll-snap-type:x proximity;
+  padding:2rem max(1.25rem,calc((100vw - 74rem)/2 + 1.25rem)) 1.8rem;scroll-padding-left:max(1.25rem,calc((100vw - 74rem)/2 + 1.25rem))}
+.strip a{text-decoration:none;scroll-snap-align:start}
+.strip img{width:100%;height:auto;border-radius:3px;box-shadow:0 14px 24px -14px rgba(70,48,14,.5),0 1px 3px rgba(70,48,14,.18);transition:transform .25s ease,box-shadow .25s ease}
+.strip a:hover img{transform:translateY(-4px);box-shadow:var(--soft)}
+.strip b{display:block;margin-top:.7rem;font-size:.95rem;line-height:1.25}
 /* what a sheet looks like */
 .look{padding:6rem 0}
 .look h2{font-size:clamp(2.2rem,5.6vw,4.4rem);max-width:15ch;margin:.8rem 0 2.5rem}
@@ -342,11 +344,10 @@ html.dusk .close h2 em{color:#fff}
   .stack{width:min(15.5rem,58vw)}
   .stats{grid-template-columns:repeat(2,1fr);padding:0 1.25rem}
   .stats div:nth-child(3){border-left-width:3px}.stats div:nth-child(n+3){border-top-width:0}
-  .two,.appgrid{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
   .sums{grid-template-columns:repeat(2,1fr);font-size:1.05rem}
   .sums div{white-space:nowrap}
   .card{padding:1.3rem 1.1rem 1.5rem}
-  .vid{max-width:17rem;margin:0 auto}
   .shots,.grid4{grid-template-columns:repeat(2,1fr)}
   .grid3{grid-template-columns:repeat(2,1fr)}
   .grid3.books5{grid-template-columns:repeat(2,1fr)}
@@ -379,7 +380,7 @@ html.dusk .close h2 em{color:#fff}
       <a class="badge" href="https://play.google.com/store/apps/details?id=com.wilcodes.kitchentable" aria-label="Get it on Google Play"><img src="/homeimg/google-play-badge.png" alt="Get it on Google Play"></a>
       <a class="btn primary" href="/free/">Browse the free worksheets</a>
     </div>
-    <p class="fine">Free to download, with the first two worksheets of every pack free.</p>
+    <p class="fine">Free to download. The start of every workbook and the first two worksheets of every pack are free.</p>
   </div>
   <div class="fan" id="fan">
     <div class="sheet s0"><img src="/homeimg/sheets/science-00-field-guide.jpg" alt="A field guide worksheet about dog breeds"></div>
@@ -390,16 +391,44 @@ html.dusk .close h2 em{color:#fff}
   </div>
 </section>
 
+<!-- THE WORKBOOKS (2026-12-27): make-site.js fills the covers from the app's own books -->
+<section class="books" id="workbooks">
+  <div class="wrap"><span class="tab rv">Start with a workbook</span>
+  <h2 class="rv">Find their grade. <em>Open the book.</em></h2>
+  <p class="rv">80 workbooks, pre-K to grade 8. See what is inside each one, and print the free pages.</p></div>
+  <div class="strip rv" tabindex="0" aria-label="Workbooks by grade">
+      <a href="/books/math-04-05.html"><img src="/books/covers/math-04-05.jpg" alt="Pre-K and Kindergarten Math Workbook, front cover" width="190" height="246" loading="lazy"><b>Pre-K and Kindergarten Math</b></a>
+      <a href="/books/english-04-prek.html"><img src="/books/covers/english-04-prek.jpg" alt="Pre-K Handwriting and Phonics Workbook, front cover" width="190" height="246" loading="lazy"><b>Pre-K Handwriting and Phonics</b></a>
+      <a href="/books/math-06-grade1.html"><img src="/books/covers/math-06-grade1.jpg" alt="Grade 1 Math Workbook, front cover" width="190" height="246" loading="lazy"><b>Grade 1 Math</b></a>
+      <a href="/books/english-06.html"><img src="/books/covers/english-06.jpg" alt="Grade 1 Language Arts Workbook, front cover" width="190" height="246" loading="lazy"><b>Grade 1 Language Arts</b></a>
+      <a href="/books/math-07-grade2.html"><img src="/books/covers/math-07-grade2.jpg" alt="Grade 2 Math Workbook, front cover" width="190" height="246" loading="lazy"><b>Grade 2 Math</b></a>
+      <a href="/books/english-07.html"><img src="/books/covers/english-07.jpg" alt="Grade 2 Language Arts Workbook, front cover" width="190" height="246" loading="lazy"><b>Grade 2 Language Arts</b></a>
+      <a href="/books/math-08-grade3.html"><img src="/books/covers/math-08-grade3.jpg" alt="Grade 3 Math Workbook, front cover" width="190" height="246" loading="lazy"><b>Grade 3 Math</b></a>
+      <a href="/books/english-08-cursive.html"><img src="/books/covers/english-08-cursive.jpg" alt="Grade 3 Cursive Handwriting Workbook, front cover" width="190" height="246" loading="lazy"><b>Grade 3 Cursive Handwriting</b></a>
+      <a href="/books/math-09-grade4.html"><img src="/books/covers/math-09-grade4.jpg" alt="Grade 4 Math Workbook, front cover" width="190" height="246" loading="lazy"><b>Grade 4 Math</b></a>
+      <a href="/books/english-09-grade4-daily-language.html"><img src="/books/covers/english-09-grade4-daily-language.jpg" alt="Grade 4 Daily Language Review Workbook, front cover" width="190" height="246" loading="lazy"><b>Grade 4 Daily Language Review</b></a>
+      <a href="/books/math-10-grade5.html"><img src="/books/covers/math-10-grade5.jpg" alt="Grade 5 Math Workbook, front cover" width="190" height="246" loading="lazy"><b>Grade 5 Math</b></a>
+      <a href="/books/english-10.html"><img src="/books/covers/english-10.jpg" alt="Grade 5 Language Arts Workbook, front cover" width="190" height="246" loading="lazy"><b>Grade 5 Language Arts</b></a>
+      <a href="/books/math-11-grade6.html"><img src="/books/covers/math-11-grade6.jpg" alt="Grade 6 Math Workbook, front cover" width="190" height="246" loading="lazy"><b>Grade 6 Math</b></a>
+      <a href="/books/english-11-comprehension.html"><img src="/books/covers/english-11-comprehension.jpg" alt="Grade 6 Reading Comprehension Workbook, front cover" width="190" height="246" loading="lazy"><b>Grade 6 Reading Comprehension</b></a>
+      <a href="/books/math-12-grade7.html"><img src="/books/covers/math-12-grade7.jpg" alt="Grade 7 Math Workbook, front cover" width="190" height="246" loading="lazy"><b>Grade 7 Math</b></a>
+      <a href="/books/english-12.html"><img src="/books/covers/english-12.jpg" alt="Grade 7 Language Arts Workbook, front cover" width="190" height="246" loading="lazy"><b>Grade 7 Language Arts</b></a>
+      <a href="/books/math-13-grade8.html"><img src="/books/covers/math-13-grade8.jpg" alt="Grade 8 Math Workbook, front cover" width="190" height="246" loading="lazy"><b>Grade 8 Math</b></a>
+      <a href="/books/english-13.html"><img src="/books/covers/english-13.jpg" alt="Grade 8 Language Arts Workbook, front cover" width="190" height="246" loading="lazy"><b>Grade 8 Language Arts</b></a>
+  </div>
+  <div class="wrap"><a class="btn rv" href="/free/">See all 80 workbooks</a></div>
+</section>
+
 <!-- 1 · ONE PAGE, START TO FINISH: pinned while a page goes from phone to printer to table -->
 <section class="scene" id="trip" aria-label="How it works">
   <div class="pin">
-    <div class="triphead"><span class="tab">How it works</span><h2 id="triph">Pick a page.</h2></div>
+    <div class="triphead"><span class="tab">How it works</span><h2 id="triph">Pick a book.</h2></div>
     <div class="wrap stations">
-      <div class="st act"><div class="box"><div class="phone"><img src="/home/app-4-shelf.jpg" alt="The app's shelf of subjects"></div></div>
-        <i class="num" style="font-style:normal">1</i><b>Pick a page</b><span>Every subject in the order it is taught, or ask for a week at their age.</span></div>
-      <div class="st"><div class="box"><div class="printer" id="printer"><div class="pslot"><img src="/homeimg/sheets/math-08-grade3.jpg" alt=""></div><div class="pbody"></div></div></div>
-        <i class="num" style="font-style:normal">2</i><b>Print it</b><span>Tap Print and pick your printer. That is the whole of it.</span></div>
-      <div class="st"><div class="box"><div class="table" id="table"><div class="chair l"></div><div class="chair r"></div><div class="ttop"></div><img class="landed" src="/homeimg/sheets/math-08-grade3.jpg" alt=""><img class="tpencil" src="/homeimg/pencil.png" alt=""><div class="pencil"></div></div></div>
+      <div class="st act"><div class="box"><div class="phone"><img src="/home/app-books.jpg" alt="The app's books, with the next pages ready to print"></div></div>
+        <i class="num" style="font-style:normal">1</i><b>Pick a book</b><span>Tell it their age and the workbooks for their grade are waiting.</span></div>
+      <div class="st"><div class="box"><div class="printer" id="printer"><div class="pslot"><img src="/homeimg/sheets/math-06-grade1.jpg" alt=""></div><div class="pbody"></div></div></div>
+        <i class="num" style="font-style:normal">2</i><b>Print tonight’s pages</b><span>About five pages, always whole topics. The bookmark moves on for next time.</span></div>
+      <div class="st"><div class="box"><div class="table" id="table"><div class="chair l"></div><div class="chair r"></div><div class="ttop"></div><img class="landed" src="/homeimg/sheets/math-06-grade1.jpg" alt=""><img class="tpencil" src="/homeimg/pencil.png" alt=""><div class="pencil"></div></div></div>
         <i class="num" style="font-style:normal">3</i><b>Pull up a chair</b><span>The page is the reason to sit down together.</span></div>
     </div>
   </div>
@@ -477,35 +506,29 @@ html.dusk .close h2 em{color:#fff}
 
 <section class="app" id="getapp"><div class="wrap">
   <span class="tab rv">The app</span>
-  <h2 class="rv">The whole shelf in your pocket.</h2>
-  <div class="appgrid">
-    <div class="vid rv" id="vid">
-      <video src="/ad.mp4" poster="/ad-poster.jpg" playsinline preload="none" aria-label="A 45-second video of the app on a phone, with a voiceover"></video>
-      <button class="play" type="button" aria-label="Play the video, with sound"></button>
-    </div>
-    <div class="rv">
+  <h2 class="rv">Pick a book. <em>It keeps your place.</em></h2>
+  <div class="rv">
       <div class="shots">
-        <figure><img src="/home/app-1-today.jpg" alt="The app: today's page" loading="lazy"><figcaption><b>Today</b>Tonight's page, ready to print</figcaption></figure>
-        <figure><img src="/home/app-2-make-name.jpg" alt="The app: name tracing" loading="lazy"><figcaption><b>Name tracing</b>Type a name, print it to trace</figcaption></figure>
-        <figure><img src="/home/app-3-week.jpg" alt="The app: a week" loading="lazy"><figcaption><b>A week</b>Five sheets, one print job</figcaption></figure>
-        <figure><img src="/home/app-4-shelf.jpg" alt="The app: the shelf" loading="lazy"><figcaption><b>The shelf</b>Every subject, sorted by age</figcaption></figure>
+        <figure><img src="/home/app-books.jpg" alt="The app: books for a six-year-old, and a button that prints the next 5 pages" loading="lazy" width="480" height="1043"><figcaption><b>Pick a book</b>80 workbooks, sorted by age</figcaption></figure>
+        <figure><img src="/home/app-book.jpg" alt="The app: the Grade 1 Math workbook, with tonight's pages next" loading="lazy" width="480" height="1043"><figcaption><b>Print tonight’s pages</b>About five, always whole topics</figcaption></figure>
+        <figure><img src="/home/app-bookmark.jpg" alt="The app: the contents, with printed topics ticked and the bookmark on the next one" loading="lazy" width="480" height="1043"><figcaption><b>A bookmark in each</b>It moves on when you print</figcaption></figure>
+        <figure><img src="/home/app-name.jpg" alt="The app: name tracing" loading="lazy" width="480" height="1043"><figcaption><b>Name tracing</b>Type a name, print it to trace</figcaption></figure>
       </div>
       <div class="getit">
         <a class="qr" href="https://apps.apple.com/app/kitchen-table-worksheets/id6817992308" aria-label="QR code for the App Store"><img src="/homeimg/qr-ios.svg" alt=""></a>
-        <div><b>On the App Store and Google Play</b><span>iPhone, iPad and Android. Free to download, with the first two worksheets of every pack free.</span>
+        <div><b>On the App Store and Google Play</b><span>iPhone, iPad and Android. Free to download. The start of every workbook and the first two worksheets of every pack are free.</span>
           <a class="badge" style="height:3rem" href="https://apps.apple.com/app/kitchen-table-worksheets/id6817992308" aria-label="Download on the App Store"><img src="/homeimg/app-store-badge.svg" alt="Download on the App Store"></a>
       <a class="badge" style="height:3rem" href="https://play.google.com/store/apps/details?id=com.wilcodes.kitchentable" aria-label="Get it on Google Play"><img src="/homeimg/google-play-badge.png" alt="Get it on Google Play"></a></div>
       </div>
-    </div>
   </div>
 </div></section>
 
 <section class="free"><div class="wrap">
   <span class="tab rv">Free, right now</span>
-  <h2 class="rv">346 free printables.</h2>
-  <p class="rv">No account, no email, no watermark. The first two of every pack and two from every kind of coloring page, pre-K to grade 8.</p>
+  <h2 class="rv">357 free printables.</h2>
+  <p class="rv">No account, no email, no watermark. The first two of every pack, a few more, and two from every kind of coloring page, pre-K to grade 8.</p>
   <div class="grid4" id="freegrid"></div>
-  <a class="btn primary rv" href="/free/">Browse all 346</a>
+  <a class="btn primary rv" href="/free/">Browse all 357</a>
 </div></section>
 
 <section class="free" style="padding-top:2rem"><div class="wrap">
@@ -519,7 +542,7 @@ html.dusk .close h2 em{color:#fff}
 <section class="nots"><div class="wrap">
   <span class="tab rv">What it does not do</span>
   <div class="grid3">
-    <div class="paper rv"><h3>No account.</h3><p>Not yours, not your child's. A first name and an age if you want suggestions, and it never leaves the phone.</p></div>
+    <div class="paper rv"><h3>No account.</h3><p>Not yours, not your child's. A first name and an age if you want suggestions, and it stays on the phone, unless you turn on Family sharing.</p></div>
     <div class="paper rv"><h3>No ads, no tracking.</h3><p>The app has no analytics and no advertising. It goes online to check a purchase, to check for an update, and for Family sharing if you turn that on. <a href="/privacy.html">The privacy page</a> says what each one sends.</p></div>
     <div class="paper rv"><h3>Nothing counts you.</h3><p>No streak, no badge, no calendar of the days you missed.</p></div>
   </div>
@@ -610,11 +633,6 @@ html.dusk .close h2 em{color:#fff}
     $('#trace').innerHTML=h}
   $('#name').addEventListener('input',trace);trace();
 
-  /* video: plays with sound when asked */
-  (function(){var w=$('#vid'),v=w.querySelector('video'),b=w.querySelector('.play');
-    b.addEventListener('click',function(){w.classList.add('playing');v.controls=true;v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){})});
-    v.addEventListener('ended',function(){w.classList.remove('playing');v.controls=false;v.load()})})();
-
   /* reveal on enter */
   if('IntersectionObserver' in window&&!still){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});
     $$('.rv').forEach(function(e){io.observe(e)})}else $$('.rv').forEach(function(e){e.classList.add('in')});
@@ -630,7 +648,7 @@ html.dusk .close h2 em{color:#fff}
     f.addEventListener('pointerup',up);f.addEventListener('pointercancel',up)});
 
   /* scroll engine */
-  var trip=$('#trip'),ages=$('#ages'),sts=$$('.st'),stackA=$$('#stack a'),ticks=$$('#ticks i'),TITLES=['Pick a page.','Print it.','Pull up a chair.'],lastAge=-1,lastStep=-1;
+  var trip=$('#trip'),ages=$('#ages'),sts=$$('.st'),stackA=$$('#stack a'),ticks=$$('#ticks i'),TITLES=['Pick a book.','Print tonight’s pages.','Pull up a chair.'],lastAge=-1,lastStep=-1;
   function prog(el){var r=el.getBoundingClientRect();return clamp(-r.top/(r.height-window.innerHeight),0,1)}
   function ease(t){return 1-Math.pow(1-t,3)}
   function frame(){

@@ -11,9 +11,34 @@ if(v.length===2&&g.indexOf(v[0])>=0&&t.indexOf(v[1])>=0)paint(v[0],v[1]);else wi
 if(!('IntersectionObserver' in window)){return;}
 var o=new IntersectionObserver(function(es){es.forEach(function(e){
 if(e.isIntersecting){e.target.classList.add('in');o.unobserve(e.target);}});},{threshold:.35});
-a.forEach(function(el){el.classList.remove('in');o.observe(el);});})();window.ktPrint=function(id){var f=document.getElementById('f-'+id);
-if(!f||!f.contentWindow)return true;try{f.contentWindow.focus();f.contentWindow.print();
-return false;}catch(e){return true;}};
+a.forEach(function(el){el.classList.remove('in');o.observe(el);});})();window.ktPhone=(function(){
+var n=navigator,is=/iPhone|iPad|iPod/.test(n.userAgent)||(n.platform==='MacIntel'&&n.maxTouchPoints>1),kept={};
+if(is)document.documentElement.className+=' onphone';
+function get(u){if(!kept[u]){kept[u]=fetch(u).then(function(r){if(!r.ok)throw new Error('no PDF');return r.blob();});
+kept[u].catch(function(){delete kept[u];});}return kept[u];}
+function print(u,name,b,otherwise){var was=b&&b.textContent,t=setTimeout(function(){if(b)b.textContent='One moment\u2026';},300);
+function back(){clearTimeout(t);if(b)b.textContent=was;}
+return get(u).then(function(x){back();
+var f=new File([x],(String(name||'').replace(/[^\w ,.()'-]+/g,' ').replace(/\s+/g,' ').trim()||'Worksheet')+'.pdf',{type:'application/pdf'});
+if(!n.canShare||!n.canShare({files:[f]})){location.href=u;return;}
+return n.share({files:[f]}).catch(function(e){
+/* closed the list, or tapped twice: nothing to do. Anything else: show the PDF itself. */
+if(e.name!=='AbortError'&&e.name!=='InvalidStateError')location.href=u;});
+},function(){back();otherwise();});}
+return {is:is,get:get,print:print};})();
+window.ktPrint=function(id){var f=document.getElementById('f-'+id);
+if(!f||!f.contentWindow)return true;
+function here(){try{f.contentWindow.focus();f.contentWindow.print();return false;}catch(e){return true;}}
+var u=ktPdf(f);if(!ktPhone.is||!u)return here();
+ktPhone.print(u,f.title,document.querySelector('a.btn.primary[onclick*=ktPrint]'),here);return false;};
+/* the PDF of the sheet in the frame now, or '' */
+window.ktPdf=function(f){var s=f&&f.getAttribute('src')||'';return /\/sheet\/.*\.html$/.test(s)?s.replace(/html$/,'pdf'):'';};
+/* every link to the sheet follows the frame; on an iPhone the plain sheet is its PDF, which prints right */
+window.ktLinks=function(f){var u=ktPdf(f),a=document.querySelectorAll('a.btn,a.ktpdf');if(!u)return;
+for(var i=0;i<a.length;i++)if(/\/sheet\//.test(a[i].getAttribute('href')))
+{a[i].setAttribute('href',ktPhone.is||a[i].className==='ktpdf'?u:f.getAttribute('src'));
+if(ktPhone.is)a[i].removeAttribute('target');}   /* some apps' browsers ignore a link to a new tab */
+if(ktPhone.is)ktPhone.get(u).catch(function(){});};
 /*
  * The homepage picker. Holds the current ring so "another" can walk it, and
  * keeps the Print and Open links pointing at whatever is on screen — a print
@@ -42,7 +67,8 @@ for(var i=0;i<b.length;i++){b[i].style.setProperty('--k',(b[i].clientWidth/892.8
 window.ktRoll=function(id){var f=document.getElementById('f-'+id);if(!f)return false;
 var r=(f.getAttribute('data-ring')||'').split('|').filter(Boolean);if(r.length<2)return false;
 var i=(r.indexOf(f.getAttribute('src'))+1)%r.length;f.setAttribute('src',r[i]);
-var p=document.querySelector('a.btn.primary');if(p)p.setAttribute('href',r[i]);return false;};
+ktLinks(f);return false;};
+(function(){var f=document.querySelectorAll('.paper iframe[data-ring]');if(f.length===1)ktLinks(f[0]);})();
 ktFit();if(window.ResizeObserver){var ro=new ResizeObserver(ktFit);
 var ps=document.querySelectorAll('.paper');for(var i=0;i<ps.length;i++)ro.observe(ps[i]);}
 else{window.addEventListener('resize',ktFit);}

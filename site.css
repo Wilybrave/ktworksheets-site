@@ -362,6 +362,9 @@
     padding:.5rem .95rem; font-weight:700; font-size:.82rem; letter-spacing:.07em;
     text-transform:uppercase; text-decoration:none; white-space:nowrap; }
   .getbtn:hover { background:var(--ink); }
+  .phoneonly { display:none; }
+  .onphone span.phoneonly { display:inline; }
+  .onphone p.phoneonly { display:block; }
   #getapp { scroll-margin-top:1rem; }
   .phones { display:grid; grid-template-columns:repeat(4,1fr); gap:.9rem; margin:1.6rem 0 1.4rem; }
   .phone { margin:0; }

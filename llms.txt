@@ -67,7 +67,7 @@ What is inside each one, and which of its pages are free here.
 - [Ages 7-12 Money Workbook](https://ktworksheets.com/books/life-07-12-money.html): 75 pages. Money from the coins in your hand to compound interest.
 - [World Writing Systems Workbook](https://ktworksheets.com/books/scripts-07-11.html): 407 pages. Eight ways of writing and the one idea behind each: Chinese characters, the Korean alphabet somebody sat down and designed, the three systems in one Japanese sentence, Arabic letters that join, the…
 - [Grade 3 Math Workbook](https://ktworksheets.com/books/math-08-grade3.html): 123 pages. The full year: place value, add and subtract to 1,000, multiplication and division, fractions, measurement, data and geometry.
-- [Grade 3 Cursive Handwriting Workbook](https://ktworksheets.com/books/english-08-cursive.html): 80 pages. Not twenty-six curly shapes in boxes.
+- [Grade 3 Cursive Handwriting Workbook](https://ktworksheets.com/books/english-08-cursive.html): 80 pages. Cursive taught by how the pen moves: letters grouped by their first stroke, and the joins between letters practiced as strokes of their own.
 - [Grade 3 Daily Language Review Workbook](https://ktworksheets.com/books/english-08-grade3-daily-language.html): 72 pages. Thirty-six sets of ten broken sentences to find and fix, one for every week of the school year.
 - [Grade 3 Language Arts Workbook](https://ktworksheets.com/books/english-08-grade3-reading.html): 102 pages. The teaching half of English: grammar, vocabulary, spelling, comprehension, writing and poetry.
 - [Grade 3 Science Workbook](https://ktworksheets.com/books/science-08.html): 136 pages. Color and light, food, geology, weather and the full year.
@@ -160,7 +160,7 @@ What is inside each one, and which of its pages are free here.
 - [Grade 2 Reading & Writing](https://ktworksheets.com/free/english-07-grade2.html): age 7. Longer words come apart into syllables, prefixes and suffixes appear, and writing becomes paragraphs.
 - [Grade 2 Daily Language Review](https://ktworksheets.com/free/english-07-grade2-daily-language.html): age 7. Eight sets of ten broken sentences, ten minutes each.
 - [Nobody Does Anything For No Reason](https://ktworksheets.com/free/english-08-character-motive.html): ages 8 and up. Reading passages about people whose behavior makes no sense until you know what they believe.
-- [Cursive](https://ktworksheets.com/free/english-08-cursive.html): age 8. Not twenty-six curly shapes in boxes. The pen does not lift, so what happens BETWEEN two letters is a stroke of its own — and five letters finish at the top, which is why ou and au do not match.
+- [Cursive](https://ktworksheets.com/free/english-08-cursive.html): age 8. Cursive taught by how the pen moves: letters grouped by their first stroke, and the joins between letters practiced as strokes of their own.
 - [Grade 3 Daily Language](https://ktworksheets.com/free/english-08-grade3-daily-language.html): age 8. Thirty-six sets of ten broken sentences to find and fix, one for every week of the school year. A set takes ten minutes, and the answer key says why each fix is right.
 - [Grade 3 Reading](https://ktworksheets.com/free/english-08-grade3-reading.html): age 8. The teaching half of English: grammar, vocabulary, spelling, comprehension, writing and poetry.
 - [Grade 4 Daily Language Review](https://ktworksheets.com/free/english-09-grade4-daily-language.html): age 9. Thirty-six sets of ten broken sentences to find and fix, one for every week of the school year.
